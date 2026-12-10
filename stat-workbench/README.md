@@ -10,6 +10,7 @@
 | 類別 | 內容 |
 |---|---|
 | 資料 | 上傳 CSV／Excel（.xlsx/.xls）、可直接編輯儲存格、缺失值代碼、反向題、合併多個檔案、長寬資料轉換、範例資料按鈕 |
+| 資料健檢 | 載入或修改資料後自動檢查：數值欄位裡的文字、全形數字／千分位／單位、缺失值寫法與代碼（-99、999…）、超出合理範圍（依變數名稱與量表自動推測，可自訂）、單位不一致（公尺／公分）、Excel 錯誤值、不存在或格式不一的日期、重複編號、類別寫法不一（男／M／Male）、打錯字、空白欄與空白列。可定位到問題格並一鍵修正，修正會產生 R／Python 程式碼。`test-data/` 內有含 29 種錯誤的測試檔 |
 | 方法顧問 | 依研究問題與變項類型推薦方法並說明理由與前提假設 |
 | 分析 | 描述統計、常態性、t 檢定（Welch／Student）、Mann–Whitney、Wilcoxon、ANOVA／Welch ANOVA、Kruskal–Wallis、ANCOVA（Type III）、重複測量 ANOVA（Greenhouse–Geisser）、線性混合模型（REML）、卡方／Fisher、相關、複迴歸（VIF、Breusch–Pagan、Cook's D）、邏輯斯迴歸、Cronbach's α、CFA 與 McDonald's ω |
 | 結果 | 自動檢查前提假設、效應量與信賴區間、白話解讀、APA 格式表格、同步產生 R／Python／SPSS 語法 |
