@@ -697,7 +697,7 @@ html{scroll-padding-top:calc(var(--header-h, 74px) + 12px)}
   </div>
   <div class="intro-foot"><span class="intro-skip">點一下或按任意鍵略過</span><span class="intro-pct" id="intro-pct">00</span></div>
 </div>
-<script>(function(){var i=document.getElementById("intro");if(i)window.__mxIntroHTML=i.outerHTML;try{if(matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.getItem("mx-intro-seen")==="1"){if(i)i.remove();return;}}catch(e){}document.documentElement.classList.add("intro-on");window.__introT0=performance.now();})();</script>
+<script>(function(){var i=document.getElementById("intro");if(i)window.__mxIntroHTML=i.outerHTML;try{if(matchMedia("(prefers-reduced-motion: reduce)").matches){if(i)i.remove();return;}}catch(e){}document.documentElement.classList.add("intro-on");window.__introT0=performance.now();})();</script>
 
 <header class="top">
   <div class="wrap top-inner">
@@ -5873,7 +5873,6 @@ renderResults(); route();
     function onKey() { clearTimeout(timer); finish(); }
     function finish() {
       if (done) return; done = true;
-      try { sessionStorage.setItem("mx-intro-seen", "1"); } catch (e) { }
       removeEventListener("keydown", onKey);
       const big = el.querySelector(".logo-mark"), small = document.querySelector(".brand .logo-mark");
       root.classList.add("intro-landing"); root.classList.remove("intro-on");
