@@ -3505,29 +3505,33 @@ async function bioDocx(doc, title) {
 /* PDF: paginate the report into A4 pages and rasterise each page */
 async function bioPdf(doc, onProg) {
   await bioLoad("h2c"); await bioLoad("jspdf");
-  const host = document.createElement("div"); host.style.cssText = "position:fixed;left:-12000px;top:0;width:794px;z-index:-5"; document.body.appendChild(host);
+  // isolated document: html2canvas clones only this small page, not the whole app
+  const fr = document.createElement("iframe"); fr.style.cssText = "position:fixed;left:-12000px;top:0;width:820px;height:1200px;border:0;visibility:hidden"; document.body.appendChild(fr);
+  const D = fr.contentDocument; D.open(); D.write(`<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">${[...document.querySelectorAll('link[href*="fonts.googleapis"]')].map(l => l.outerHTML).join("")}</head><body style="margin:0;background:#fff"></body></html>`); D.close();
+  try { await D.fonts.ready; } catch (e) { }
+  const host = D.createElement("div"); host.style.cssText = "width:794px"; D.body.appendChild(host);
   host.innerHTML = `<style>${BIO_CSS} .pg{width:794px;height:1123px;background:#fff;position:relative;overflow:hidden;box-sizing:border-box;padding:56px 58px 64px} .pg .rp{padding:0;max-width:none;font-size:12.5px;line-height:1.65} .pg .ft{position:absolute;bottom:24px;left:0;right:0;text-align:center;font:11px "Noto Sans TC",sans-serif;color:#555} .pg .rp-fig svg{max-height:860px;width:auto;max-width:100%}</style>`;
   const pages = []; let cur = null, box = null; const LIM = 1123 - 56 - 64;
-  const newPage = () => { cur = document.createElement("div"); cur.className = "pg"; box = document.createElement("div"); box.className = "rp"; cur.appendChild(box); host.appendChild(cur); pages.push(cur); };
+  const newPage = () => { cur = D.createElement("div"); cur.className = "pg"; box = D.createElement("div"); box.className = "rp"; cur.appendChild(box); host.appendChild(cur); pages.push(cur); };
   newPage();
   const fits = () => box.scrollHeight <= LIM;
   for (const b of doc) {
     if (b.k === "h1" && box.childElementCount) newPage();
     if (b.k === "table" && b.rows.length > 6) { // split long tables, repeating the header
-      let start = 0; while (start < b.rows.length) { let n = b.rows.length - start, el; const tmp = document.createElement("div");
+      let start = 0; while (start < b.rows.length) { let n = b.rows.length - start, el; const tmp = D.createElement("div");
         for (; n > 0; n = n > 12 ? Math.floor(n * 0.8) : n - 1) { tmp.innerHTML = bioDocHTML([{ ...b, cap: start ? b.cap + "（續）" : b.cap, rows: b.rows.slice(start, start + n), note: start + n >= b.rows.length ? b.note : "" }]); el = tmp.firstElementChild; box.appendChild(el); if (fits()) break; el.remove(); }
         if (n <= 0) { if (box.childElementCount) { newPage(); continue; } n = 1; tmp.innerHTML = bioDocHTML([{ ...b, rows: b.rows.slice(start, start + 1) }]); box.appendChild(tmp.firstElementChild); }
         start += n; if (start < b.rows.length) newPage(); }
       continue;
     }
-    const tmp = document.createElement("div"); tmp.innerHTML = bioDocHTML([b]); const els = [...tmp.children]; els.forEach(e => box.appendChild(e));
+    const tmp = D.createElement("div"); tmp.innerHTML = bioDocHTML([b]); const els = [...tmp.children]; els.forEach(e => box.appendChild(e));
     if (!fits() && box.childElementCount > els.length) { els.forEach(e => e.remove()); newPage(); els.forEach(e => box.appendChild(e)); }
     if (b.k === "title") newPage();
   }
-  pages.forEach((p, i) => { const f = document.createElement("div"); f.className = "ft"; f.textContent = `${i + 1} / ${pages.length}`; p.appendChild(f); });
+  pages.forEach((p, i) => { const f = D.createElement("div"); f.className = "ft"; f.textContent = `${i + 1} / ${pages.length}`; p.appendChild(f); });
   const pdf = new window.jspdf.jsPDF({ unit: "mm", format: "a4", compress: true });
-  for (let i = 0; i < pages.length; i++) { onProg && onProg(i + 1, pages.length); const cv = await html2canvas(pages[i], { scale: 1.7, backgroundColor: "#fff", logging: false }); if (i) pdf.addPage(); pdf.addImage(cv.toDataURL("image/jpeg", 0.9), "JPEG", 0, 0, 210, 297); }
-  host.remove(); return pdf.output("blob");
+  for (let i = 0; i < pages.length; i++) { onProg && onProg(i + 1, pages.length); const cv = await html2canvas(pages[i], { scale: 1.6, backgroundColor: "#fff", logging: false, windowWidth: 820, windowHeight: 1200 }); if (i) pdf.addPage(); pdf.addImage(cv.toDataURL("image/jpeg", 0.9), "JPEG", 0, 0, 210, 297); }
+  fr.remove(); return pdf.output("blob");
 }
 function bioPrint(doc, title) {
   const w = window.open("", "_blank"); if (!w) { toast("瀏覽器擋住了新視窗，請改用「下載 PDF」"); return; }
