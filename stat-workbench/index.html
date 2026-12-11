@@ -161,6 +161,20 @@ pre.code{background:var(--sunk);font-family:var(--f-mono);font-size:12.5px;line-
 .teach-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px 22px;font-size:14px}
 .teach-grid h4{margin:0 0 4px;font-size:13px;color:var(--accent);font-weight:700}
 .teach-grid ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:3px}
+.teach-only{display:none}
+@media screen{
+  html.teach-on .teach-only:not([hidden]){display:flex}
+  html.teach-on .teach-only.teach-inline:not([hidden]){display:block}
+}
+.teach-note{flex-direction:column;gap:10px;padding:14px 18px;margin-bottom:18px;border:1px solid color-mix(in srgb,var(--accent) 24%,transparent);border-left:3px solid var(--accent);border-radius:var(--r-md);background:color-mix(in srgb,var(--accent) 4.5%,var(--surface));box-shadow:var(--depth-sm);animation:rise .45s var(--ease) both}
+.teach-note-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.teach-note-head b{font-family:var(--f-display);font-size:14.5px;color:var(--ink);letter-spacing:.03em}
+.teach-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px 18px;font-size:13.5px;line-height:1.65;color:var(--muted)}
+.teach-steps > div b{display:block;color:var(--accent);font-size:12.5px;font-family:var(--f-mono);letter-spacing:.03em;margin-bottom:2px}
+.teach-cheat{padding:9px 13px;border-radius:var(--r-sm);background:color-mix(in srgb,var(--accent) 5.5%,var(--surface));border:1px dashed color-mix(in srgb,var(--accent) 32%,transparent);font-size:13px;line-height:1.65;color:var(--muted)}
+.teach-cheat b{color:var(--accent)}
+html.teach-on details.fold.teach[open]{border-color:color-mix(in srgb,var(--accent) 34%,transparent);background:color-mix(in srgb,var(--accent) 3.5%,var(--surface))}
+html.teach-on .teach-toggle{color:var(--ink)}
 .copy-fallback{width:100%;min-height:80px;margin-top:6px}
 
 /* charts */
@@ -660,7 +674,7 @@ html{scroll-padding-top:calc(var(--header-h, 74px) + 12px)}
 @media print{
   @page{size:A4;margin:15mm}
   body{background:#fff!important;color:#111!important}
-  .helix-hero,.hdr-tools,nav.tabs,#toast,.film-grain,.ambient,.intro,.dl-only,button{display:none!important}
+  .helix-hero,.hdr-tools,nav.tabs,#toast,.film-grain,.ambient,.intro,.dl-only,.teach-only,html.teach-on .teach-only,details.fold.teach,button{display:none!important}
   header.top{position:static!important;border-bottom:1px solid #111!important}
   .cols{display:block!important}
   .sticky-side{position:static!important;max-height:none!important;overflow:visible!important}
@@ -697,7 +711,7 @@ html{scroll-padding-top:calc(var(--header-h, 74px) + 12px)}
   </div>
   <div class="intro-foot"><span class="intro-skip">點一下或按任意鍵略過</span><span class="intro-pct" id="intro-pct">00</span></div>
 </div>
-<script>(function(){var i=document.getElementById("intro");if(i)window.__mxIntroHTML=i.outerHTML;try{if(matchMedia("(prefers-reduced-motion: reduce)").matches){if(i)i.remove();return;}}catch(e){}document.documentElement.classList.add("intro-on");window.__introT0=performance.now();})();</script>
+<script>(function(){var i=document.getElementById("intro");if(i)window.__mxIntroHTML=i.outerHTML;try{if(matchMedia("(prefers-reduced-motion: reduce)").matches){if(i)i.remove();return;}}catch(e){}document.documentElement.classList.add("intro-on");window.__introT0=performance.now();var skip=function(){document.documentElement.classList.remove("intro-on");if(i&&i.parentNode)i.remove();removeEventListener("keydown",skip);};window.__introEarlySkip=skip;if(i)i.addEventListener("click",skip,{once:true});addEventListener("keydown",skip,{once:true});window.__introSafety=setTimeout(function(){if(!window.__introClaimed)skip();},6000);})();</script>
 
 <header class="top">
   <div class="wrap top-inner">
@@ -755,7 +769,7 @@ html{scroll-padding-top:calc(var(--header-h, 74px) + 12px)}
 <dialog class="mx-dlg" id="ai-dlg" aria-labelledby="ai-dlg-t">
   <div class="dlg-head"><h2 id="ai-dlg-t">連接我的 AI</h2><button class="hdr-btn" type="button" id="ai-close">關閉</button></div>
   <div class="dlg-body">
-    <p class="small">選擇你平常用的 AI，貼上你自己的 API 金鑰。AI 只會收到變數名稱、統計摘要與你的問題，<b>不會收到原始資料</b>。</p>
+    <p class="small">選擇你平常用的 AI，貼上你自己的 API 金鑰。AI 只會收到變數名稱、統計摘要與你的問題，<b>不會收到原始資料</b>。不想申請金鑰？可直接使用「選方法」與「分析結果」旁的<b>複製給外部 AI（免金鑰）</b>，貼到你已登入的 Claude／ChatGPT／Gemini。</p>
     <div class="prov-grid" id="prov-grid"></div>
     <div id="ai-fields" class="stack" style="gap:10px"></div>
     <div class="ai-status" id="ai-status" hidden></div>
@@ -779,6 +793,14 @@ html{scroll-padding-top:calc(var(--header-h, 74px) + 12px)}
     </div>
     <span class="source-chip"><span class="dot"></span><span id="src-label"></span></span>
   </div>
+  <aside class="teach-note teach-only" aria-label="資料頁教學導覽">
+    <div class="teach-note-head"><b>教學導覽：分析前先看懂這 3 件事</b><span class="pill main">教學模式已開啟</span></div>
+    <div class="teach-steps">
+      <div><b>01 數值 vs 類別</b>能算平均數（成績、年齡、血壓）是「數值」；用來分組（組別、性別、期別）是「類別」。若用 1/2/3 代碼分組，請在右側變數表改為類別。</div>
+      <div><b>02 先看資料健檢</b>缺失代碼（如 -99）、單位混用或輸入錯誤會扭曲檢定；點「定位」即可直接點格子修改，修正步驟會自動寫進紀錄。</div>
+      <div><b>03 量表反向題</b>若問卷有反向題，請先在右側變數表按「反向計分」，再由左側「計算新變數」算出量表平均分。</div>
+    </div>
+  </aside>
   <div class="cols">
     <div class="stack">
       <div class="panel stack">
@@ -872,11 +894,23 @@ html{scroll-padding-top:calc(var(--header-h, 74px) + 12px)}
       <p>先說明你想回答的問題，再選變數。系統會依變數型態與組數推薦方法，並說明理由、會檢查哪些假設，以及假設不成立時的替代方法。</p>
     </div>
   </div>
+  <aside class="teach-note teach-only" aria-label="選方法教學導覽">
+    <div class="teach-note-head"><b>教學導覽：變數角色怎麼分？</b><span class="pill main">教學模式已開啟</span></div>
+    <div class="teach-steps">
+      <div><b>結果變數（依變數 Y）</b>你最想觀察或比較的結果指標（例如後測成績、年齡、是否發生事件），決定該用平均數比較還是比例／迴歸。</div>
+      <div><b>分組／預測變數（自變數 X）</b>用來分組比較或解釋差異的因素（例如教學法、治療組別、基因亞型）；兩組常用 t 檢定，三組以上改用 ANOVA。</div>
+      <div><b>控制變數（共變數）</b>想先扣除的起點差異（例如前測分數或年齡），加入後系統會自動改用 ANCOVA 或多變項模型，比較結果更公平。</div>
+    </div>
+  </aside>
   <div class="stack">
     <div class="panel stack">
       <div class="row" style="justify-content:space-between"><h2>直接描述你的研究問題</h2><span class="pill main">AI 助理</span></div>
       <textarea id="ai-q" rows="3" style="font-family:var(--f-body);font-size:15px" placeholder="載入資料後，可直接描述你想分析的問題…"></textarea>
-      <div class="row"><button class="btn" id="ai-ask">請 AI 推薦方法</button><span class="hint">預設只送出變數名稱、型態、類別數與數值範圍（不送出任何原始格值，可在右上「我的 AI」自行調整）。使用 ChatGPT、Gemini、Grok 或 Claude。</span></div>
+      <div class="row">
+        <button class="btn" id="ai-ask" type="button">請 AI 推薦方法</button>
+        <button class="btn ghost" id="ai-copy-q" type="button">複製給外部 AI（免金鑰）</button>
+        <span class="hint">可連 API 站內直問，或免金鑰複製貼到你已登入的 Claude／ChatGPT／Gemini（只含變數摘要，不送原始資料）。</span>
+      </div>
       <div id="ai-rec"></div>
     </div>
     <div class="panel stack">
@@ -904,6 +938,14 @@ html{scroll-padding-top:calc(var(--header-h, 74px) + 12px)}
       <button class="btn ghost sm dl-only" id="dl-html">下載報告</button>
     </div>
   </div>
+  <aside class="teach-note teach-only" aria-label="分析與報告教學導覽">
+    <div class="teach-note-head"><b>教學導覽：看懂統計報表的 3 個順序</b><span class="pill main">教學模式已開啟</span></div>
+    <div class="teach-steps">
+      <div><b>01 先看「假設檢查」</b>出現黃／紅燈別緊張——系統會自動計算無母數或 Welch 校正版，並標示「主要結果」告訴你該看哪一行。</div>
+      <div><b>02 p 值與效果量一起看</b>p &lt; .05 只代表不太像巧合；實務差異大不大要看效果量（Cohen's d：0.2 小／0.5 中／0.8 大；η²：0.01 小／0.06 中／0.14 大）。</div>
+      <div><b>03 善用底部詳解與 AI</b>每張結果卡已自動展開「怎麼看與常見陷阱」，也可點「複製給外部 AI」請自己的 Claude／ChatGPT 白話解說。</div>
+    </div>
+  </aside>
   <div class="cols">
     <div class="panel stack sticky-side">
       <label class="f" for="m-method">分析方法
@@ -937,6 +979,14 @@ html{scroll-padding-top:calc(var(--header-h, 74px) + 12px)}
     <h1>一鍵生統報告</h1>
     <p>上傳 cBioPortal 臨床資料（或輸入研究 ID 直接下載），選擇目標基因、分組變數與存活終點，系統會自動合併基因資料、篩選病人，完成 copy number 比較、Kaplan–Meier、log-rank、Cox 迴歸與比例風險檢查，並寫成正式報告，可下載 Word、PDF、SPSS 用的分析資料、圖檔與程式。</p>
   </div>
+  <aside class="teach-note teach-only" aria-label="生統報告教學導覽">
+    <div class="teach-note-head"><b>教學導覽：存活分析與 Cox 迴歸讀圖口訣</b><span class="pill main">教學模式已開啟</span></div>
+    <div class="teach-steps">
+      <div><b>Kaplan–Meier 與 Log-rank</b>曲線越在上方代表存活率越高，線上的「+」是設限點（追蹤結束仍未發生事件）；Log-rank p &lt; .05 表示組間存活曲線整體有差。</div>
+      <div><b>風險比 HR 與 95% CI</b>HR &gt; 1 代表風險增加、HR &lt; 1 代表保護效果；只要 95% 信賴區間「跨過 1」（例如 0.85–1.30），就代表未達統計顯著。</div>
+      <div><b>比例風險（PH）假設</b>Cox 迴歸假設各組風險比隨時間維持固定；若 PH 檢定 p &lt; .05 或曲線明顯交叉，判讀單一 HR 時要特別加註限制。</div>
+    </div>
+  </aside>
   <div class="panel stack" id="bio-form"></div>
   <ol class="bio-steps" id="bio-progress" hidden></ol>
   <div class="stack" id="bio-out" hidden>
@@ -954,6 +1004,14 @@ html{scroll-padding-top:calc(var(--header-h, 74px) + 12px)}
       <p>在蒐集資料前估計需要多少樣本，才能以指定的檢定力偵測到預期效果。結果可用 R 或 Python 驗證。</p>
     </div>
   </div>
+  <aside class="teach-note teach-only" aria-label="樣本數規劃教學導覽">
+    <div class="teach-note-head"><b>教學導覽：三個關鍵數字怎麼設？</b><span class="pill main">教學模式已開啟</span></div>
+    <div class="teach-steps">
+      <div><b>顯著水準 α（預設 .05）</b>容許「其實沒差卻誤判有差（型一錯誤）」的上限，門檻越嚴格（如 .01）所需人數越多。</div>
+      <div><b>檢定力 Power（預設 .80）</b>當真實差異存在時，能成功檢驗出來的機率；實務研究至少 0.80，臨床試驗常設 0.90。</div>
+      <div><b>預期效果量（d／r）</b>預期差異越小越難抓出、人數需求暴增；沒文獻參考時可先試中效果量（d = 0.5），並記得加上預估流失率。</div>
+    </div>
+  </aside>
   <div class="cols">
     <div class="panel stack">
       <div class="seg" id="pw-type" role="group" aria-label="設計類型">
@@ -2331,12 +2389,13 @@ function renderResult(r) {
       <div class="row"><span class="meta">使用 ${r.n} 筆${r.excluded > 0 ? `（排除 ${r.excluded} 筆缺失）` : ""}</span><button class="btn ghost sm team-only" data-addrep="${r.id}"${TEAM.pid ? "" : " hidden"}>加入團隊報告</button><button class="btn ghost sm" data-copy-word="${r.id}">複製到 Word</button><button class="btn quiet sm" data-remove="${r.id}" aria-label="移除這個結果">移除</button></div></div>
     <div class="rbody">
       <p class="headline">${r.headline}</p>
+      <div class="teach-cheat teach-only teach-inline"><b>讀表小抄：</b>先確認下方「假設與資料檢查」是否通過，再看標有「主要結果」的 <i>p</i> 值（&lt; .05 達顯著）與效果量／95% 信賴區間；卡片最底下已展開「${METHODS[r.method].name}怎麼看」。</div>
       <section><div class="sec-title">假設與資料檢查</div><ul class="checks">${r.checks.map(c => `<li><span class="pill ${c.s}">${pillTxt[c.s]}</span><span><b>${esc(c.name)}</b>：${c.text}</span></li>`).join("")}</ul></section>
       <div class="res-grid"><div class="stack">${r.tables.join("")}</div><div class="stack">${r.charts.join("")}</div></div>
       ${r.charts.length ? axisPanel(r) : ""}
       ${r.plan ? `<p class="plan">${r.plan}</p>` : ""}
       <section class="apa-box"><div class="row" style="justify-content:space-between"><div class="sec-title" style="margin:0">APA 格式報告文字</div><button class="btn ghost sm" data-copy-apa="${r.id}">複製</button></div><p class="apa-text" id="apa-${r.id}">${r.apa}</p><p class="hint">這是初稿：請確認研究設計與結果解讀，再放入論文。</p></section>
-      ${`<section class="ai-box"><div class="row" style="justify-content:space-between"><div class="sec-title" style="margin:0">AI 白話解釋</div><button class="btn ghost sm" data-ai-explain="${r.id}">請 AI 用白話解釋</button></div><p class="ai-out" id="ai-${r.id}"${r.aiText ? "" : " hidden"}>${esc(r.aiText || "")}</p><p class="hint">只送出這張卡片上的統計摘要，不送出原始資料。AI 解釋可能出錯，數字請以上方表格為準。</p></section>`}
+      ${`<section class="ai-box"><div class="row" style="justify-content:space-between"><div class="sec-title" style="margin:0">AI 白話解釋</div><div class="row"><button class="btn ghost sm" data-ai-copy="${r.id}" type="button">複製給外部 AI（免金鑰）</button><button class="btn ghost sm" data-ai-explain="${r.id}" type="button">請 AI 用白話解釋</button></div></div><p class="ai-out" id="ai-${r.id}"${r.aiText ? "" : " hidden"}>${esc(r.aiText || "")}</p><p class="hint" id="ai-ext-${r.id}" hidden></p><p class="hint">只送出這張卡片上的統計摘要，不送出原始資料。AI 解釋可能出錯，數字請以上方表格為準。</p></section>`}
       <details class="fold"><summary>在其他軟體重現（R、Python、SPSS、Stata、SAS）</summary><div class="fold-body">
         <div class="row" style="justify-content:space-between"><div class="code-tabs" role="tablist">${TABS.map((k, i) => `<button role="tab" aria-selected="${i === 0}" data-ctab="${r.id}:${k}">${k}</button>`).join("")}</div><button class="btn ghost sm" data-copy-code="${r.id}">複製程式碼</button></div>
         <pre class="code" id="code-${r.id}">${esc(PRE.R + "\n" + r.code.R)}</pre>
@@ -2401,6 +2460,7 @@ document.addEventListener("click", e => {
   if (t.dataset.copyCode) copyText($("#code-" + t.dataset.copyCode).textContent, t);
   if (t.dataset.copyWord) { const r = S.results.find(x => x.id === +t.dataset.copyWord); const frag = safeHTML(resultFragment(r, false)); copyRich(`<html><body style="font-family:'Times New Roman','PMingLiU',serif;font-size:12pt">${frag}</body></html>`, plainOf(r)); }
   if (t.dataset.aiExplain) aiExplain(+t.dataset.aiExplain, t);
+  if (t.dataset.aiCopy) aiCopyExplain(+t.dataset.aiCopy, t);
 });
 
 /* ------------------------------------------------------------------ AI (viewer's own Claude, on request only) */
@@ -2634,11 +2694,96 @@ function plainOf(r) {
   const el = $("#res-" + r.id); if (!el) return r.title;
   return [r.title, el.querySelector(".headline").innerText, "假設檢查：", ...[...el.querySelectorAll("ul.checks li")].map(li => "- " + li.innerText.replace(/\s+/g, " ")), "APA：" + el.querySelector(".apa-text").innerText, r.plan ? r.plan.replace(/<[^>]+>/g, "") : ""].join("\n");
 }
+const EXT_AI_LINKS = `<a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Claude</a> · <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT</a> · <a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer">Gemini</a>`;
+const PII_RE = /姓名|名字|聯絡|電話|手機|地址|信箱|身分證|證號|email|e-mail|phone|mobile|address|ssn|patient.?name|full.?name|^name$/i;
+function sanitizePlainForAI(txt) {
+  return String(txt || "").replace(/超出 1\.5 倍四分位距（[^）]*）/g, "超出 1.5 倍四分位距（個別極端數值已省略）");
+}
+function aiSafeTables(r) {
+  const el = $("#res-" + r.id); if (!el) return "";
+  return [...el.querySelectorAll("table.apa")].map(tb => {
+    const cap = (tb.querySelector("caption") && tb.querySelector("caption").innerText || "").trim();
+    const rows = [...tb.rows].map(row => [...row.cells].map(c => c.innerText.replace(/\s+/g, " ").trim()));
+    if (!rows.length) return "";
+    const head = rows[0], body = rows.slice(1);
+    if (cap === "數值變數摘要") {
+      const drop = new Set(["最小", "最大"]);
+      const keepIdx = head.map((h, i) => (drop.has(h) ? -1 : i)).filter(i => i >= 0);
+      let suppressed = 0;
+      const safeBody = [];
+      body.forEach(rw => {
+        const vn = rw[0] || "", nVal = Number(rw[1]);
+        if (ID_RE.test(vn) || PII_RE.test(vn) || !Number.isFinite(nVal) || nVal < 5) { suppressed++; return; }
+        safeBody.push(keepIdx.map(i => rw[i] ?? "").join(" | "));
+      });
+      if (suppressed) safeBody.push(`（已省略 ${suppressed} 列小樣本 n<5 或識別欄位摘要以保護個資）`);
+      return [cap, keepIdx.map(i => head[i]).join(" | "), ...safeBody].join("\n");
+    }
+    if (cap.startsWith("交叉表")) {
+      const vars = (head[0] || "").split("＼").map(s => s.trim());
+      const hasPii = vars.some(v => ID_RE.test(v) || PII_RE.test(v));
+      const dataRows = body.slice(0, -1), totRow = body[body.length - 1] || [];
+      const rowTots = dataRows.map(rw => Number(rw[rw.length - 1]));
+      const colTots = totRow.slice(1, -1).map(Number);
+      const lowFreq = rowTots.some(n => !Number.isFinite(n) || n < 2) || colTots.some(n => !Number.isFinite(n) || n < 2);
+      if (hasPii || dataRows.length > 12 || head.length > 14 || lowFreq) {
+        return `${cap}\n（已省略含低頻 n<2 或高基數／識別類別的交叉表細格，僅保留下方卡方／Fisher 檢定統計量以保護個資）`;
+      }
+    }
+    if (cap === "類別變數次數分配") {
+      let curVar = "", catCounts = new Map();
+      body.forEach(rw => { if (rw[0]) curVar = rw[0]; catCounts.set(curVar, (catCounts.get(curVar) || 0) + 1); });
+      curVar = "";
+      let suppressed = 0;
+      const safeBody = [];
+      body.forEach(rw => {
+        if (rw[0]) curVar = rw[0];
+        const cnt = Number(rw[2]);
+        const isId = ID_RE.test(curVar) || PII_RE.test(curVar) || (catCounts.get(curVar) || 0) > 12;
+        if (rw[1] !== "（缺失）" && (isId || !Number.isFinite(cnt) || cnt < 2)) { suppressed++; return; }
+        safeBody.push(rw.join(" | "));
+      });
+      if (suppressed) safeBody.push(`（已省略 ${suppressed} 列低頻 n<2 或高基數識別類別以保護個資）`);
+      return [cap, head.join(" | "), ...safeBody].join("\n");
+    }
+    return (cap ? cap + "\n" : "") + rows.map(rw => rw.join(" | ")).join("\n");
+  }).filter(Boolean).join("\n\n");
+}
+function buildExplainPrompt(r) {
+  const tablesTxt = aiSafeTables(r);
+  return `你是一位耐心的統計老師。請用繁體中文，向沒有統計背景的研究者解釋下面這個分析結果。\n要求：先用 4 到 6 句白話說明主要結論與效果大小的實務意義，接著說明假設檢查有沒有需要擔心的地方，最後提醒一個解讀上的限制（例如相關不等於因果、樣本是否足夠）。只能使用下面提供的數字，不要編造。\n\n分析方法：${METHODS[r.method].name}\n\n${sanitizePlainForAI(plainOf(r))}${tablesTxt ? `\n\n表格：\n${tablesTxt}` : ""}`;
+}
+function buildAdvisePrompt(q) {
+  const names = Object.values(METHODS).map(m => m.name).join("、");
+  const det = (() => { try { return bioDetect(); } catch (e) { return { endpoints: {} }; } })();
+  const eps = Object.values(det.endpoints || {}).map(e => `${e.label}（${e.time}／${e.status}）`).join("、");
+  const goal = q || "目前尚未指定單一問題，請依這份資料的變數結構，幫我規劃 2 到 3 個最值得優先執行的統計分析方向。";
+  return `你是一位耐心的生物統計與資料分析顧問。請根據我目前載入的資料結構與研究問題，用繁體中文建議最適合的統計方法。\n\n【目前資料】\n檔案：${S.source || "未命名資料"}（共 ${S.rows.length} 筆、${S.vars.length} 個變數）${eps ? `\n偵測到的存活終點：${eps}` : ""}\n變數摘要（不含原始個體資料）：\n${varMeta()}\n\n【研究問題】\n${goal}\n\n【請回覆】\n1. 最適合的統計方法與應選取的變數（可對應工具內建方法：${names}${eps ? "、存活分析 KM/log-rank/Cox" : ""}）\n2. 選擇該方法的理由\n3. 必須檢查的統計假設，以及假設不成立時的替代檢定\n4. 撰寫結果與解讀時最需注意的一個提醒`;
+}
+function aiCopyExplain(id, btn) {
+  const r = S.results.find(x => x.id === id); if (!r) return;
+  const tip = $("#ai-ext-" + id);
+  copyText(buildExplainPrompt(r), btn, ok => {
+    if (!tip) return;
+    tip.hidden = false;
+    tip.innerHTML = ok
+      ? `已複製統計摘要提問（已自動省略個別極端值與低頻識別類別）！直接到你已登入的 ${EXT_AI_LINKS} 貼上（Ctrl+V）即可解讀。`
+      : `瀏覽器限制自動寫入剪貼簿：請先按 Ctrl+C（⌘C）複製上方選取文字，再到 ${EXT_AI_LINKS} 貼上即可解讀。`;
+  });
+}
+function aiCopyAdvise(btn) {
+  if (!S.vars.length) { $("#ai-rec").innerHTML = `<p class="err">請先在「資料」頁載入資料，才能整理變數摘要給外部 AI。</p>`; return; }
+  const q = ($("#ai-q") && $("#ai-q").value || "").trim();
+  copyText(buildAdvisePrompt(q), btn, ok => {
+    $("#ai-rec").innerHTML = ok
+      ? `<div class="banner info"><span>已複製結構化提問（不含原始個體資料）！直接打開你已登入的 ${EXT_AI_LINKS} 貼上（Ctrl+V）即可詢問。</span></div>`
+      : `<div class="banner warn"><span>瀏覽器限制自動寫入剪貼簿：請先按 Ctrl+C（⌘C）複製下方選取文字，再貼到 ${EXT_AI_LINKS} 詢問。</span></div>`;
+  });
+}
 async function aiExplain(id, btn) {
   const r = S.results.find(x => x.id === id), out = $("#ai-" + id); if (!r || !out) return;
   if (!aiReady()) { openAISettings(); return; }
-  const tablesTxt = [...$("#res-" + id).querySelectorAll("table.apa")].map(tb => [...tb.rows].map(row => [...row.cells].map(c => c.innerText.replace(/\s+/g, " ")).join(" | ")).join("\n")).join("\n\n");
-  const prompt = `你是一位耐心的統計老師。請用繁體中文，向沒有統計背景的研究者解釋下面這個分析結果。\n要求：4 到 6 句、不要用條列、不要用 Markdown。先說結論，再說效果大小在實際上代表什麼，接著說假設檢查有沒有需要擔心的地方，最後提醒一個解讀上的限制（例如相關不等於因果、樣本是否足夠）。只能使用下面提供的數字，不要編造。\n\n分析方法：${METHODS[r.method].name}\n\n${plainOf(r)}\n\n表格：\n${tablesTxt}`;
+  const prompt = buildExplainPrompt(r);
   btn.disabled = true; out.hidden = false; out.textContent = "思考中…";
   try {
     const { text } = await aiText(prompt, { onText: ({ text }) => { out.textContent = text; } });
@@ -2650,9 +2795,16 @@ async function aiExplain(id, btn) {
 function varMeta() {
   const allowCats = !!AICFG.sendCats;
   return S.vars.map(v => {
-    if (v.type === "num") { const a = cases([v.name]).map(r => +r[v.name]); return `- ${v.name}（數值，有效 ${a.length} 筆${a.length > 1 ? `，範圍 ${fx(Math.min(...a), 1)} 到 ${fx(Math.max(...a), 1)}` : ""}）`; }
-    const lv = levels(v.name), isId = ID_RE.test(v.name) || lv.length === S.rows.length || S.rows.length <= 15;
-    return `- ${v.name}（類別，${lv.length} 類${allowCats && !isId && lv.length <= 8 ? `：${lv.join("、")}` : lv.length > 8 ? "，類別較多可能是編號" : ""}）`;
+    if (v.type === "num") {
+      const a = cases([v.name]).map(r => +r[v.name]);
+      const isId = ID_RE.test(v.name) || PII_RE.test(v.name);
+      const rng = !isId && a.length >= 10 ? `，四分位距約 ${fx(quant(a, .25), 1)} 到 ${fx(quant(a, .75), 1)}` : "";
+      return `- ${v.name}（數值，有效 ${a.length} 筆${rng}）`;
+    }
+    const rs = cases([v.name]), lv = levels(v.name, rs);
+    const isId = ID_RE.test(v.name) || PII_RE.test(v.name) || lv.length === S.rows.length || S.rows.length <= 15;
+    const safeLv = allowCats && !isId && lv.length <= 8 ? lv.filter(l => rs.filter(r => r[v.name] === l).length >= 2) : [];
+    return `- ${v.name}（類別，${lv.length} 類${safeLv.length ? `：${safeLv.join("、")}${safeLv.length < lv.length ? "（略去低頻類）" : ""}` : lv.length > 8 ? "，類別較多可能是編號" : ""}）`;
   }).join("\n");
 }
 function validateRec(method, params) {
@@ -2671,7 +2823,7 @@ async function aiRecommend() {
   if (!q) { box.innerHTML = `<p class="err">請先描述你的研究問題。</p>`; return; }
   if (!aiReady()) { box.innerHTML = `<p class="err">尚未連接 AI。請按右上角「連接我的 AI」設定 ChatGPT、Gemini 或 Grok 的金鑰，或改用下方的引導選擇。</p>`; openAISettings(); return; }
   const list = Object.entries(METHODS).map(([k, m]) => `${k}：${m.name}；參數 ${JSON.stringify(Object.fromEntries(m.fields.map(f => [f.k, f.factors ? '[{"name":"因素名稱","items":[數值題項名稱]}]' : (f.multi ? "[變數名稱陣列]" : "變數名稱") + `（${f.type === "num" ? "數值" : f.type === "cat" ? "類別" : "任何型態"}${f.optional ? "，可省略" : ""}）`])))}`).join("\n");
-  const prompt = `你是統計顧問。根據研究問題與變數清單，從可用方法中選出最適合的一個，並指定變數。\n規則：\n1. 只能使用變數清單中出現的名稱，並符合參數要求的型態。\n2. ttest 的分組變數必須剛好兩類；三類以上用 anova；有要控制的數值變數（例如前測）用 ancova。\n3. 結果是兩類別時用 logreg 或 chisq；同一群人只有兩次測量且不分組用 paired；三個以上時間點、或時間點加分組、或有缺漏的重複測量用 rm；同一量表多個題項的一致性用 reliab；驗證題目的因素結構或量表效度用 cfa。\n4. 若問題需要的方法不在清單中（例如存活分析、時間序列、結構方程模型的路徑分析），method 設為 "none"，並在 reason 說明該用什麼方法與哪套軟體。\n只回覆 JSON，格式：{"method":"方法代號或none","params":{...},"reason":"兩到三句繁體中文，說明為什麼選這個方法","caution":"一句請研究者確認的事"}\n\n可用方法：\n${list}\n\n變數清單：\n${varMeta()}\n\n研究問題：${q}`;
+  const prompt = `你是統計顧問。根據研究問題與變數清單，從可用方法中選出最適合的一個，並指定變數。\n規則：\n1. 只能使用變數清單中出現的名稱，並符合參數要求的型態。\n2. ttest 的分組變數必須剛好兩類；三類以上用 anova；有要控制的數值變數（例如基線值或年齡）用 ancova。\n3. 結果是兩類別時用 logreg 或 chisq；同一群人只有兩次測量且不分組用 paired；三個以上時間點、或時間點加分組、或有缺漏的重複測量用 rm；同一量表多個題項的一致性用 reliab；驗證題目的因素結構或量表效度用 cfa。\n4. 若問題需要的方法不在清單中（例如存活分析、時間序列、結構方程模型的路徑分析），method 設為 "none"，並在 reason 說明該用什麼方法與哪套軟體。\n只回覆 JSON，格式：{"method":"方法代號或none","params":{...},"reason":"兩到三句繁體中文，說明為什麼選這個方法","caution":"一句請研究者確認的事"}\n\n可用方法：\n${list}\n\n變數清單：\n${varMeta()}\n\n研究問題：${q}`;
   btn.disabled = true; box.innerHTML = `<p class="hint">AI 正在分析你的問題…</p>`;
   try {
     const ans = await aiJSON(prompt);
@@ -2687,6 +2839,7 @@ async function aiRecommend() {
   finally { btn.disabled = false; }
 }
 $("#ai-ask").addEventListener("click", aiRecommend);
+$("#ai-copy-q").addEventListener("click", e => aiCopyAdvise(e.currentTarget));
 
 /* ------------------------------------------------------------------ export: Word, Excel, HTML report */
 function wordify(html) {
@@ -3417,9 +3570,10 @@ function bioTask2(C, cfg) {
       }
     }
     // forest plots
-    const fr = []; uni.forEach(u => { const f = u.fit; if (u.term.levels) { fr.push({ label: u.term.label, head: true }); fr.push({ label: `${u.term.levels[0]}（參照）`, hr: NaN, note: "參照組" }); f.cols.forEach((c, j) => fr.push({ label: c.lab, hr: f.rows[j].HR, lo: f.rows[j].lo, hi: f.rows[j].hi, p: f.rows[j].p })); } else fr.push({ label: u.term.label, top: 1, hr: f.rows[0].HR, lo: f.rows[0].lo, hi: f.rows[0].hi, p: f.rows[0].p }); });
+    const frRow = (f, j, extra) => { const r = f.rows[j], bad = !f.conv || f.separated || Math.abs(r.B) > 15 || !Number.isFinite(r.HR); return bad ? { ...extra, hr: NaN, note: "完全分離，無法估計" } : { ...extra, hr: r.HR, lo: r.lo, hi: r.hi, p: r.p }; };
+    const fr = []; uni.forEach(u => { const f = u.fit; if (u.term.levels) { fr.push({ label: u.term.label, head: true }); fr.push({ label: `${u.term.levels[0]}（參照）`, hr: NaN, note: "參照組" }); f.cols.forEach((c, j) => fr.push(frRow(f, j, { label: c.lab }))); } else fr.push(frRow(f, 0, { label: u.term.label, top: 1 })); });
     res.figUni = fr.length ? figForest({ rows: fr, title: `${E.label}：單變項 Cox 迴歸` }) : null;
-    if (full && full.id !== "A") { const mr = []; let last = null; full.fit.cols.forEach((c, j) => { if (c.term !== last) { if (c.term.levels) { mr.push({ label: c.term.label, head: true }); mr.push({ label: `${c.term.levels[0]}（參照）`, hr: NaN, note: "參照組" }); } last = c.term; } const rw = full.fit.rows[j]; mr.push({ label: c.lab || c.term.label, top: !c.term.levels, hr: rw.HR, lo: rw.lo, hi: rw.hi, p: rw.p }); }); res.figMulti = figForest({ rows: mr, title: `${E.label}：多變項 Cox 迴歸（${full.name.replace(/^模型.：/, "")}）` }); }
+    if (full && full.id !== "A") { const mr = []; let last = null; full.fit.cols.forEach((c, j) => { if (c.term !== last) { if (c.term.levels) { mr.push({ label: c.term.label, head: true }); mr.push({ label: `${c.term.levels[0]}（參照）`, hr: NaN, note: "參照組" }); } last = c.term; } mr.push(frRow(full.fit, j, { label: c.lab || c.term.label, top: !c.term.levels })); }); res.figMulti = figForest({ rows: mr, title: `${E.label}：多變項 Cox 迴歸（${full.name.replace(/^模型.：/, "")}）` }); }
     const eff = avail.includes("amp") ? T.amp : avail.includes("mrna") ? T.mrna : avail.includes("mut") ? T.mut : null;
     if (eff) {
       const ageMed = R.some(o => o.age != null) ? Math.round(quant(R.filter(o => o.age != null).map(o => o.age), 0.5)) : null;
@@ -3548,18 +3702,32 @@ function bioBuildDoc(X) {
   });
   // Cox
   const coxHead = hd("變項", "B", "SE", "Wald", "df", "顯著性", "Exp(B)", "95% CI 下限", "95% CI 上限");
-  const coxRows = f => { const rows = []; let last = null; f.cols.forEach((c, j) => { if (c.term !== last && c.term.levels) { const tw = f.termWald.find(w => w.t === c.term); rows.push([c.term.label, "", "", tw ? BR.f(tw.wald, 3) : "", tw ? String(tw.df) : "", tw ? BR.p(tw.p) : "", "", "", ""]); } last = c.term; const r = f.rows[j]; rows.push([c.lab ? `　${c.lab}（相對於 ${c.term.levels[0]}）` : c.term.label, BR.f(r.B, 4), BR.f(r.SE, 4), BR.f(r.wald, 3), "1", BR.p(r.p), TN(BR.f(r.HR, 3)), BR.f(r.lo, 3), BR.f(r.hi, 3)]); }); return rows; };
+  const coxRows = f => { const rows = []; let last = null; f.cols.forEach((c, j) => { if (c.term !== last && c.term.levels) { const tw = f.termWald.find(w => w.t === c.term); rows.push([c.term.label, "", "", tw ? BR.f(tw.wald, 3) : "", tw ? String(tw.df) : "", tw ? BR.p(tw.p) : "", "", "", ""]); } last = c.term; const r = f.rows[j], bad = !f.conv || f.separated || Math.abs(r.B) > 15; rows.push([c.lab ? `　${c.lab}（相對於 ${c.term.levels[0]}）` : c.term.label, bad ? "無法估計" : BR.f(r.B, 4), bad ? "—" : BR.f(r.SE, 4), bad ? "—" : BR.f(r.wald, 3), "1", bad ? "—" : BR.p(r.p), bad ? "無法估計" : TN(BR.f(r.HR, 3)), bad ? "—" : BR.f(r.lo, 3), bad ? "—" : BR.f(r.hi, 3)]); }); return rows; };
   T2.ep.forEach(E => {
     sec++; H(2, `5.${sec}　${E.label}：Cox 迴歸`);
     TB(`${E.label}單變項 Cox 迴歸`, coxHead, E.uni.flatMap(u => coxRows(u.fit)), "每個變項各自單獨進入模型；類別變項的第一列為該變項的整體 Wald 檢定。");
     E.models.forEach(m => {
-      const f = m.fit; TB(`${E.label}　${m.name}（n = ${f.n}，事件 ${f.events}）`, coxHead, coxRows(f), f.dropped && f.dropped.length ? `${f.dropped.map(c => (c.lab ? `${c.term.label}：${c.lab}` : c.term.label)).join("、")}與模型中其他變項完全共線，無法分離估計，已自模型移除。` : (f.separated || !f.conv ? "部分係數未收斂（類別內事件數過少），對應的風險比不具解釋意義。" : undefined));
+      const f = m.fit;
+      const notes = [];
+      if (f.dropped && f.dropped.length) notes.push(`${f.dropped.map(c => (c.lab ? `${c.term.label}：${c.lab}` : c.term.label)).join("、")}與模型中其他變項完全共線，無法分離估計，已自模型移除。`);
+      if (f.separated || !f.conv) notes.push("部分係數存在完全分離或未收斂（類別內事件數過少），對應的風險比與檢定結果不具解釋意義。");
+      TB(`${E.label}　${m.name}（n = ${f.n}，事件 ${f.events}）`, coxHead, coxRows(f), notes.length ? notes.join(" ") : undefined);
       TB(`${E.label}　${m.name}：模型檢定`, hd("項目", "值", "df", "顯著性"), [["−2 對數概似（無變項）", BR.f(f.m2ll0, 3), "", ""], ["−2 對數概似（模型）", BR.f(f.m2ll, 3), "", ""], ["Omnibus 檢定（概似比 χ²）", BR.f(f.lr, 3), String(f.df), BR.p(f.lrp)], ["整體分數檢定（score χ²）", BR.f(f.score, 3), String(f.df), BR.p(f.scorep)], ["整體 Wald 檢定", BR.f(f.wald, 3), String(f.df), BR.p(f.waldp)], ["C-index（Harrell）", BR.f(f.cindex, 3), "", ""]]);
     });
     const full = E.full && E.full.fit, ampJ = full ? full.cols.findIndex(c => c.term.name === "amp") : -1;
-    let tx = E.models.map(m => `${m.name.split("：")[0]}的 Omnibus 檢定${m.fit.lrp < 0.05 ? "達顯著" : "未達顯著"}（χ²(${m.fit.df}) = ${BR.f(m.fit.lr, 2)}，${BR.pt(m.fit.lrp)}，C-index = ${BR.f(m.fit.cindex, 3)}）`).join("；") + "。";
-    if (full && E.full.id !== "A") { const gw = full.termWald.find(w => w.t.name === "group"); if (gw) tx += `在${E.full.name.split("：")[0]}中，校正其他變項後${GL}的整體效果${gw.p < 0.05 ? "仍達顯著" : "未達顯著"}（Wald χ²(${gw.df}) = ${BR.f(gw.wald, 2)}，${BR.pt(gw.p)}）。`; }
-    if (ampJ >= 0) { const r = full.rows[ampJ]; tx += `${gene} 擴增${r.p < 0.05 ? "是" : "不是"}${E.label}的獨立預後因子（校正後 HR = ${BR.f(r.HR)}，95% CI ${BR.ci(r.lo, r.hi)}，${BR.pt(r.p)}）。`; summary.push(`多變項 Cox 迴歸校正${GL}、年齡與分期後，${gene} 擴增${r.p < 0.05 ? "是" : "不是"}${E.label}的獨立預後因子（HR = ${BR.f(r.HR)}，95% CI ${BR.ci(r.lo, r.hi)}，${BR.pt(r.p)}）。`); }
+    let tx = E.models.map(m => `${m.name.split("：")[0]}的 Omnibus 檢定${!Number.isFinite(m.fit.lrp) ? "無法估計" : (m.fit.lrp < 0.05 ? "達顯著" : "未達顯著")}（χ²(${m.fit.df}) = ${BR.f(m.fit.lr, 2)}，${BR.pt(m.fit.lrp)}，C-index = ${BR.f(m.fit.cindex, 3)}）${m.fit.separated || !m.fit.conv ? "，但模型存在完全分離或未收斂" : ""}`).join("；") + "。";
+    if (full && E.full.id !== "A") { const gw = full.termWald.find(w => w.t.name === "group"); if (gw) tx += `在${E.full.name.split("：")[0]}中，校正其他變項後${GL}的整體效果${!Number.isFinite(gw.p) || full.separated || !full.conv ? "因模型分離或未收斂而無法可靠推論" : (gw.p < 0.05 ? "仍達顯著" : "未達顯著")}（Wald χ²(${gw.df}) = ${BR.f(gw.wald, 2)}，${BR.pt(gw.p)}）。`; }
+    if (ampJ >= 0) {
+      const r = full.rows[ampJ];
+      const badFit = !full.conv || full.separated || !Number.isFinite(r.p) || !Number.isFinite(r.HR) || !Number.isFinite(r.lo) || !Number.isFinite(r.hi);
+      if (badFit) {
+        tx += `${gene} 擴增在此多變項模型中因完全分離或未收斂而無法可靠估計（HR = ${BR.f(r.HR)}，95% CI ${BR.ci(r.lo, r.hi)}，${BR.pt(r.p)}），不應據此下預後結論。`;
+        summary.push(`多變項 Cox 迴歸中 ${gene} 擴增因模型完全分離或未收斂，無法可靠估計對${E.label}的獨立預後效果。`);
+      } else {
+        tx += `${gene} 擴增${r.p < 0.05 ? "是" : "不是"}${E.label}的獨立預後因子（校正後 HR = ${BR.f(r.HR)}，95% CI ${BR.ci(r.lo, r.hi)}，${BR.pt(r.p)}）。`;
+        summary.push(`多變項 Cox 迴歸校正${GL}、年齡與分期後，${gene} 擴增${r.p < 0.05 ? "是" : "不是"}${E.label}的獨立預後因子（HR = ${BR.f(r.HR)}，95% CI ${BR.ci(r.lo, r.hi)}，${BR.pt(r.p)}）。`);
+      }
+    }
     P(tx);
     sec++; H(2, `5.${sec}　${E.label}：Forest plot`);
     if (E.figUni) FG(E.figUni, `${E.label}單變項 Cox 迴歸的 forest plot`);
@@ -3568,11 +3736,16 @@ function bioBuildDoc(X) {
     sec++; H(2, `5.${sec}　${E.label}：比例風險假設檢查`);
     if (full && full.ph) {
       TB(`${E.label}　${E.full.name}：Schoenfeld 殘差檢定`, hd("變項", "χ²", "df", "顯著性"), [...full.cols.map((c, j) => [c.lab ? `${c.term.label}：${c.lab}` : c.term.label, BR.f(full.ph.per[j].chi2, 3), "1", BR.p(full.ph.per[j].p)]), ["整體", BR.f(full.ph.global.chi2, 3), String(full.ph.global.df), BR.p(full.ph.global.p)]], "以 Kaplan–Meier 轉換後的時間與 Schoenfeld 殘差的相關進行檢定（Grambsch–Therneau）。");
-      if (E.split) {
+      const phUnest = !full.conv || full.separated || !Number.isFinite(full.ph.global.p) || full.ph.per.some(x => !Number.isFinite(x.p));
+      if (phUnest) {
+        P(`此模型因完全分離、未收斂或資訊矩陣奇異，部分或整體比例風險檢定無法可靠估計（整體 ${BR.pt(full.ph.global.p)}），不應視為已通過比例風險假設。`);
+      } else if (E.split) {
         const sp = E.split, f = sp.fit; P(`${sp.bad.map(b => (b.c.lab ? `${b.c.term.label}：${b.c.lab}` : b.c.term.label)).join("、")}違反比例風險假設（p < .05），因此以事件時間中位數 ${sp.cut} 個月為切點進行時間分段 Cox 分析，分別估計切點前後的風險比（表 ${tn + 1}）。`);
         TB(`${E.label}時間分段 Cox 迴歸（切點 ${sp.cut} 個月）`, coxHead, f.rows.map((r, j) => [sp.labs[j], BR.f(r.B, 4), BR.f(r.SE, 4), BR.f(r.wald, 3), "1", BR.p(r.p), BR.f(r.HR, 3), BR.f(r.lo, 3), BR.f(r.hi, 3)]), `−2 對數概似 = ${BR.f(f.m2ll, 3)}；Omnibus χ²(${f.df}) = ${BR.f(f.lr, 3)}，${BR.pt(f.lrp)}。`);
         summary.push(`${E.label}的${sp.bad.map(b => (b.c.lab ? b.c.lab : b.c.term.label)).join("、")}違反比例風險假設，已以 ${sp.cut} 個月為切點分段估計風險比。`);
       } else P(full.ph.global.p < 0.05 ? `個別變項檢定皆未達顯著，但整體比例風險檢定達顯著（整體 ${BR.pt(full.ph.global.p)}），表示模型整體可能存在隨時間變化的風險比，建議依臨床切點進一步檢視分段結果。` : `各變項與整體檢定皆未顯示違反比例風險假設（整體 ${BR.pt(full.ph.global.p)}），Cox 模型的風險比可視為在追蹤期間大致恆定。`);
+    } else if (full) {
+      P("此模型有效事件時間點不足，無法進行比例風險檢定（不應視為已通過比例風險假設）。");
     }
   });
   /* 6 conclusion */
@@ -4428,10 +4601,40 @@ const likert = n => { const xs = S.rows.map(r => r[n]).filter(v => !isMissAt(n, 
 function advPool() {
   const num = S.vars.filter(v => v.type === "num").map(v => v.name), cat = S.vars.filter(v => v.type === "cat").map(v => v.name);
   const grp = cat.filter(n => { const k = levels(n).length; return k >= 2 && k <= 12; }), lik = num.filter(likert);
-  const idv = S.vars.map(v => v.name).find(n => { const xs = S.rows.map(r => r[n]).filter(v => !isMissAt(n, v)); return xs.length === S.rows.length && new Set(xs).size === xs.length; }) || "";
-  const idLike = new Set(S.vars.map(v => v.name).filter(n => { const xs = S.rows.map(r => r[n]).filter(v => !isMissAt(n, v)); const u = new Set(xs).size; return u <= 1 || (u === xs.length && xs.length > 10) || (S.vars.find(v => v.name === n).type === "cat" && u > 50); }));
   let det = { endpoints: {} }; try { det = bioDetect(); } catch (e) { }
-  const epCols = new Set(Object.values(det.endpoints || {}).flatMap(e => [e.time, e.status]));
+  // Only treat columns as IDs when named like IDs, detected as patient/sample IDs, or unique categorical strings — never drop continuous numeric measurements just because values are distinct
+  const isIdCol = n => {
+    if (n === det.patient || n === det.sample || ID_RE.test(n)) return true;
+    const v = S.vars.find(x => x.name === n);
+    if (!v || v.type !== "cat") return false;
+    const xs = S.rows.map(r => r[n]).filter(val => !isMissAt(n, val));
+    const u = new Set(xs).size;
+    return u > 50 || (xs.length > 5 && u === xs.length);
+  };
+  const idv = det.patient || det.sample || S.vars.map(v => v.name).find(n => {
+    const xs = S.rows.map(r => r[n]).filter(val => !isMissAt(n, val));
+    if (!xs.length || xs.length !== S.rows.length || new Set(xs).size !== xs.length) return false;
+    const v = S.vars.find(x => x.name === n);
+    return ID_RE.test(n) || (v && v.type === "cat");
+  }) || "";
+  const idLike = new Set(S.vars.map(v => v.name).filter(n => {
+    const xs = S.rows.map(r => r[n]).filter(val => !isMissAt(n, val));
+    const u = new Set(xs).size;
+    return u <= 1 || isIdCol(n);
+  }));
+  // Validate survival endpoints actually have >= 2 valid (time >= 0, parsable status) rows and >= 1 event
+  const validEps = {};
+  Object.entries(det.endpoints || {}).forEach(([k, ep]) => {
+    let okN = 0, evN = 0;
+    for (const r of S.rows) {
+      if (isMissAt(ep.time, r[ep.time]) || isMissAt(ep.status, r[ep.status])) continue;
+      const t = +r[ep.time], ev = svStatus(r[ep.status]);
+      if (Number.isFinite(t) && t >= 0 && ev !== null) { okN++; if (ev === 1) evN++; }
+    }
+    if (okN >= 2 && evN >= 1) validEps[k] = ep;
+  });
+  det = { ...det, endpoints: validEps };
+  const epCols = new Set(Object.values(validEps).flatMap(e => [e.time, e.status]));
   const numNoId = num.filter(n => n !== idv && !idLike.has(n));
   const numMain = numNoId.filter(n => !epCols.has(n));
   const numPref = numMain.length ? numMain : numNoId;
@@ -4515,14 +4718,15 @@ function advSel(k) {
   s.times = keep(s.times, P.num, (P.timeCols.length >= 2 ? P.timeCols : P.numPref).slice(0, 3));
   s.rg = pick(s.rg, P.grp, 0); s.rid = has(s.rid) ? s.rid : P.idv;
   s.covs = keep(s.covs, P.num, []);
-  s.vars = keep(s.vars, P.all, [...P.grp.slice(0, 2), ...P.numPref.slice(0, 3)].slice(0, 5));
+  const defVars = [...P.grp.slice(0, 2), ...P.numPref.slice(0, 3)].slice(0, 5);
+  s.vars = keep(s.vars, P.all, defVars.length ? defVars : P.all.slice(0, 5));
   return (adv.sels[k] = s);
 }
 function advForms(s) {
   const P = advPool();
   const covHint = P.timeCols[0] ? `要控制的變數（可不選，例如「${esc(P.timeCols[0])}」）` : (P.det.age ? `要控制的變數（可不選，例如「${esc(P.det.age)}」）` : "要控制的變數（可不選，數值共變數）");
   return {
-    describe: () => `<div class="f" style="display:flex;flex-direction:column;gap:5px"><span class="hint" style="font-weight:500">要摘要的變數</span>${multiList("adv-vars", s.vars.length ? s.vars : S.vars.slice(0, 4).map(v => v.name))}</div>`,
+    describe: () => `<div class="f" style="display:flex;flex-direction:column;gap:5px"><span class="hint" style="font-weight:500">要摘要的變數</span>${multiList("adv-vars", s.vars)}</div>`,
     reliab: () => `<div class="f" style="display:flex;flex-direction:column;gap:5px"><span class="hint" style="font-weight:500">同一量表的題項</span>${multiList("adv-items", s.items, "num")}</div>`,
     cfa: () => `<div class="f" style="display:flex;flex-direction:column;gap:5px"><span class="hint" style="font-weight:500">要驗證的題項（先視為單一因素；多個分量表可在分析頁分開設定）</span>${multiList("adv-citems", s.citems, "num")}</div>`,
     repeated: () => `<div class="stack"><div class="f" style="display:flex;flex-direction:column;gap:5px"><span class="hint" style="font-weight:500">各時間點的測量</span>${multiList("adv-times", s.times, "num")}</div><div class="power-grid"><label class="f" for="adv-rg">分組（可不選）<select id="adv-rg">${varOptions("cat", s.rg, "（不分組）")}</select></label><label class="f" for="adv-rid">受試者編號（可不選）<select id="adv-rid">${varOptions("any", s.rid, "（不使用）")}</select></label></div></div>`,
@@ -4535,7 +4739,7 @@ function advForms(s) {
 }
 function renderAdvisor() {
   const P = advPool(), fit = Object.fromEntries(QS.map(([k]) => [k, advFit(k, P)]));
-  const sig = (S.name || "") + "|" + S.vars.map(v => v.name + ":" + v.type).join("|");
+  const sig = S.datasetRev + "|" + S.vars.map(v => v.name + ":" + v.type).join("|");
   const isNewData = sig !== adv.sig;
   if (isNewData) { adv.sig = sig; adv.sels = {}; }
   const aiQ = $("#ai-q");
@@ -4573,13 +4777,28 @@ function recommend(k) {
     case "cfa": { const it = (s.citems || []).filter(n => T(n) === "num"); return it.length >= 3 ? { m: "cfa", p: { factors: [{ name: "因素1", items: it }] }, why: ["要確認題目是否測量同一個構念，並估計每一題的代表性", "同時得到 McDonald's ω 與 AVE"], as: ["題目數值計分、近似常態", "樣本最好 200 人以上", "反向題已反向計分"], alt: "樣本小或結構不明時，先做探索性因素分析（R：psych::fa）" } : { err: "請至少勾選三個數值題項。" }; }
     case "repeated": { const ts = (s.times || []).filter(n => T(n) === "num"); if (ts.length < 2) return { err: "請至少勾選兩個時間點。" }; return { m: "rm", p: { times: ts, g: s.rg || "", id: s.rid || "" }, why: [`${ts.length} 個時間點來自同一批受試者`, s.rg ? `加上「${s.rg}」分組，可檢定各組變化是否不同（交互作用）` : "比較分數隨時間的變化", "混合模型可保留缺了部分時間點的受試者"], as: ["球形假設（三個以上時間點，自動 Greenhouse-Geisser 校正）", "殘差近似常態"], alt: "同時報告重複測量 ANOVA 與混合模型；有缺漏時以混合模型為主" }; }
     case "reliab": { const it = (s.items || []).filter(n => T(n) === "num"); return it.length >= 2 ? { m: "reliab", p: { items: it }, why: ["同一量表的多個題項，計算總分前要先確認它們測量同一件事", "會自動找出與總分負相關的題項（可能是未反向的反向題）"], as: ["題項為數值計分（例如 1 到 5 分）", "反向題已反向計分"], alt: "McDonald's ω、驗證性因素分析（R：psych、lavaan）" } : { err: "請至少勾選兩個數值題項。" }; }
-    case "compare": { if (!s.y || !s.g) return { err: "請選擇結果與分組變數。" }; if (s.y === s.g) return { err: "結果與分組必須是不同變數。" }; if (T(s.y) === "cat") return cx(s.g, s.y); if (L(s.g) < 2) return { err: "分組變數至少需要兩組。" }; const covs = (s.covs || []).filter(c => c !== s.y && c !== s.g); if (covs.length) return { m: "ancova", p: { y: s.y, g: s.g, covs }, why: [`「${s.y}」是數值變數，要比較「${s.g}」各組`, `同時控制 ${covs.join("、")}，比較各組在起點相同時的表現`, "通常比只看後測更公平、檢定力更高"], as: ["各組迴歸斜率相同（斜率同質性）", "殘差近似常態、變異數一致", "共變數不受分組處理影響"], alt: "斜率不同時改用含交互作用的迴歸；也可改以前後測差異分數做 ANOVA" }; return tt(s.y, s.g); }
+    case "compare": { if (!s.y || !s.g) return { err: "請選擇結果與分組變數。" }; if (s.y === s.g) return { err: "結果與分組必須是不同變數。" }; if (T(s.y) === "cat") return cx(s.g, s.y); if (L(s.g) < 2) return { err: "分組變數至少需要兩組。" }; const covs = (s.covs || []).filter(c => c !== s.y && c !== s.g); if (covs.length) return { m: "ancova", p: { y: s.y, g: s.g, covs }, why: [`「${s.y}」是數值變數，要比較「${s.g}」各組`, `同時控制共變數 ${covs.join("、")}，扣除基礎條件差異後再比較各組`, "通常比未調整的組間比較更精確、檢定力更高"], as: ["各組迴歸斜率相同（斜率同質性）", "殘差近似常態、變異數一致", "共變數不受分組處理影響"], alt: "斜率不同時改用含分組 × 共變數交互作用的迴歸模型" }; return tt(s.y, s.g); }
     case "paired": if (!s.x1 || !s.x2 || s.x1 === s.x2) return { err: "請選擇兩個不同的數值變數。" }; return { m: "paired", p: { x1: s.x1, x2: s.x2 }, why: ["兩次測量來自同一批受試者", "比較的是個人內的變化，可排除個別差異"], as: ["差異分數近似常態"], alt: "Wilcoxon 符號等級檢定（自動一併計算）" };
     case "relate": { const { a, b } = s; if (!a || !b || a === b) return { err: "請選擇兩個不同的變數。" }; if (T(a) === "num" && T(b) === "num") return { m: "corr", p: { x: a, y: b }, why: ["兩個都是數值變數", "想知道兩者是否一起變動，不區分因果方向"], as: ["線性關係（請看散佈圖）", "沒有嚴重極端值", "近似常態（不成立時改看 Spearman）"], alt: "Spearman 等級相關（自動一併計算）" }; if (T(a) === "cat" && T(b) === "cat") return cx(a, b); const num = T(a) === "num" ? a : b, cat = T(a) === "num" ? b : a; const r = tt(num, cat); r.why.unshift("一個數值、一個類別：等同於比較各組的平均數"); return r; }
     case "predict": { const { y, preds } = s; if (!y) return { err: "請選擇要預測的結果。" }; const ps = preds.filter(v => v !== y); if (!ps.length) return { err: "請至少勾選一個預測變數。" }; if (T(y) === "num") return { m: "linreg", p: { y, preds: ps }, why: [`「${y}」是數值變數`, `同時考慮 ${ps.length} 個預測變數，估計各自的獨立效果`], as: ["殘差近似常態", "殘差變異數一致", "預測變數沒有嚴重共線性（VIF）", "每個係數至少約 10 筆資料"], alt: "殘差變異不一致時改用穩健標準誤；極端值多時考慮穩健迴歸" }; const k = L(y); if (k === 2) return { m: "logreg", p: { y, preds: ps }, why: [`「${y}」只有兩類`, "預測事件發生的機率，以勝算比解讀"], as: ["每個預測變數至少 10 個事件（EPV）", "沒有完全分離", "預測變數沒有嚴重共線性"], alt: "事件很少時改用 Firth 邏輯斯迴歸（R：logistf）" }; return { err: `「${y}」有 ${k} 類，需要多項邏輯斯迴歸，本站尚未提供。可在 R 執行：nnet::multinom(${rq(y)} ~ ${ps.map(rq).join(" + ")}, data = d)` }; }
   }
 }
-function advGo(k, r) { formState = { method: r.m, p: r.p }; renderForm(); try { runAnalysis(r.m, r.p); $("#m-err").hidden = true; return true; } catch (x) { $("#m-err").textContent = `${METHODS[r.m].name}：${x.message}`; $("#m-err").hidden = false; return false; } }
+function advGo(k, r) {
+  formState = { method: r.m, p: r.p }; renderForm();
+  try { runAnalysis(r.m, r.p); $("#m-err").hidden = true; return true; }
+  catch (x) {
+    const msg = `${METHODS[r.m].name}：${x.message}`;
+    $("#m-err").textContent = msg; $("#m-err").hidden = false;
+    const box = $(`#advr-${k}`);
+    if (box) {
+      let errEl = box.querySelector(".adv-run-err");
+      if (!errEl) { errEl = document.createElement("p"); errEl.className = "err adv-run-err"; errEl.style.marginTop = "8px"; box.appendChild(errEl); }
+      errEl.textContent = msg;
+    }
+    toast(msg);
+    return false;
+  }
+}
 function renderRec(k) {
   const box = $(`#advr-${k}`); if (!box) return;
   if (k === "surv") { box.innerHTML = `<div class="rec"><div class="rec-top"><div><div class="hint">建議方法</div><div class="name">Kaplan–Meier＋log-rank＋Cox 迴歸</div></div><a class="btn" href="#bio">前往一鍵生統報告</a></div></div>`; return; }
@@ -4593,7 +4812,7 @@ $("#adv-fields").addEventListener("change", e => { const b = e.target.closest(".
 $("#adv-fields").addEventListener("click", e => {
   const g = e.target.closest("[data-advgo]");
   if (g) { const k = g.dataset.advgo, r = recommend(k); if (!r.err && advGo(k, r)) location.hash = "analyze"; return; }
-  if (e.target.id === "adv-all") { readAdv(); let n = 0; const bad = []; adv.qs.filter(k => k !== "surv").forEach(k => { const r = recommend(k); if (r.err) { bad.push(QS.find(q => q[0] === k)[1]); return; } if (advGo(k, r)) n++; }); toast(`已執行 ${n} 個分析${bad.length ? `；${bad.join("、")}的變數尚未設定完成` : ""}`); if (n) location.hash = "analyze"; }
+  if (e.target.id === "adv-all") { readAdv(); let n = 0; const bad = []; adv.qs.filter(k => k !== "surv").forEach(k => { const r = recommend(k), lbl = QS.find(q => q[0] === k)[1]; if (r.err) { bad.push(lbl); return; } if (advGo(k, r)) n++; else bad.push(lbl); }); toast(bad.length ? `已執行 ${n} 個分析（可切到「分析與報告」查看）；${bad.join("、")}無法執行，請見下方提示` : `已執行 ${n} 個分析`); if (n && !bad.length) location.hash = "analyze"; }
 });
 
 /* ------------------------------------------------------------------ power */
@@ -5356,10 +5575,13 @@ $("#copy-py").addEventListener("click", e => copyText(fullScript("Py"), e.curren
 
 /* ------------------------------------------------------------------ utils, routing */
 function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 1800); }
-function copyText(text, btn) {
+function copyText(text, btn, onDone) {
   const host = (btn && btn.closest && btn.closest(".row, .stack, .apa-box, .fold-body, .view-head")) || document.body;
-  const fallback = () => { let ta = host.querySelector(".copy-fallback"); if (!ta) { ta = document.createElement("textarea"); ta.className = "copy-fallback"; ta.readOnly = true; host.appendChild(ta); } ta.value = text; ta.focus(); ta.select(); toast("已選取文字，請按 Ctrl+C（⌘C）複製"); };
-  try { navigator.clipboard.writeText(text).then(() => toast("已複製"), fallback); } catch (e) { fallback(); }
+  const fallback = () => { let ta = host.querySelector(".copy-fallback"); if (!ta) { ta = document.createElement("textarea"); ta.className = "copy-fallback"; ta.readOnly = true; host.appendChild(ta); } ta.value = text; ta.focus(); ta.select(); toast("已選取文字，請按 Ctrl+C（⌘C）複製"); if (onDone) onDone(false); };
+  try {
+    if (!navigator.clipboard || !navigator.clipboard.writeText) { fallback(); return; }
+    navigator.clipboard.writeText(text).then(() => { toast("已複製"); if (onDone) onDone(true); }, fallback);
+  } catch (e) { fallback(); }
 }
 const VIEWS = ["data", "advisor", "analyze", "bio", "power", "guide", "log", "team"];
 const currentView = () => { const h = location.hash.slice(1); return VIEWS.includes(h) ? h : (S.vars.length ? "analyze" : "data"); };
@@ -5375,18 +5597,27 @@ function route() {
   moveNavInd(); enterView(v);
 }
 window.addEventListener("hashchange", route);
-let VAR_SIG = "";
+let VAR_SIG = "", ADV_DATA_SIG = "";
 function refreshAll() {
   refreshData(); renderLog();
-  const sig = JSON.stringify(S.vars.map(v => [v.name, v.type]));
-  if (sig !== VAR_SIG) { VAR_SIG = sig; try { if ($("#m-fields").children.length) formState.p = readForm(); } catch (e) { } try { readAdv(); } catch (e) { } renderForm(); renderAdvisor(); }
+  const sig = S.datasetRev + "|" + JSON.stringify(S.vars.map(v => [v.name, v.type]));
+  const dataSig = sig + "|" + fingerprint();
+  if (sig !== VAR_SIG) { VAR_SIG = sig; try { if ($("#m-fields").children.length) formState.p = readForm(); } catch (e) { } try { readAdv(); } catch (e) { } renderForm(); }
+  if (dataSig !== ADV_DATA_SIG) { ADV_DATA_SIG = dataSig; renderAdvisor(); }
   if (!S.results.length) renderResults();
 }
 
 const tm = $("#teach-mode");
 try { const s = localStorage.getItem("mx-teach"); if (s != null) S.teach = s === "1"; } catch (e) { }
 tm.checked = S.teach;
-tm.addEventListener("change", () => { S.teach = tm.checked; try { localStorage.setItem("mx-teach", S.teach ? "1" : "0"); } catch (e) { } $$("details.teach").forEach(d => d.open = S.teach); });
+document.documentElement.classList.toggle("teach-on", S.teach);
+tm.addEventListener("change", () => {
+  S.teach = tm.checked;
+  try { localStorage.setItem("mx-teach", S.teach ? "1" : "0"); } catch (e) { }
+  document.documentElement.classList.toggle("teach-on", S.teach);
+  $$("details.teach").forEach(d => d.open = S.teach);
+  toast(S.teach ? "已開啟教學模式：各分頁顯示步驟導覽與名詞小抄" : "已關閉教學模式：切換為精簡專業視圖");
+});
 
 /* ------------------------------------------------------------------ boot */
 applyChart();
@@ -5395,7 +5626,8 @@ renderResults(); route();
 
 /* ------------------------------------------------------------------ 3D PBR Genomic Helix scene (native WebGL, Day 03 Porcelain Vermilion / Night 02 Obsidian Gold) */
 (function () {
-  const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const rmMQ = matchMedia("(prefers-reduced-motion: reduce)");
+  let RM = rmMQ.matches;
   const hero = document.getElementById("helix-hero");
   if (!hero) return;
   const cv = document.createElement("canvas");
@@ -5570,24 +5802,25 @@ renderResults(); route();
     const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
     const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p); return p;
   };
-  const progPts = mk(VS_PTS, FS_PTS), progLine = mk(VS_LINE, FS_LINE);
-  const ptR = gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE);
-  const maxPt = Math.min(44, ptR ? ptR[1] : 32);
-
-  const bufPos = gl.createBuffer(), bufRole = gl.createBuffer(), bufSize = gl.createBuffer(), bufLine = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, bufRole); gl.bufferData(gl.ARRAY_BUFFER, roles, gl.STATIC_DRAW);
-  gl.bindBuffer(gl.ARRAY_BUFFER, bufSize); gl.bufferData(gl.ARRAY_BUFFER, sizes, gl.STATIC_DRAW);
-
-  const locP = {}, locL = {};
-  ["aPos","aRole","aSize"].forEach(k => locP[k] = gl.getAttribLocation(progPts, k));
-  ["uMVP","uScale","uMaxPt","uA","uB","uRung","uAcc","uDust","uBg","uLight","uDark","uAlpha"].forEach(k => locP[k] = gl.getUniformLocation(progPts, k));
-  locL.aPos = gl.getAttribLocation(progLine, "aPos");
-  locL.uMVP = gl.getUniformLocation(progLine, "uMVP");
-  locL.uColor = gl.getUniformLocation(progLine, "uColor");
-
-  gl.enable(gl.DEPTH_TEST);
-  gl.enable(gl.BLEND);
-  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  let progPts, progLine, maxPt = 32, bufPos, bufRole, bufSize, bufLine, locP = {}, locL = {};
+  function initGL() {
+    progPts = mk(VS_PTS, FS_PTS); progLine = mk(VS_LINE, FS_LINE);
+    const ptR = gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE);
+    maxPt = Math.min(44, ptR ? ptR[1] : 32);
+    bufPos = gl.createBuffer(); bufRole = gl.createBuffer(); bufSize = gl.createBuffer(); bufLine = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufRole); gl.bufferData(gl.ARRAY_BUFFER, roles, gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufSize); gl.bufferData(gl.ARRAY_BUFFER, sizes, gl.STATIC_DRAW);
+    locP = {}; locL = {};
+    ["aPos","aRole","aSize"].forEach(k => locP[k] = gl.getAttribLocation(progPts, k));
+    ["uMVP","uScale","uMaxPt","uA","uB","uRung","uAcc","uDust","uBg","uLight","uDark","uAlpha"].forEach(k => locP[k] = gl.getUniformLocation(progPts, k));
+    locL.aPos = gl.getAttribLocation(progLine, "aPos");
+    locL.uMVP = gl.getUniformLocation(progLine, "uMVP");
+    locL.uColor = gl.getUniformLocation(progLine, "uColor");
+    gl.enable(gl.DEPTH_TEST);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  }
+  initGL();
 
   const mPersp = (fov, asp, n, f) => { const k = 1 / Math.tan(fov / 2), nf = 1 / (n - f); return new Float32Array([k/asp,0,0,0, 0,k,0,0, 0,0,(f+n)*nf,-1, 0,0,2*f*n*nf,0]); };
   const mMul = (a, b) => { const o = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) o[j*4+i] = a[i]*b[j*4] + a[4+i]*b[j*4+1] + a[8+i]*b[j*4+2] + a[12+i]*b[j*4+3]; return o; };
@@ -5620,7 +5853,7 @@ renderResults(); route();
     if (hdr) new ResizeObserver(() => document.documentElement.style.setProperty("--header-h", Math.round(hdr.getBoundingClientRect().height) + "px")).observe(hdr);
   }
   cv.addEventListener("webglcontextlost", e => { e.preventDefault(); ctxLost = true; stopLoop(); });
-  cv.addEventListener("webglcontextrestored", () => { ctxLost = false; size(); startLoop(); });
+  cv.addEventListener("webglcontextrestored", () => { ctxLost = false; try { initGL(); size(); startLoop(); } catch (e) { ctxLost = true; } });
 
   let isDark = document.documentElement.dataset.theme === "dark";
   const syncTheme = () => { isDark = document.documentElement.dataset.theme === "dark"; if (shouldRun()) try { draw(performance.now()); } catch (e) {} };
@@ -5848,6 +6081,7 @@ renderResults(); route();
   const loop = t => { raf = 0; if (!shouldRun()) { lastNow = 0; return; } draw(t); if (shouldRun()) raf = requestAnimationFrame(loop); };
   startLoop();
   document.addEventListener("visibilitychange", () => { if (document.hidden) stopLoop(); else startLoop(); });
+  if (rmMQ && rmMQ.addEventListener) rmMQ.addEventListener("change", e => { RM = e.matches; if (RM) { stopLoop(); if (shouldRun()) try { draw(performance.now()); } catch (x) {} } else startLoop(); });
 })();
 
 /* ------------------------------------------------------------------ sequencing opening sequence + replay hook */
@@ -5893,12 +6127,22 @@ renderResults(); route();
     addEventListener("keydown", onKey);
   }
 
-  if (intro) runIntro(intro);
+  if (intro) {
+    window.__introClaimed = true;
+    if (window.__introSafety) clearTimeout(window.__introSafety);
+    if (window.__introEarlySkip) { intro.removeEventListener("click", window.__introEarlySkip); removeEventListener("keydown", window.__introEarlySkip); }
+    runIntro(intro);
+  }
 
   const btnReplay = document.getElementById("hx-replay");
   if (btnReplay && introHTML) {
     btnReplay.addEventListener("click", () => {
       if (document.getElementById("intro")) return;
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        if (window.__mxHelix) window.__mxHelix.replay();
+        try { toast("系統已開啟「減少動態效果」，已靜態重設 3D 舞台"); } catch (e) { }
+        return;
+      }
       try { window.scrollTo({ top: 0, behavior: "instant" }); } catch (e) { window.scrollTo(0, 0); }
       root.classList.add("intro-on");
       const wrap = document.createElement("div");
