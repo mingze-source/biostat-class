@@ -12,7 +12,7 @@
 | 資料 | 上傳 CSV／Excel（.xlsx/.xls）、可直接編輯儲存格、缺失值代碼、反向題、合併多個檔案、長寬資料轉換、範例資料按鈕 |
 | 資料健檢 | 載入或修改資料後自動檢查：數值欄位裡的文字、全形數字／千分位／單位、缺失值寫法與代碼（-99、999…）、超出合理範圍（依變數名稱與量表自動推測，可自訂）、單位不一致（公尺／公分）、Excel 錯誤值、不存在或格式不一的日期、重複編號、類別寫法不一（男／M／Male）、打錯字、空白欄與空白列。可定位到問題格並一鍵修正，修正會產生 R／Python 程式碼。`test-data/` 內有含 29 種錯誤的測試檔 |
 | 方法顧問 | 依研究問題與變項類型推薦方法並說明理由與前提假設 |
-| 分析 | 描述統計、常態性、t 檢定（Welch／Student）、Mann–Whitney、Wilcoxon、ANOVA／Welch ANOVA、Kruskal–Wallis、ANCOVA（Type III）、重複測量 ANOVA（Greenhouse–Geisser）、線性混合模型（REML）、卡方／Fisher、相關、複迴歸（VIF、Breusch–Pagan、Cook's D）、邏輯斯迴歸、Cronbach's α、CFA 與 McDonald's ω |
+| 分析 | 描述統計、常態性、t 檢定（Welch／Student）、Mann–Whitney、Wilcoxon、ANOVA／Welch ANOVA、Kruskal–Wallis、ANCOVA（Type III）、重複測量 ANOVA（Greenhouse–Geisser）、線性混合模型（REML）、卡方／Yates／Fisher（2×2 表另附 RR、OR、風險差與 95% CI）、相關、複迴歸（VIF、Breusch–Pagan、Cook's D）、邏輯斯迴歸、Cronbach's α、CFA 與 McDonald's ω |
 | 結果 | 自動檢查前提假設、效應量與信賴區間、白話解讀、APA 格式表格、同步產生 R／Python／SPSS 語法 |
 | 圖表 | 17 種風格（SPSS、ggplot2、base R、Stata、SAS、Excel、matplotlib、seaborn、APA、Nature、Lancet、Okabe-Ito、Viridis 等）＋自訂風格；字型、字級、配色、座標軸範圍與刻度間距皆可調整，可匯出 SVG／PNG |
 | 其他 | 檢定力與樣本數計算、統計教學說明、分析紀錄（可重現）、匯出 HTML 報告 |
@@ -24,6 +24,10 @@
 
 - 在 GitHub Pages 或下載的檔案中，AI 請按右上「連接我的 AI」貼上自己的 API 金鑰（ChatGPT Plus 等訂閱不能直接使用，要另外申請 API 金鑰；Gemini 在 Google AI Studio 有免費額度）。
 - 在 claude.ai 內開啟時可直接使用 Claude；那裡不允許連到外部網站，所以 ChatGPT／Gemini／Grok 請用 GitHub Pages 版本。
-- 下載與團隊協作需要 claude.ai 的執行環境，在其他地方會自動隱藏。
+- 團隊協作需要 claude.ai 的執行環境，在其他地方會自動隱藏；下載 CSV／Excel／PNG／SVG／報告在任何瀏覽器都能使用。
 - 所有計算都在瀏覽器內完成，資料不會上傳。
 - 可在 repo 設定開啟 GitHub Pages，網址為 `…/biostat-class/stat-workbench/`。
+
+## 正確性驗證
+
+所有分析方法都以範例資料和 SciPy、statsmodels、pingouin 的結果逐項比對（t 檢定、Welch、Mann-Whitney、成對 t、Wilcoxon、ANOVA、Welch ANOVA、Kruskal-Wallis、Tukey HSD、Games-Howell、ANCOVA 調整後平均、卡方、Yates、RR／OR、相關、多元迴歸與 VIF、邏輯斯迴歸、Cronbach's α、重複測量 ANOVA（GG）、線性混合模型），數值一致。比對腳本在 `test-data/`。

@@ -612,7 +612,7 @@ dialog.mx-dlg::backdrop{background:rgba(5,15,35,.22);-webkit-backdrop-filter:blu
 </style></head><body>
 <div class="ambient" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="intro" id="intro" aria-hidden="true"><div class="intro-stage"><div class="intro-logo"><svg class="logo-mark" width="132" height="132" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="in-bg" x1="6" y1="2" x2="42" y2="46" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#72CEFF"/><stop offset=".48" stop-color="#2A7DFF"/><stop offset="1" stop-color="#0A36A8"/></linearGradient><linearGradient id="in-gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="in-bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".3"/></linearGradient><radialGradient id="in-sp"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><clipPath id="in-clip"><rect x="2" y="2" width="44" height="44" rx="13"/></clipPath></defs><rect x="2" y="2" width="44" height="44" rx="13" fill="url(#in-bg)"/><g clip-path="url(#in-clip)"><circle cx="41" cy="46" r="19" fill="#06248A" opacity=".35"/><rect class="lg-bar" style="--i:0" x="9.8" y="30" width="4.4" height="6" rx="2.2" fill="url(#in-bar)" fill-opacity="0.55"/><rect class="lg-bar" style="--i:1" x="15.8" y="24" width="4.4" height="12" rx="2.2" fill="url(#in-bar)" fill-opacity="0.78"/><rect class="lg-bar" style="--i:2" x="21.8" y="17" width="4.4" height="19" rx="2.2" fill="url(#in-bar)" fill-opacity="1"/><rect class="lg-bar" style="--i:3" x="27.8" y="24" width="4.4" height="12" rx="2.2" fill="url(#in-bar)" fill-opacity="0.78"/><rect class="lg-bar" style="--i:4" x="33.8" y="30" width="4.4" height="6" rx="2.2" fill="url(#in-bar)" fill-opacity="0.55"/><line x1="9" y1="38.6" x2="39" y2="38.6" stroke="#fff" stroke-opacity=".55" stroke-width="1.2" stroke-linecap="round"/><path class="lg-curve" pathLength="1" d="M7 31.5C13.5 31.5 16.5 12 24 12S34.5 31.5 41 31.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M2 2h44v16c-12 5.5-32 5.5-44 0z" fill="url(#in-gl)" opacity=".55"/></g><rect x="2.5" y="2.5" width="43" height="43" rx="12.5" fill="none" stroke="#fff" stroke-opacity=".5"/><circle class="lg-spark" cx="24" cy="12" r="6" fill="url(#in-sp)"/><circle class="lg-dot" cx="24" cy="12" r="1.8" fill="#fff"/></svg></div><div class="intro-word"><span style="--i:0">明</span><span style="--i:1">析</span><span class="acc" style="--i:2">統</span><span class="acc" style="--i:3">計</span></div><p class="intro-tag">MINGXI · BIOSTATISTICS WORKBENCH</p><div class="intro-bar"><i></i></div></div><span class="intro-skip">點一下略過</span></div>
-<script>(function(){var i=document.getElementById("intro");try{if(matchMedia("(prefers-reduced-motion: reduce)").matches){i.remove();return;}}catch(e){}document.documentElement.classList.add("intro-on");window.__introT0=performance.now();})();</script>
+<script>(function(){var i=document.getElementById("intro");try{if(matchMedia("(prefers-reduced-motion: reduce)").matches){i.remove();return;}}catch(e){}try{if(sessionStorage.getItem("mx-intro")){i.remove();return;}sessionStorage.setItem("mx-intro","1");}catch(e){}document.documentElement.classList.add("intro-on");window.__introT0=performance.now();})();</script>
 
 <header class="top">
   <div class="wrap top-inner">
@@ -992,6 +992,78 @@ const pF = (f, d1, d2) => (!isFinite(f) ? 0 : f <= 0 ? 1 : ibeta(d2 / (d2 + d1 *
 const pChi = (x, k) => (!isFinite(x) ? 0 : x <= 0 ? 1 : 1 - gammp(k / 2, x / 2));
 const erf = x => (x >= 0 ? gammp(0.5, x * x) : -gammp(0.5, x * x));
 const ncdf = z => 0.5 * (1 + erf(z / Math.SQRT2));
+
+/* studentized range distribution (port of R nmath ptukey.c / AS 190) */
+function wprobT(w, rr, cc) {
+  const nleg = 12, ihalf = 6, C1 = -30, C2 = -50, C3 = 60, bb = 8, wlar = 3, wincr1 = 2, wincr2 = 3;
+  const xleg = [0.981560634246719250690549090149, 0.904117256370474856678465866119, 0.769902674194304687036893833213, 0.587317954286617447296702418941, 0.367831498998180193752691536644, 0.125233408511468915472441369464];
+  const aleg = [0.047175336386511827194615961485, 0.106939325995318430960254718194, 0.160078328543346226334652529543, 0.203167426723065921749064455810, 0.233492536538354808760849898925, 0.249147045813402785000562436043];
+  const qsqz = w * 0.5; if (qsqz >= bb) return 1;
+  let pr_w = 2 * ncdf(qsqz) - 1;
+  pr_w = pr_w >= Math.exp(C2 / cc) ? Math.pow(pr_w, cc) : 0;
+  const wincr = w > wlar ? wincr1 : wincr2;
+  let blb = qsqz; const binc = (bb - qsqz) / wincr; let bub = blb + binc, einsum = 0; const cc1 = cc - 1;
+  for (let wi = 1; wi <= wincr; wi++) {
+    let elsum = 0; const a = 0.5 * (bub + blb), b = 0.5 * (bub - blb);
+    for (let jj = 1; jj <= nleg; jj++) {
+      let j, xx; if (ihalf < jj) { j = nleg - jj + 1; xx = xleg[j - 1]; } else { j = jj; xx = -xleg[j - 1]; }
+      const ac = a + b * xx, qexpo = ac * ac; if (qexpo > C3) break;
+      const pplus = 2 * ncdf(ac), pminus = 2 * ncdf(ac - w);
+      let rinsum = pplus * 0.5 - pminus * 0.5;
+      if (rinsum >= Math.exp(C1 / cc1)) { rinsum = aleg[j - 1] * Math.exp(-(0.5 * qexpo)) * Math.pow(rinsum, cc1); elsum += rinsum; }
+    }
+    elsum *= (2 * b * cc) / Math.sqrt(2 * Math.PI); einsum += elsum; blb = bub; bub += binc;
+  }
+  pr_w += einsum; if (pr_w <= Math.exp(C1 / rr)) return 0;
+  pr_w = Math.pow(pr_w, rr); return pr_w >= 1 ? 1 : pr_w;
+}
+function ptukey(q, cc, df, rr = 1) {
+  if (!(q > 0)) return 0; if (!isFinite(q)) return 1;
+  if (df > 25000) return wprobT(q, rr, cc);
+  const nlegq = 16, ihalfq = 8, eps1 = -30, eps2 = 1e-14;
+  const xlegq = [0.989400934991649932596154173450, 0.944575023073232576077988415535, 0.865631202387831743880467897712, 0.755404408355003033895101194847, 0.617876244402643748446671764049, 0.458016777657227386342419442984, 0.281603550779258913230460501460, 0.950125098376374401853193354250e-1];
+  const alegq = [0.271524594117540948517805724560e-1, 0.622535239386478928628438369944e-1, 0.951585116824927848099251076022e-1, 0.124628971255533872052476282192, 0.149595988816576732081501730547, 0.169156519395002538189312079030, 0.182603415044923588866763667969, 0.189450610455068496285396723208];
+  const f2 = df * 0.5; let f2lf = f2 * Math.log(df) - df * Math.LN2 - lgamma(f2); const f21 = f2 - 1, ff4 = df * 0.25;
+  const ulen = df <= 100 ? 1 : df <= 800 ? 0.5 : df <= 5000 ? 0.25 : 0.125; f2lf += Math.log(ulen);
+  let ans = 0, otsum = 0;
+  for (let i = 1; i <= 50; i++) {
+    otsum = 0; const twa1 = (2 * i - 1) * ulen;
+    for (let jj = 1; jj <= nlegq; jj++) {
+      let j, t1;
+      if (ihalfq < jj) { j = jj - ihalfq - 1; t1 = f2lf + f21 * Math.log(twa1 + xlegq[j] * ulen) - (xlegq[j] * ulen + twa1) * ff4; }
+      else { j = jj - 1; t1 = f2lf + f21 * Math.log(twa1 - xlegq[j] * ulen) + (xlegq[j] * ulen - twa1) * ff4; }
+      if (t1 >= eps1) {
+        const qsqz = ihalfq < jj ? q * Math.sqrt((xlegq[j] * ulen + twa1) * 0.5) : q * Math.sqrt((-(xlegq[j] * ulen) + twa1) * 0.5);
+        otsum += wprobT(qsqz, rr, cc) * alegq[j] * Math.exp(t1);
+      }
+    }
+    if (i * ulen >= 1 && otsum <= eps2) break;
+    ans += otsum;
+  }
+  return ans > 1 ? 1 : ans;
+}
+function qtukey(p, cc, df) { let lo = 0, hi = 100; for (let k = 0; k < 80; k++) { const m = (lo + hi) / 2; if (ptukey(m, cc, df) < p) lo = m; else hi = m; } return (lo + hi) / 2; }
+/* Tukey HSD (pooled MSW) and Games-Howell (unequal variances) for all pairs */
+function tukeyPairs(G) {
+  const k = G.length, N = G.reduce((s, x) => s + x.length, 0), dfw = N - k;
+  const msw = G.reduce((s, x) => { const m = mean(x); return s + x.reduce((t, v) => t + (v - m) ** 2, 0); }, 0) / dfw;
+  const qc = qtukey(0.95, k, dfw), out = [];
+  for (let i = 0; i < k; i++) for (let j = i + 1; j < k; j++) {
+    const d = mean(G[i]) - mean(G[j]), se = Math.sqrt(msw / 2 * (1 / G[i].length + 1 / G[j].length)), q = Math.abs(d) / se;
+    out.push({ i, j, diff: d, se: se * Math.SQRT2, q, df: dfw, p: Math.min(1, Math.max(0, 1 - ptukey(q, k, dfw))), lo: d - qc * se, hi: d + qc * se });
+  }
+  return out;
+}
+function gamesHowellPairs(G) {
+  const k = G.length, out = [];
+  for (let i = 0; i < k; i++) for (let j = i + 1; j < k; j++) {
+    const a = G[i], b = G[j], va = sd(a) ** 2 / a.length, vb = sd(b) ** 2 / b.length, d = mean(a) - mean(b);
+    const df = (va + vb) ** 2 / (va ** 2 / (a.length - 1) + vb ** 2 / (b.length - 1)), se = Math.sqrt((va + vb) / 2), q = Math.abs(d) / se, qc = qtukey(0.95, k, df);
+    out.push({ i, j, diff: d, se: se * Math.SQRT2, q, df, p: Math.min(1, Math.max(0, 1 - ptukey(q, k, df))), lo: d - qc * se, hi: d + qc * se });
+  }
+  return out;
+}
+
 function qnorm(p) {
   const a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269, -30.66479806614716, 2.506628277459239],
     b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572],
@@ -1286,7 +1358,7 @@ function parseCSV(text) {
   text = text.replace(/^﻿/, "");
   const first = text.split(/\r?\n/)[0] || "";
   const cnt = ch => first.split(ch).length;
-  const delim = cnt("\t") > cnt(",") ? "\t" : cnt(";") > cnt(",") ? ";" : ",";
+  const delim = cnt("\t") > cnt(",") ? "\t" : cnt(";") > cnt(",") ? ";" : ","; LAST_DELIM = delim;
   const rows = []; let row = [], f = "", q = false;
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
@@ -1306,8 +1378,10 @@ function inferType(n) {
   // a few typos (e.g. "二十", "172cm") must not turn a numeric column into a categorical one
   return nums.length >= 3 && nums.length / vals.length >= 0.8 && uniq > 2 ? "num" : "cat";
 }
-function loadText(text, source) { loadArray(parseCSV(text), source); }
-function loadArray(arr, source) {
+let LAST_DELIM = ",";
+function loadText(text, source) { const arr = parseCSV(text); const dc = LAST_DELIM === ";" && arr.slice(1, 300).some(r => r.some(x => /^\s*[-+]?\d+,\d+\s*$/.test(String(x)))); loadArray(arr, source, dc); }
+function loadArray(arr, source, decComma = false) {
+  S.decComma = !!decComma;
   arr = arr.filter(r => r.some(x => String(x ?? "").trim() !== ""));
   if (arr.length < 2) throw new Error("找不到資料。請確認第一列是變數名稱，下面至少有一列資料。");
   const width = Math.max(...arr.map(r => r.length));
@@ -1773,7 +1847,7 @@ const RUN = {
     const nums = vars.filter(v => varType(v) === "num"), cats = vars.filter(v => varType(v) === "cat");
     const N = S.rows.length, checks = [], tables = [], charts = []; const apa = [];
     if (nums.length) {
-      const rows = nums.map(v => { const a = cases([v]).map(r => +r[v]); const miss = N - a.length; if (a.length > 1) { checks.push(normCheck(a, v)); const oc = outlierCheck(a, v); if (oc.s !== "ok") checks.push(oc); } if (miss) checks.push({ s: "info", name: `缺失值：${v}`, text: `${miss} 筆缺失（${fx(100 * miss / N, 1)}%）。` }); if (a.length > 1) apa.push(`${v}（${I("M")} = ${fx(mean(a))}, ${I("SD")} = ${fx(sd(a))}）`); return a.length ? [esc(v), a.length, miss, fx(mean(a)), fx(sd(a)), fx(quant(a, .5)), fx(quant(a, .75) - quant(a, .25)), fx(Math.min(...a)), fx(Math.max(...a)), fx(skewness(a)), fx(kurtosis(a))] : [esc(v), 0, miss, "—", "—", "—", "—", "—", "—", "—", "—"]; });
+      const rows = nums.map(v => { const a = cases([v]).map(r => +r[v]); const miss = N - a.length; if (!a.length) checks.push({ s: "bad", name: `沒有有效數值：${v}`, text: "這個變數沒有任何有效的數值資料，無法計算摘要。請確認欄位內容與型態設定（資料頁的「資料健檢」會列出原因）。" }); if (a.length > 1) { checks.push(normCheck(a, v)); const oc = outlierCheck(a, v); if (oc.s !== "ok") checks.push(oc); } if (miss) checks.push({ s: "info", name: `缺失值：${v}`, text: `${miss} 筆缺失（${fx(100 * miss / N, 1)}%）。` }); if (a.length > 1) apa.push(`${esc(v)}（${I("M")} = ${fx(mean(a))}, ${I("SD")} = ${fx(sd(a))}）`); return a.length ? [esc(v), a.length, miss, fx(mean(a)), fx(sd(a)), fx(quant(a, .5)), fx(quant(a, .75) - quant(a, .25)), fx(Math.min(...a)), fx(Math.max(...a)), fx(skewness(a)), fx(kurtosis(a))] : [esc(v), 0, miss, "—", "—", "—", "—", "—", "—", "—", "—"]; });
       tables.push(tbl(["變數", I("n"), "缺失", I("M"), I("SD"), I("Mdn"), "IQR", "最小", "最大", "偏態", "峰度"], rows, { cap: "數值變數摘要" }));
       nums.slice(0, 4).forEach(v => { const a = cases([v]).map(r => +r[v]); if (a.length > 2) charts.push(fig(svgHist(a, v))); });
     }
@@ -1802,6 +1876,7 @@ const RUN = {
     if (lv.length !== 2) fail(`「${g}」有 ${lv.length} 個類別。獨立樣本 t 檢定需要剛好兩組；三組以上請改用單因子變異數分析。`);
     const a = rows.filter(r => r[g] === lv[0]).map(r => +r[y]), b = rows.filter(r => r[g] === lv[1]).map(r => +r[y]);
     if (a.length < 2 || b.length < 2) fail("每組至少需要 2 筆有效資料。");
+    if (!(sd(a) > 0) && !(sd(b) > 0)) fail(`兩組的「${y}」各自都沒有變異（每組內的值都相同），無法進行 t 檢定。`);
     const w = welchT(a, b), st = studentT(a, b), lev = levene([a, b]), mw = mannW(a, b), es = hedges(a, b);
     const nc = [normCheck(a, lv[0]), normCheck(b, lv[1])], nonpar = nc.some(c => c.fail);
     const checks = [...nc,
@@ -1841,6 +1916,7 @@ const RUN = {
     const { x1, x2 } = p; if (!x1 || !x2) fail("請選擇兩次測量的變數。"); if (x1 === x2) fail("兩次測量必須是不同的變數。");
     const rows = cases([x1, x2]); if (rows.length < 3) fail("有效配對少於 3 筆。");
     const a = rows.map(r => +r[x1]), b = rows.map(r => +r[x2]), d = b.map((v, i) => v - a[i]), n = d.length;
+    if (!(sd(d) > 0)) fail(`每一位的差異（${x2} − ${x1}）都相同，沒有變異，無法進行成對 t 檢定。`);
     const md = mean(d), sdd = sd(d), se = sdd / Math.sqrt(n), t = md / se, df = n - 1, pv = pT2(t, df), q = qt(.975, df);
     const dz = md / sdd, sez = Math.sqrt(1 / n + dz * dz / (2 * n)), wx = wilcoxonSR(d);
     const nc = normCheck(d, `差異分數（${x2} − ${x1}）`), nonpar = nc.fail;
@@ -1873,6 +1949,7 @@ const RUN = {
     if (lv.length > 12) fail(`「${g}」有 ${lv.length} 個類別，太多了。請確認它是分組變數，或先合併類別。`);
     const G = lv.map(l => rows.filter(r => r[g] === l).map(r => +r[y]));
     if (G.some(x => x.length < 2)) fail("每組至少需要 2 筆有效資料。");
+    if (G.every(x => !(sd(x) > 0))) fail(`各組的「${y}」組內都沒有變異（每組內的值都相同），無法進行變異數分析。`);
     const A = anovaCore(G), Wl = welchAnova(G), lev = levene(G), kw = kruskal(G);
     const eta2 = A.ssb / A.sst, om2 = Math.max(0, (A.ssb - A.df1 * A.msw) / (A.sst + A.msw));
     const nc = G.map((x, i) => normCheck(x, lv[i])), nonpar = nc.some(c => c.fail), uneq = lev.p < 0.05;
@@ -1890,20 +1967,22 @@ const RUN = {
     ], { cap: "整體檢定", leftCols: [1] });
     const pairs = []; for (let i = 0; i < G.length; i++) for (let j = i + 1; j < G.length; j++) pairs.push([i, j]);
     const raw = pairs.map(([i, j]) => (nonpar ? mannW(G[i], G[j]).p : welchT(G[i], G[j]).p)), adj = holm(raw);
-    const ph = tbl(["比較", "平均差", nonpar ? "檢定" : I("t"), "原始 " + I("p"), "Holm " + I("p"), I("g")], pairs.map(([i, j], k) => { const w = welchT(G[i], G[j]), m = mannW(G[i], G[j]); return { cells: [`${esc(lv[i])} − ${esc(lv[j])}`, fx(w.diff), nonpar ? `${I("z")} = ${fx(m.z)}` : fx(w.t), fp(raw[k]), fp(adj[k]), fx(hedges(G[i], G[j]).g)], cls: adj[k] < 0.05 ? "hl" : "" }; }), { cap: `事後比較（${nonpar ? "Mann-Whitney" : "Welch t"}，Holm 校正）`, note: "底色列為校正後達顯著（p < .05）。" });
+    const PH = nonpar ? null : uneq ? gamesHowellPairs(G) : tukeyPairs(G), phName = nonpar ? "Holm 校正的 Mann-Whitney" : uneq ? "Games-Howell" : "Tukey HSD";
+    const ph = nonpar ? tbl(["比較", "平均差", nonpar ? "檢定" : I("t"), "原始 " + I("p"), "Holm " + I("p"), I("g")], pairs.map(([i, j], k) => { const w = welchT(G[i], G[j]), m = mannW(G[i], G[j]); return { cells: [`${esc(lv[i])} − ${esc(lv[j])}`, fx(w.diff), nonpar ? `${I("z")} = ${fx(m.z)}` : fx(w.t), fp(raw[k]), fp(adj[k]), fx(hedges(G[i], G[j]).g)], cls: adj[k] < 0.05 ? "hl" : "" }; }), { cap: `事後比較（${nonpar ? "Mann-Whitney" : "Welch t"}，Holm 校正）`, note: "底色列為校正後達顯著（p < .05）。" }) : tbl(["比較", "平均差", "95% CI", `${uneq ? "Games-Howell" : "Tukey"} ${I("p")}`, "Holm " + I("p"), I("g")], PH.map((c, k) => ({ cells: [`${esc(lv[c.i])} − ${esc(lv[c.j])}`, fx(c.diff), `[${fx(c.lo)}, ${fx(c.hi)}]`, fp(c.p), fp(adj[k]), fx(hedges(G[c.i], G[c.j]).g)], cls: c.p < 0.05 ? "hl" : "" })), { cap: `事後比較（${phName}${uneq ? "：各組變異數不相等" : ""}）`, note: `底色列為 ${phName} 達顯著（p < .05）。Holm 欄為兩兩 Welch t 檢定經 Holm 校正，供對照。` });
+    const pp = nonpar ? adj : PH.map(c => c.p);
     const mainP = primary === "f" ? A.p : primary === "welch" ? Wl.p : kw.p, sig = mainP < 0.05;
-    const sigPairs = pairs.map(([i, j], k) => ({ i, j, p: adj[k] })).filter(x => x.p < 0.05).map(({ i, j, p }) => { const hiI = mean(G[i]) > mean(G[j]); return `${esc(lv[hiI ? i : j])}高於${esc(lv[hiI ? j : i])}（${pEq(p)}）`; });
+    const sigPairs = pairs.map(([i, j], k) => ({ i, j, p: pp[k] })).filter(x => x.p < 0.05).map(({ i, j, p }) => { const hiI = mean(G[i]) > mean(G[j]); return `${esc(lv[hiI ? i : j])}高於${esc(lv[hiI ? j : i])}（${pEq(p)}）`; });
     let apa = primary === "kw" ? `由於資料偏離常態且樣本小，採 Kruskal-Wallis 檢定。不同${esc(g)}的${esc(y)}${sig ? "有顯著差異" : "沒有顯著差異"}，${I("H")}(${kw.df}) = ${fx(kw.H)}, ${pEq(kw.p)}, ${I("ε")}² = ${fr(kw.eps2)}。`
       : primary === "welch" ? `由於各組變異數不相等，採 Welch 變異數分析。不同${esc(g)}的${esc(y)}${sig ? "有顯著差異" : "沒有顯著差異"}，Welch ${I("F")}(${Wl.df1}, ${fx(Wl.df2, 1)}) = ${fx(Wl.F)}, ${pEq(Wl.p)}, ${I("ω")}² = ${fr(om2)}。`
         : `單因子變異數分析顯示，不同${esc(g)}的${esc(y)}${sig ? "有顯著差異" : "沒有顯著差異"}，${I("F")}(${A.df1}, ${A.df2}) = ${fx(A.F)}, ${pEq(A.p)}, ${I("ω")}² = ${fr(om2)}，屬${magEta(om2)}效果。`;
-    if (sig) apa += sigPairs.length ? `經 Holm 校正的事後比較顯示：${sigPairs.join("；")}；其餘比較未達顯著。` : "然而經 Holm 校正後，沒有任何兩組的差異達顯著。";
+    if (sig) apa += sigPairs.length ? `${phName} 事後比較顯示：${sigPairs.join("；")}；其餘比較未達顯著。` : `然而 ${phName} 事後比較中，沒有任何兩組的差異達顯著。`;
     const means = G.map((x, i) => `${esc(lv[i])} ${fx(mean(x), 1)}`).join("、");
     return {
       title: `單因子變異數分析：${y} × ${g}`, vars: [y, g], headline: sig ? `各${esc(g)}的${esc(y)}有顯著差異（平均：${means}）${sigPairs.length ? "；" + sigPairs.join("；").replace(/（<i>p<\/i>[^）]*）/g, "") : ""}。` : `各${esc(g)}的${esc(y)}沒有顯著差異（平均：${means}）。`,
       n: rows.length, checks, tables: [desc, tests, ph], charts: [fig(svgGroups(G, lv, y), "箱形圖顯示中位數與四分位距；黑色菱形與線段為平均數及 95% 信賴區間；紅點為極端值。")], apa, teach: "anova",
       code: {
-        R: `d[[${pq(g)}]] <- factor(d[[${pq(g)}]])\nm <- aov(${rq(y)} ~ ${rq(g)}, data = d); summary(m)\noneway.test(${rq(y)} ~ ${rq(g)}, data = d, var.equal = FALSE)  # Welch\npairwise.t.test(d[[${pq(y)}]], d[[${pq(g)}]], p.adjust.method = "holm", pool.sd = FALSE)  # 本站事後比較\nTukeyHSD(m)  # 常見替代\nkruskal.test(${rq(y)} ~ ${rq(g)}, data = d)\ncar::leveneTest(${rq(y)} ~ ${rq(g)}, data = d, center = median)\neffectsize::omega_squared(m)`,
-        Python: `import pingouin as pg\nprint(pg.anova(data=d, dv=${pq(y)}, between=${pq(g)}, effsize="n2"))\nprint(pg.welch_anova(data=d, dv=${pq(y)}, between=${pq(g)}))\nprint(pg.pairwise_tests(data=d, dv=${pq(y)}, between=${pq(g)}, padjust="holm", correction=True))\nprint(pg.kruskal(data=d, dv=${pq(y)}, between=${pq(g)}))`,
+        R: `d[[${pq(g)}]] <- factor(d[[${pq(g)}]])\nm <- aov(${rq(y)} ~ ${rq(g)}, data = d); summary(m)\noneway.test(${rq(y)} ~ ${rq(g)}, data = d, var.equal = FALSE)  # Welch\nTukeyHSD(m)  # 事後比較：變異數相等時\nrstatix::games_howell_test(d, ${rq(y)} ~ ${rq(g)})  # 事後比較：變異數不相等時\npairwise.t.test(d[[${pq(y)}]], d[[${pq(g)}]], p.adjust.method = "holm", pool.sd = FALSE)  # Holm 對照\nkruskal.test(${rq(y)} ~ ${rq(g)}, data = d)\ncar::leveneTest(${rq(y)} ~ ${rq(g)}, data = d, center = median)\neffectsize::omega_squared(m)`,
+        Python: `import pingouin as pg\nprint(pg.anova(data=d, dv=${pq(y)}, between=${pq(g)}, effsize="n2"))\nprint(pg.welch_anova(data=d, dv=${pq(y)}, between=${pq(g)}))\nprint(pg.pairwise_tukey(data=d, dv=${pq(y)}, between=${pq(g)}))  # 變異數相等時\nprint(pg.pairwise_gameshowell(data=d, dv=${pq(y)}, between=${pq(g)}))  # 變異數不相等時\nprint(pg.kruskal(data=d, dv=${pq(y)}, between=${pq(g)}))`,
         SPSS: `* 分組變數需為數值編碼；字串請先 AUTORECODE.\nAUTORECODE VARIABLES=${g} /INTO ${g}_n.\nONEWAY ${y} BY ${g}_n\n  /ES=OVERALL\n  /STATISTICS DESCRIPTIVES HOMOGENEITY WELCH\n  /POSTHOC=TUKEY GH ALPHA(0.05).\nNPAR TESTS /K-W=${y} BY ${g}_n(1 ${lv.length}).`,
         Stata: `encode ${g}, generate(${g}_n)\noneway ${y} ${g}_n, tabulate\npwmean ${y}, over(${g}_n) mcompare(tukey) effects\nkwallis ${y}, by(${g}_n)\nestat esize`,
         SAS: `proc glm data=d;\n  class ${sn(g)};\n  model ${sn(y)} = ${sn(g)};\n  means ${sn(g)} / hovtest=bf welch;\n  lsmeans ${sn(g)} / pdiff adjust=tukey;\nrun;\nproc npar1way data=d wilcoxon; class ${sn(g)}; var ${sn(y)}; run;`
@@ -1924,23 +2003,32 @@ const RUN = {
     const small = E.flat().filter(e => e < 5).length, smallPct = small / E.flat().length, is2 = la.length === 2 && lb.length === 2;
     let fp2 = null, or = null; if (is2) { fp2 = fisher2x2(O); const [[q, w], [e, r]] = O.map(r => r.map(v => v + (O.flat().includes(0) ? 0.5 : 0))); const l = Math.log(q * r / (w * e)), se = Math.sqrt(1 / q + 1 / w + 1 / e + 1 / r); or = [Math.exp(l), Math.exp(l - 1.96 * se), Math.exp(l + 1.96 * se)]; }
     const useF = is2 && smallPct > 0.2;
+    let yates = null, risk = "";
+    if (is2) {
+      let Xc = 0; O.forEach((r, i) => r.forEach((o, j) => { const dl = Math.max(0, Math.abs(o - E[i][j]) - 0.5); Xc += dl * dl / E[i][j]; })); yates = { X: Xc, p: pChi(Xc, 1) };
+      const [[q0, w0], [e0, r0]] = O, z = O.flat().includes(0) ? 0.5 : 0, A1 = q0 + z, B1 = w0 + z, C1 = e0 + z, D1 = r0 + z;
+      const lrr = Math.log((A1 / (A1 + B1)) / (C1 / (C1 + D1))), serr = Math.sqrt(1 / A1 - 1 / (A1 + B1) + 1 / C1 - 1 / (C1 + D1));
+      const p1 = q0 / (q0 + w0), p2 = e0 / (e0 + r0), rd = p1 - p2, serd = Math.sqrt(p1 * (1 - p1) / (q0 + w0) + p2 * (1 - p2) / (e0 + r0));
+      risk = tbl(["指標", "估計值", "95% CI"], [["相對風險 RR", fx(Math.exp(lrr)), `[${fx(Math.exp(lrr - 1.96 * serr))}, ${fx(Math.exp(lrr + 1.96 * serr))}]`], ["勝算比 OR", fx(or[0]), `[${fx(or[1])}, ${fx(or[2])}]`], ["風險差 RD", fx(rd, 3), `[${fx(rd - 1.96 * serd, 3)}, ${fx(rd + 1.96 * serd, 3)}]`]],
+        { cap: "風險指標（2 × 2 表）", leftCols: [1], note: `以「${esc(lb[0])}」為事件，比較「${esc(la[0])}」（${q0}/${q0 + w0} = ${fx(100 * p1, 1)}%）相對於「${esc(la[1])}」（${e0}/${e0 + r0} = ${fx(100 * p2, 1)}%）。${z ? "有 0 格，RR 與 OR 已加 0.5 校正。" : ""}若要以另一組為參照，RR 與 OR 取倒數即可。` });
+    }
     const checks = [smallPct > 0.2 ? { s: "bad", name: "期望次數", text: `${small} 格（${fx(100 * smallPct, 0)}%）期望次數小於 5，超過 20%。${is2 ? "已改以 Fisher 精確檢定為主要結果。" : "建議合併類別，或在 R 以 fisher.test 計算精確 p 值。"}` } : { s: "ok", name: "期望次數", text: `所有格子中期望次數小於 5 的比例為 ${fx(100 * smallPct, 0)}%，符合卡方近似的條件。` },
       { s: "info", name: "獨立性", text: "每位受試者只能出現在一個格子；請確認不是重複測量資料（重複測量請改用 McNemar 檢定）。" }];
     const adjR = (i, j) => (O[i][j] - E[i][j]) / Math.sqrt(E[i][j] * (1 - R[i] / n) * (1 - C[j] / n));
     const ct = tbl([`${esc(a)} ＼ ${esc(b)}`, ...lb.map(esc), "合計"], [...la.map((x, i) => [esc(x), ...O[i].map((o, j) => { const ar = adjR(i, j); const flag = Math.abs(ar) > 1.96; return `${o}（${fx(100 * o / R[i], 0)}%）<br><span class="small" style="color:${flag ? (ar > 0 ? "var(--ok)" : "var(--bad)") : "var(--muted)"}">期望 ${fx(E[i][j], 1)}｜殘差 ${fx(ar, 1)}</span>`; }), R[i]]), ["合計", ...C, n]], { cap: "交叉表：次數（列百分比）", note: "殘差為調整後標準化殘差；綠色表示顯著多於期望，紅色表示顯著少於期望（|殘差| > 1.96）。" });
     const tests = tbl(["檢定", "統計量", I("df"), I("p"), "效果量"], [
       { cells: [`Pearson 卡方${!useF ? ' <span class="pill main">主要結果</span>' : ""}`, `${I("χ")}² = ${fx(X2)}`, df, fp(pv), `Cramér's ${I("V")} = ${fr(V)}`], cls: useF ? "" : "hl" },
-      ...(is2 ? [{ cells: [`Fisher 精確檢定${useF ? ' <span class="pill main">主要結果</span>' : ""}`, "—", "—", fp(fp2), `${I("OR")} = ${fx(or[0])} [${fx(or[1])}, ${fx(or[2])}]`], cls: useF ? "hl" : "" }] : [])
+      ...(is2 ? [{ cells: ["連續性校正卡方（Yates）", `${I("χ")}² = ${fx(yates.X)}`, 1, fp(yates.p), "—"] }, { cells: [`Fisher 精確檢定${useF ? ' <span class="pill main">主要結果</span>' : ""}`, "—", "—", fp(fp2), `${I("OR")} = ${fx(or[0])} [${fx(or[1])}, ${fx(or[2])}]`], cls: useF ? "hl" : "" }] : [])
     ], { cap: "檢定結果", leftCols: [1], note: is2 ? `勝算比以「${esc(la[0])}」相對於「${esc(la[1])}」、「${esc(lb[0])}」為參照計算${O.flat().includes(0) ? "（有 0 格，已加 0.5 校正）" : ""}。` : "" });
     const mp = useF ? fp2 : pv, sig = mp < 0.05;
     const apa = useF ? `由於期望次數過小，採 Fisher 精確檢定。${esc(a)}與${esc(b)}${sig ? "有顯著關聯" : "沒有顯著關聯"}，${pEq(fp2)}, ${I("OR")} = ${fx(or[0])}, 95% CI [${fx(or[1])}, ${fx(or[2])}]。`
       : `卡方獨立性檢定顯示，${esc(a)}與${esc(b)}${sig ? "有顯著關聯" : "沒有顯著關聯"}，${I("χ")}²(${df}, ${I("N")} = ${n}) = ${fx(X2)}, ${pEq(pv)}, Cramér's ${I("V")} = ${fr(V)}。`;
     return {
       title: `卡方獨立性檢定：${a} × ${b}`, vars: [a, b], headline: sig ? `${esc(a)}與${esc(b)}有顯著關聯，強度屬${magR(V)}（V = ${fr(V)}）。看交叉表中綠、紅色的格子可知差異來源。` : `${esc(a)}與${esc(b)}沒有顯著關聯（V = ${fr(V)}）。`,
-      n, checks, tables: [ct, tests], charts: [fig(svgStack(O, la, lb, a, b), `每一列為一個「${esc(a)}」類別，顯示「${esc(b)}」的組成比例。`)], apa, teach: "chisq",
+      n, checks, tables: [ct, tests, ...(risk ? [risk] : [])], charts: [fig(svgStack(O, la, lb, a, b), `每一列為一個「${esc(a)}」類別，顯示「${esc(b)}」的組成比例。`)], apa, teach: "chisq",
       code: {
-        R: `tab <- table(d[[${pq(a)}]], d[[${pq(b)}]])\nchisq.test(tab, correct = FALSE)  # 本站報告未校正的 Pearson χ²\nchisq.test(tab)$expected\nchisq.test(tab)$stdres  # 調整後殘差\nfisher.test(tab)\neffectsize::cramers_v(tab, adjust = FALSE)`,
-        Python: `ct = pd.crosstab(d[${pq(a)}], d[${pq(b)}])\nchi2, p, dof, exp = stats.chi2_contingency(ct, correction=False)\nprint(chi2, p, dof)\nprint(stats.contingency.association(ct, method="cramer"))${is2 ? "\nprint(stats.fisher_exact(ct))" : ""}`,
+        R: `tab <- table(d[[${pq(a)}]], d[[${pq(b)}]])\nchisq.test(tab, correct = FALSE)  # 本站報告未校正的 Pearson χ²\nchisq.test(tab)$expected\nchisq.test(tab)$stdres  # 調整後殘差\nfisher.test(tab)\neffectsize::cramers_v(tab, adjust = FALSE)${is2 ? "\nchisq.test(tab, correct = TRUE)  # Yates 連續性校正\nepiR::epi.2by2(tab)  # RR、OR、風險差" : ""}`,
+        Python: `ct = pd.crosstab(d[${pq(a)}], d[${pq(b)}])\nchi2, p, dof, exp = stats.chi2_contingency(ct, correction=False)\nprint(chi2, p, dof)\nprint(stats.contingency.association(ct, method="cramer"))${is2 ? "\nprint(stats.fisher_exact(ct))\nprint(stats.chi2_contingency(ct, correction=True)[:2])  # Yates\nfrom statsmodels.stats.contingency_tables import Table2x2\nt22 = Table2x2(ct.values)\nprint(t22.riskratio, t22.riskratio_confint(), t22.oddsratio, t22.oddsratio_confint())" : ""}`,
         SPSS: `CROSSTABS /TABLES=${a} BY ${b}\n  /STATISTICS=CHISQ PHI\n  /CELLS=COUNT EXPECTED ROW ASRESID${is2 ? "" : "\n  /METHOD=EXACT TIMER(5)"}.`,
         Stata: `tabulate ${a} ${b}, chi2 V expected row exact`,
         SAS: `proc freq data=d;\n  tables ${sn(a)}*${sn(b)} / chisq expected fisher;\nrun;`
@@ -1952,6 +2040,7 @@ const RUN = {
     const { x, y } = p; if (!x || !y) fail("請選擇兩個數值變數。"); if (x === y) fail("兩個變數必須不同。");
     const rows = cases([x, y]), n = rows.length; if (n < 4) fail("有效資料少於 4 筆。");
     const X = rows.map(r => +r[x]), Y = rows.map(r => +r[y]);
+    if (!(sd(X) > 0) || !(sd(Y) > 0)) fail(`「${!(sd(X) > 0) ? x : y}」的有效值全部相同（沒有變異），無法計算相關。`);
     const r = pearson(X, Y), rt = corrTest(r, n), ci = fisherCI(r, n), rho = pearson(ranks(X), ranks(Y)), st = corrTest(rho, n);
     const nx = normCheck(X, x), ny = normCheck(Y, y), ox = iqrOut(X).length, oy = iqrOut(Y).length;
     const nonpar = nx.fail || ny.fail || ox + oy > 0;
@@ -1981,7 +2070,7 @@ const RUN = {
     if (!y) fail("請選擇結果變數。"); if (!preds.length) fail("請至少勾選一個預測變數（不能與結果變數相同）。");
     const rows = cases([y, ...preds]); const { cols, X } = design(rows, preds); const k = cols.length - 1, n = rows.length;
     if (n <= k + 2) fail(`有效資料 ${n} 筆，不足以估計 ${k} 個係數。`);
-    const Y = rows.map(r => +r[y]), f = ols(X, Y); if (!f) fail("預測變數之間完全共線（例如某變數是其他變數的加總），無法估計。請移除重複的變數。");
+    const Y = rows.map(r => +r[y]); if (!(sd(Y) > 0)) fail(`「${y}」的有效值全部相同，沒有可以解釋的變異。`); const f = ols(X, Y); if (!f) fail("預測變數之間完全共線（例如某變數是其他變數的加總），無法估計。請移除重複的變數。");
     const df = n - k - 1, sse = sum(f.res.map(e => e * e)), sst = sum(Y.map(v => (v - mean(Y)) ** 2)), mse = sse / df;
     const R2 = 1 - sse / sst, aR2 = 1 - (1 - R2) * (n - 1) / df, F = ((sst - sse) / k) / mse, Fp = pF(F, k, df), q = qt(.975, df), sy = sd(Y);
     const V = vifs(X);
@@ -2068,7 +2157,7 @@ function renderResult(r) {
       <div class="row"><span class="meta">使用 ${r.n} 筆${r.excluded > 0 ? `（排除 ${r.excluded} 筆缺失）` : ""}</span><button class="btn ghost sm team-only" data-addrep="${r.id}"${TEAM.pid ? "" : " hidden"}>加入團隊報告</button><button class="btn ghost sm" data-copy-word="${r.id}">複製到 Word</button><button class="btn quiet sm" data-remove="${r.id}" aria-label="移除這個結果">移除</button></div></div>
     <div class="rbody">
       <p class="headline">${r.headline}</p>
-      <section><div class="sec-title">假設與資料檢查</div><ul class="checks">${r.checks.map(c => `<li><span class="pill ${c.s}">${pillTxt[c.s]}</span><span><b>${c.name}</b>：${c.text}</span></li>`).join("")}</ul></section>
+      <section><div class="sec-title">假設與資料檢查</div><ul class="checks">${r.checks.map(c => `<li><span class="pill ${c.s}">${pillTxt[c.s]}</span><span><b>${esc(c.name)}</b>：${c.text}</span></li>`).join("")}</ul></section>
       <div class="res-grid"><div class="stack">${r.tables.join("")}</div><div class="stack">${r.charts.join("")}</div></div>
       ${r.charts.length ? axisPanel(r) : ""}
       ${r.plan ? `<p class="plan">${r.plan}</p>` : ""}
@@ -2112,9 +2201,19 @@ document.addEventListener("click", e => {
   }
   r.axis = ax; rerunCharts(r); toast("已套用座標軸設定");
 });
+/* HTML built from user data (variable names, category labels) is parsed in an inert template and stripped of anything executable */
+const SAFE_DROP = new Set(["SCRIPT", "IFRAME", "OBJECT", "EMBED", "LINK", "META", "BASE", "FORM", "IMG", "VIDEO", "AUDIO", "SOURCE", "TRACK", "PICTURE", "FOREIGNOBJECT", "ANIMATE", "SET", "ANIMATETRANSFORM", "ANIMATEMOTION", "STYLE", "TEMPLATE", "FRAME", "FRAMESET", "PORTAL", "MARQUEE"]);
+function safeHTML(html) {
+  const t = document.createElement("template"); t.innerHTML = html;
+  t.content.querySelectorAll("*").forEach(el => {
+    if (SAFE_DROP.has(el.tagName.toUpperCase())) { el.remove(); return; }
+    for (const a of [...el.attributes]) { const n = a.name.toLowerCase(), v = a.value.replace(/[\s\u0000-\u001f]/g, "").toLowerCase(); if (n.startsWith("on") || n === "srcdoc" || (/^(href|xlink:href|src|action|formaction|data)$/.test(n) && /^(javascript|vbscript|data):/.test(v))) el.removeAttribute(a.name); }
+  });
+  return t.innerHTML;
+}
 function renderResults() {
   const box = $("#results");
-  box.innerHTML = S.results.length ? S.results.map(renderResult).join("") : S.vars.length ? `<div class="panel stack empty-state"><h2>還沒有結果</h2><p class="muted">在左側選擇方法與變數後按「執行分析」。不確定用哪個方法，可以到「選方法」讓系統推薦。</p></div>` : `<div class="panel stack empty-state"><h2>先載入資料</h2><p class="muted">匯入你的 Excel 或 CSV 檔後，就能在這裡執行分析。也可以先用範例資料試試每一種分析。</p><div class="row"><a class="btn" href="#data">匯入資料</a><button class="btn ghost load-sample">先用範例資料試試</button></div></div>`;
+  box.innerHTML = S.results.length ? safeHTML(S.results.map(renderResult).join("")) : S.vars.length ? `<div class="panel stack empty-state"><h2>還沒有結果</h2><p class="muted">在左側選擇方法與變數後按「執行分析」。不確定用哪個方法，可以到「選方法」讓系統推薦。</p></div>` : `<div class="panel stack empty-state"><h2>先載入資料</h2><p class="muted">匯入你的 Excel 或 CSV 檔後，就能在這裡執行分析。也可以先用範例資料試試每一種分析。</p><div class="row"><a class="btn" href="#data">匯入資料</a><button class="btn ghost load-sample">先用範例資料試試</button></div></div>`;
 }
 document.addEventListener("click", e => {
   const t = e.target.closest("button"); if (!t) return;
@@ -2134,7 +2233,6 @@ let SAMPLE = null, DL = null;
 })();
 (async () => {
   try { DL = window.claude && window.claude.use ? await window.claude.use("downloads") : null; } catch (e) { DL = null; }
-  if (!DL) { DL_OFF = true; $$(".dl-only").forEach(el => el.hidden = true); }
 })();
 
 /* ---------- bring-your-own AI: ChatGPT / Gemini / Grok / custom ---------- */
@@ -2422,10 +2520,20 @@ function copyRich(html, plain) {
   } catch (e) { }
   copyText(plain, document.activeElement);
 }
+const MIME = { csv: "text/csv;charset=utf-8", html: "text/html;charset=utf-8", svg: "image/svg+xml;charset=utf-8", png: "image/png", xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" };
 async function saveFile(filename, data) {
-  if (!DL) { toast("這個檢視無法下載檔案，請改用複製"); return; }
-  try { await DL.save({ filename, data }); toast("已下載 " + filename); }
-  catch (e) { toast(e && e.code === "declined" ? "已取消下載" : "無法下載" + (e && e.code ? `（${e.code}）` : "")); }
+  if (DL) {
+    try { await DL.save({ filename, data }); toast("已下載 " + filename); }
+    catch (e) { toast(e && e.code === "declined" ? "已取消下載" : "無法下載" + (e && e.code ? `（${e.code}）` : "")); }
+    return;
+  }
+  // plain browser download (GitHub Pages, local file)
+  try {
+    const blob = data instanceof Blob ? data : new Blob([data], { type: MIME[filename.split(".").pop().toLowerCase()] || "application/octet-stream" });
+    const url = URL.createObjectURL(blob), a = document.createElement("a");
+    a.href = url; a.download = filename; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000); toast("已下載 " + filename);
+  } catch (e) { toast("這個瀏覽器無法下載檔案，請改用複製"); }
 }
 const today = () => new Date().toISOString().slice(0, 10);
 function dataAoa() { const names = S.vars.map(v => v.name); return [names, ...S.rows.map(r => names.map(n => (isMiss(r[n]) ? null : varType(n) === "num" && isFinite(+r[n]) ? +r[n] : r[n])))]; }
@@ -2454,13 +2562,18 @@ $("#dl-html").addEventListener("click", () => {
   if (!S.results.length) { toast("還沒有分析結果"); return; }
   const css = REPORT_CSS;
   const body = `<h1>統計分析報告</h1><p>產生日期：${today()}｜資料：${esc(S.source)}（${S.rows.length} 筆）｜資料指紋 ${fingerprint()}｜明析統計 ${VERSION}</p>` + [...S.results].reverse().map(r => resultFragment(r, true)).join("") + `<h2>分析步驟紀錄</h2><ol>${S.log.map(l => `<li>[${l.t}] ${esc(l.kind)}：${esc(l.text)}</li>`).join("")}</ol>`;
-  saveFile(`統計報告_${today()}.html`, `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>統計分析報告</title><style>${css}</style></head><body>${body}</body></html>`);
+  saveFile(`統計報告_${today()}.html`, `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>統計分析報告</title><style>${css}</style></head><body>${safeHTML(body)}</body></html>`);
 });
 
 /* ------------------------------------------------------------------ analyze form */
-function varOptions(type, sel, empty = "— 請選擇 —") {
+const LV_RULE = { "ttest.g": [2, 2], "logreg.y": [2, 2], "anova.g": [2, 12], "ancova.g": [2, 12], "chisq.a": [2, 12], "chisq.b": [2, 12], "rm.g": [2, 12] };
+function varOptions(type, sel, empty = "— 請選擇 —", rule = null) {
   const list = S.vars.filter(v => type === "any" || v.type === type);
-  return `<option value="">${empty}</option>` + list.map(v => `<option value="${esc(v.name)}"${v.name === sel ? " selected" : ""}>${esc(v.name)}（${v.type === "num" ? "數值" : "類別"}）</option>`).join("");
+  return `<option value="">${empty}</option>` + list.map(v => {
+    const k = v.type === "cat" ? levels(v.name).length : 0, bad = rule && v.type === "cat" && (k < rule[0] || k > rule[1]);
+    const why = bad ? (rule[0] === rule[1] ? `，需剛好 ${rule[0]} 類` : k < rule[0] ? "，類別太少" : "，類別太多") : "";
+    return `<option value="${esc(v.name)}"${v.name === sel && !bad ? " selected" : ""}${bad ? " disabled" : ""}>${esc(v.name)}（${v.type === "num" ? "數值" : `${k} 類${why}`}）</option>`;
+  }).join("");
 }
 function multiList(id, sel = [], type = "any") {
   return `<div class="checks-list" id="${id}">${S.vars.map((v, i) => [v, i]).filter(([v]) => type === "any" || v.type === type).map(([v, i]) => `<label><input type="checkbox" id="${id}-${i}" value="${esc(v.name)}"${sel.includes(v.name) ? " checked" : ""}> ${esc(v.name)}<span class="tag">${v.type === "num" ? "數值" : "類別"}</span></label>`).join("")}</div>`;
@@ -2476,7 +2589,7 @@ function renderForm() {
     }
     return f.multi
       ? `<div class="f" style="display:flex;flex-direction:column;gap:5px"><span class="hint" style="font-weight:500">${f.label}</span>${multiList("f-" + f.k, p[f.k] || [], f.type)}</div>`
-      : `<label class="f" for="f-${f.k}">${f.label}<select id="f-${f.k}">${varOptions(f.type, p[f.k], f.optional ? "（不使用）" : undefined)}</select></label>`;
+      : `<label class="f" for="f-${f.k}">${f.label}<select id="f-${f.k}">${varOptions(f.type, p[f.k], f.optional ? "（不使用）" : undefined, LV_RULE[formState.method + "." + f.k])}</select></label>`;
   }).join("");
 }
 function readForm() {
@@ -2513,6 +2626,8 @@ function numLike(v) {
   const s = toHalf(raw).replace(/\s+/g, " ").trim(); const fw = s !== raw;
   if (s !== "" && isFinite(+s)) return fw ? { n: +s, how: "全形數字" } : null;
   const cur = /^(nt\$|us\$|\$)\s*/i.test(s), s2 = s.replace(/^(nt\$|us\$|\$)\s*/i, "");
+  // decimal comma (European CSV): 72,5 → 72.5 ; 1,200 stays thousands unless the file uses ";" as delimiter
+  if (/^[-+]?\d+,\d+$/.test(s2) && (S.decComma || !/^[-+]?\d{1,3}(,\d{3})+$/.test(s2))) return { n: +s2.replace(",", "."), how: (fw ? "全形數字、" : "") + "小數點用逗號" };
   if (/^[-+]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s2)) return { n: +s2.replace(/,/g, ""), how: (fw ? "全形數字、" : "") + (cur ? "貨幣符號、" : "") + "千分位逗號" };
   const m = s.match(/^(nt\$|us\$|\$)?\s*([-+]?\d+(?:\.\d+)?)\s*(cm|公分|mm|毫米|m|公尺|kg|公斤|g|克|mg\/dl|mmol\/l|mmhg|bpm|歲|分|次|小時|hrs?|h|元|%|人|天|日|週|周|個月|月|年)?$/i);
   if (m && (m[1] || m[3])) return { n: +m[2], how: (fw ? "全形數字、" : "") + (m[3] ? `帶單位「${m[3]}」` : "貨幣符號") };
@@ -2604,11 +2719,16 @@ function healthCheck() {
       const pos = idx.map(i => +raw[i]).filter(v => v > 0), med = pos.length >= 5 ? quant(pos, .5) : 0, unitIdx = new Set();
       if (med > 0) {
         const byF = {}; idx.forEach(i => { const v = +raw[i]; if (v <= 0) return; const r = Math.log10(med / v), k = Math.round(r); if (Math.abs(r) >= 1.7 && Math.abs(r - k) < 0.3 && (!rng || v < rng.lo || (rng.hi != null && v > rng.hi) || Math.abs(k) >= 2)) (byF[k] = byF[k] || []).push(i); });
-        Object.entries(byF).forEach(([k, list]) => { if (list.length > idx.length * 0.2) return; const f = Math.pow(10, +k); list.forEach(i => unitIdx.add(i)); add("bad", n, "疑似單位不一致", `有 ${list.length} 格大約是其他資料的 ${f > 1 ? `1/${f}` : `${1 / f} 倍`}（大多數約 ${fx(med)}）：${ex(list, n)}。可能混用了不同單位，例如公尺與公分、公斤與公克。`, list, [{ label: `這 ${list.length} 格 × ${f >= 1 ? f : "1/" + (1 / f)}`, op: { t: "scale", v: n, rids: list.map(i => S.rows[i].__id), f } }]); });
+        Object.entries(byF).forEach(([k, list]) => { if (list.length > idx.length * 0.2) return;
+          const inL = new Set(list), others = idx.filter(i => !inL.has(i) && +raw[i] > 0).map(i => +raw[i]), lv = list.map(i => +raw[i]);
+          if (!others.length || (+k > 0 ? Math.max(...lv) * 5 >= Math.min(...others) : Math.min(...lv) <= Math.max(...others) * 5)) return; const f = Math.pow(10, +k); list.forEach(i => unitIdx.add(i)); add("bad", n, "疑似單位不一致", `有 ${list.length} 格大約是其他資料的 ${f > 1 ? `1/${f}` : `${1 / f} 倍`}（大多數約 ${fx(med)}）：${ex(list, n)}。可能混用了不同單位，例如公尺與公分、公斤與公克。`, list, [{ label: `這 ${list.length} 格 × ${f >= 1 ? f : "1/" + (1 / f)}`, op: { t: "scale", v: n, rids: list.map(i => S.rows[i].__id), f } }]); });
       }
       if (rng) {
         const oor = idx.filter(i => !unitIdx.has(i) && (+raw[i] < rng.lo || (rng.hi != null && +raw[i] > rng.hi)));
-        if (oor.length) add("bad", n, "超出合理範圍", `「${esc(n)}」的合理範圍是 ${Number.isFinite(rng.lo) ? rng.lo : "−∞"}–${rng.hi ?? "∞"}（${rng.why}），有 ${oor.length} 格超出：${ex(oor, n)}。很可能是輸入錯誤，請按「定位」修正，或標為缺失。範圍不對可在下方「合理範圍設定」調整。`, oor, [{ label: "標為缺失", op: { t: "setna", v: n, rids: oor.map(i => S.rows[i].__id) } }], { range: true });
+        if (oor.length >= 5 && oor.length >= idx.length * 0.8 && rng.hi != null && Number.isFinite(rng.lo)) {
+          const md = quant(oor.map(i => +raw[i]), .5), mid = (rng.lo + rng.hi) / 2, f = md > 0 ? Math.pow(10, Math.round(Math.log10(mid / md))) : 1;
+          add("warn", n, "整欄數值都不在常見範圍", `「${esc(n)}」大部分的值（中位數 ${fx(md)}）都不在 ${rng.lo}–${rng.hi}（${rng.why}）之內，可能整欄使用了不同單位${f !== 1 ? `（例如乘以 ${f >= 1 ? f : "1/" + 1 / f} 才符合）` : ""}，或範圍推測不適用於這份資料。`, [], f !== 1 && Math.abs(Math.log10(f)) >= 1 ? [{ label: `整欄 × ${f >= 1 ? f : "1/" + 1 / f}`, op: { t: "scale", v: n, rids: idx.map(i => S.rows[i].__id), f } }] : [], { range: true });
+        } else if (oor.length) add("bad", n, "超出合理範圍", `「${esc(n)}」的合理範圍是 ${Number.isFinite(rng.lo) ? rng.lo : "−∞"}–${rng.hi ?? "∞"}（${rng.why}），有 ${oor.length} 格超出：${ex(oor, n)}。很可能是輸入錯誤，請按「定位」修正，或標為缺失。範圍不對可在下方「合理範圍設定」調整。`, oor, [{ label: "標為缺失", op: { t: "setna", v: n, rids: oor.map(i => S.rows[i].__id) } }], { range: true });
       }
       if (DATE_NAME.test(n) && vals.every(v => Number.isInteger(v) && v > 20000 && v < 60000)) add("info", n, "看起來是 Excel 日期序號", `「${esc(n)}」的值像 ${vals[0]} 這樣的 5 位數，可能是 Excel 把日期存成序號（${vals[0]} = ${new Date(Date.UTC(1899, 11, 30) + vals[0] * 864e5).toISOString().slice(0, 10)}）。請在 Excel 把該欄設為日期格式後重新匯出。`);
       return;
@@ -2758,7 +2878,7 @@ function applyOp(x) {
     case "compute": { const k = x.op, items = x.items || [], nn = x.nn; if (!nn || vIdx(nn) >= 0 || items.some(n => vIdx(n) < 0)) return null; S.rows.forEach(r => { if (!items.every(n => okVal(n, r[n]))) { r[nn] = ""; return; } const a = items.map(n => +r[n]); const v = k === "mean" ? mean(a) : k === "sum" ? sum(a) : a[1] - a[0]; r[nn] = String(+v.toFixed(6)); }); S.vars.push({ name: nn, type: "num" }); const label = { mean: "平均", sum: "加總", diff: "差異" }[k], rv = `c(${items.map(pq).join(", ")})`, pv = `[${items.map(pq).join(", ")}]`; return { text: `新增變數「${nn}」＝${items.join("、")}的${label}`, R: k === "mean" ? `d[[${pq(nn)}]] <- rowMeans(d[${rv}])` : k === "sum" ? `d[[${pq(nn)}]] <- rowSums(d[${rv}])` : `d[[${pq(nn)}]] <- d[[${pq(items[1])}]] - d[[${pq(items[0])}]]`, Py: k === "mean" ? `d[${pq(nn)}] = d[${pv}].mean(axis=1, skipna=False)` : k === "sum" ? `d[${pq(nn)}] = d[${pv}].sum(axis=1, min_count=${items.length})` : `d[${pq(nn)}] = d[${pq(items[1])}] - d[${pq(items[0])}]` }; }
     case "cell": { const r = S.rows.find(z => z.__id === x.rid); if (!r || vIdx(x.col) < 0) return null; const old = r[x.col] ?? "", nv = String(x.val ?? ""); if (old === nv) return null; r[x.col] = nv; return { text: `修改第 ${S.rows.indexOf(r) + 1} 列「${x.col}」：${old === "" ? "（空白）" : old} → ${nv === "" ? "（空白）" : nv}`, R: "", Py: "" }; }
     case "normnum": { const c = x.v; if (vIdx(c) < 0) return null; let k = 0; S.rows.forEach(r => { const v = r[c]; if (isMiss(v) || isFinite(+v)) return; const p = numLike(v); if (p) { r[c] = String(p.n); k++; } }); if (!k) return null; const V = S.vars.find(z => z.name === c); if (V) V.type = "num";
-      return { text: `將「${c}」的 ${k} 格轉成標準數字（全形、千分位、單位）`, R: `x <- chartr("０１２３４５６７８９．－＋", "0123456789.-+", d[[${pq(c)}]])\nd[[${pq(c)}]] <- readr::parse_number(x)  # 去掉千分位與單位；無法辨識的文字會變成 NA`, Py: `fw = str.maketrans("０１２３４５６７８９．－＋", "0123456789.-+")\nx = d[${pq(c)}].astype(str).str.translate(fw).str.replace(",", "", regex=False)\nd[${pq(c)}] = pd.to_numeric(x.str.extract(r"^\\s*\\$?\\s*(-?\\d+(?:\\.\\d+)?)", expand=False), errors="coerce")` }; }
+      return { text: `將「${c}」的 ${k} 格轉成標準數字（全形、千分位、單位）`, R: `x <- chartr("０１２３４５６７８９．－＋", "0123456789.-+", d[[${pq(c)}]])\nd[[${pq(c)}]] <- readr::parse_number(x${S.decComma ? ", locale = readr::locale(decimal_mark = \",\")" : ""})  # 去掉千分位與單位；無法辨識的文字會變成 NA`, Py: `fw = str.maketrans("０１２３４５６７８９．－＋", "0123456789.-+")\nx = d[${pq(c)}].astype(str).str.translate(fw).str.replace(",", "", regex=False)\nd[${pq(c)}] = pd.to_numeric(x.str.extract(r"^\\s*\\$?\\s*(-?\\d+(?:\\.\\d+)?)", expand=False), errors="coerce")` }; }
     case "setna": { const c = x.v; if (vIdx(c) < 0) return null; let rows = [];
       if (x.vals) { const vs = x.vals.map(String); S.rows.forEach((r, i) => { if (vs.includes(String(r[c] ?? "").trim())) { r[c] = ""; rows.push(i); } }); }
       else if (x.rids) { const ids = new Set(x.rids); S.rows.forEach((r, i) => { if (ids.has(r.__id) && !isMiss(r[c])) { r[c] = ""; rows.push(i); } }); }
@@ -3522,11 +3642,11 @@ function cleanSVG(str) {
   } catch (e) { return ""; }
 }
 function makeSnap(r) {
-  const tmp = document.createElement("div"); tmp.innerHTML = r.tables.join("");
+  const tpl = document.createElement("template"); tpl.innerHTML = r.tables.join(""); const tmp = tpl.content;
   tmp.querySelectorAll(".pill").forEach(p => p.textContent = `（${p.textContent}）`);
   const tables = [...tmp.querySelectorAll("table.apa")].map(tb => { const wrap = tb.closest(".tblwrap"), nx = wrap && wrap.nextElementSibling; return { cap: tb.caption ? tb.caption.textContent.trim() : "", head: tb.tHead ? [...tb.tHead.rows[0].cells].map(c => c.textContent.trim()) : [], rows: [...tb.tBodies[0].rows].map(tr => ({ c: [...tr.cells].map(c => c.textContent.replace(/\s+/g, " ").trim()) })), note: nx && nx.classList.contains("tnote") ? nx.textContent.trim() : "" }; });
-  const ch = document.createElement("div"); ch.innerHTML = r.charts.join("");
-  const txt = h => { const d = document.createElement("div"); d.innerHTML = h || ""; return d.textContent.trim(); };
+  const chT = document.createElement("template"); chT.innerHTML = r.charts.join(""); const ch = chT.content;
+  const txt = h => { const d = document.createElement("template"); d.innerHTML = h || ""; return d.content.textContent.trim(); };
   return { title: r.title, method: r.method, params: JSON.parse(JSON.stringify(r.params || {})), headline: txt(r.headline), apa: txt(r.apa), plan: txt(r.plan), tables, svgs: [...ch.querySelectorAll("svg.chart")].map(x => x.outerHTML), stamp: currentStamp(), n: r.n };
 }
 function snapSafe(snap) { if (JSON.stringify(snap).length > 220000) snap.svgs = []; return snap; }
