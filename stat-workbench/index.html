@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https://cdn.sheetjs.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https: http://localhost:* http://127.0.0.1:* http://[::1]:*; object-src 'none'; base-uri 'none'"><title>生律統計｜BIORULE Stat Studio</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='4' fill='%23181817'/%3E%3Cg stroke='%23F7F5EF' stroke-width='2' stroke-linecap='round'%3E%3Cline x1='9' y1='21' x2='9' y2='27' opacity='.55'/%3E%3Cline x1='14' y1='17' x2='14' y2='31' opacity='.75'/%3E%3Cline x1='19' y1='12' x2='19' y2='36'/%3E%3Cline x1='24' y1='8' x2='24' y2='40' stroke='%23B83B24' stroke-width='2.4'/%3E%3Cline x1='29' y1='12' x2='29' y2='36'/%3E%3Cline x1='34' y1='17' x2='34' y2='31' opacity='.75'/%3E%3Cline x1='39' y1='21' x2='39' y2='27' opacity='.55'/%3E%3C/g%3E%3Ccircle cx='24' cy='8' r='2.4' fill='%23B83B24'/%3E%3C/svg%3E">
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https://cdn.sheetjs.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'"><title>生律統計｜BIORULE Stat Studio</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='4' fill='%23181817'/%3E%3Cg stroke='%23F7F5EF' stroke-width='2' stroke-linecap='round'%3E%3Cline x1='9' y1='21' x2='9' y2='27' opacity='.55'/%3E%3Cline x1='14' y1='17' x2='14' y2='31' opacity='.75'/%3E%3Cline x1='19' y1='12' x2='19' y2='36'/%3E%3Cline x1='24' y1='8' x2='24' y2='40' stroke='%23B83B24' stroke-width='2.4'/%3E%3Cline x1='29' y1='12' x2='29' y2='36'/%3E%3Cline x1='34' y1='17' x2='34' y2='31' opacity='.75'/%3E%3Cline x1='39' y1='21' x2='39' y2='27' opacity='.55'/%3E%3C/g%3E%3Ccircle cx='24' cy='8' r='2.4' fill='%23B83B24'/%3E%3C/svg%3E">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -845,8 +845,8 @@ html{scroll-padding-top:calc(var(--header-h, 74px) + 12px)}
   <div class="stack">
     <div class="panel stack">
       <div class="row" style="justify-content:space-between"><h2>直接描述你的研究問題</h2><span class="pill main">AI 助理</span></div>
-      <textarea id="ai-q" rows="3" style="font-family:var(--f-body);font-size:15px" placeholder="例如：我想知道三種教學法的後測成績有沒有差異，但要控制前測。"></textarea>
-      <div class="row"><button class="btn" id="ai-ask">請 AI 推薦方法</button><span class="hint">只送出變數名稱、型態、類別名稱與數值範圍，不送出任何一筆原始資料。使用你在右上「我的 AI」設定的服務（ChatGPT、Gemini、Grok 或 Claude）。</span></div>
+      <textarea id="ai-q" rows="3" style="font-family:var(--f-body);font-size:15px" placeholder="載入資料後，可直接描述你想分析的問題…"></textarea>
+      <div class="row"><button class="btn" id="ai-ask">請 AI 推薦方法</button><span class="hint">預設只送出變數名稱、型態、類別數與數值範圍（不送出任何原始格值，可在右上「我的 AI」自行調整）。使用 ChatGPT、Gemini、Grok 或 Claude。</span></div>
       <div id="ai-rec"></div>
     </div>
     <div class="panel stack">
@@ -2434,7 +2434,7 @@ async function readSSE(res, pick, onText) {
 }
 function validBaseUrl(raw) {
   let u; try { u = new URL(String(raw || "").trim()); } catch (e) { throw new OwnAIError("端點網址格式無效，請輸入完整的 https:// 網址。", "bad_url"); }
-  const loop = new Set(["localhost", "127.0.0.1", "[::1]"]);
+  const loop = new Set(["localhost", "127.0.0.1"]);
   if (u.username || u.password || u.search || u.hash || !(u.protocol === "https:" || (u.protocol === "http:" && loop.has(u.hostname))))
     throw new OwnAIError("為保護 API 金鑰安全，端點必須使用 HTTPS（僅本機 localhost / 127.0.0.1 允許 HTTP）。", "bad_url");
   return u.origin + u.pathname.replace(/\/+$/, "");
@@ -4391,18 +4391,65 @@ dz.addEventListener("drop", e => readFile(e.dataTransfer.files[0]));
 $("#copy-csv").addEventListener("click", e => copyText(toSpreadsheetCSV(), e.currentTarget));
 
 /* ------------------------------------------------------------------ advisor */
-const QS = [["describe", "描述資料", "先了解每個變數的分布"], ["reliab", "量表信度", "題項是否測量同一件事"], ["cfa", "量表效度", "題目是否符合預期的因素結構"], ["compare", "比較組別差異", "例如三種教學法的成績"], ["paired", "同一群人前後比較", "兩次測量、不分組"], ["repeated", "多個時間點或分組追蹤", "前測、後測、追蹤，可加分組"], ["relate", "兩個變數是否有關", "例如讀書時數與成績"], ["predict", "預測或解釋結果", "多個因素同時考慮"], ["surv", "存活分析", "Kaplan–Meier、log-rank、Cox 迴歸與完整報告"]];
-const ADV_DEF = { y: "後測", g: "教學法", x1: "前測", x2: "後測", a: "", b: "", preds: ["每週讀書時數", "教學法"], vars: [], covs: [], items: ["動機1", "動機2", "動機3", "動機4"], times: ["前測", "後測", "追蹤"], rg: "教學法", rid: "學號", citems: ["效能1", "效能2", "效能3"] };
-let adv = { qs: ["compare"], sels: {} };
-const likert = n => { const xs = S.rows.map(r => r[n]).filter(v => !isMiss(v)).map(Number).filter(Number.isFinite); return xs.length > 5 && xs.every(x => Number.isInteger(x)) && Math.min(...xs) >= 0 && Math.max(...xs) <= 10 && new Set(xs).size <= 11; };
+const QS = [["describe", "描述資料", "先了解每個變數的分布"], ["reliab", "量表信度", "題項是否測量同一件事"], ["cfa", "量表效度", "題目是否符合預期的因素結構"], ["compare", "比較組別差異", "比較不同分組的結果差異"], ["paired", "同一群人前後比較", "兩次測量、不分組"], ["repeated", "多個時間點或分組追蹤", "多次重複測量，可加分組"], ["relate", "兩個變數是否有關", "檢驗兩變數的線性或關聯"], ["predict", "預測或解釋結果", "多個因素同時考慮"], ["surv", "存活分析", "Kaplan–Meier、log-rank、Cox 迴歸與完整報告"]];
+const ADV_DEF = { y: "", g: "", x1: "", x2: "", a: "", b: "", preds: [], vars: [], covs: [], items: [], times: [], rg: "", rid: "", citems: [] };
+let adv = { qs: ["compare"], sels: {}, sig: "" };
+const likert = n => { const xs = S.rows.map(r => r[n]).filter(v => !isMissAt(n, v)).map(Number).filter(Number.isFinite); return xs.length > 5 && xs.every(x => Number.isInteger(x)) && Math.min(...xs) >= 0 && Math.max(...xs) <= 10 && new Set(xs).size <= 11; };
 function advPool() {
   const num = S.vars.filter(v => v.type === "num").map(v => v.name), cat = S.vars.filter(v => v.type === "cat").map(v => v.name);
   const grp = cat.filter(n => { const k = levels(n).length; return k >= 2 && k <= 12; }), lik = num.filter(likert);
-  const idv = S.vars.map(v => v.name).find(n => { const xs = S.rows.map(r => r[n]).filter(v => !isMiss(v)); return xs.length === S.rows.length && new Set(xs).size === xs.length; }) || "";
-  const idLike = new Set(S.vars.map(v => v.name).filter(n => { const xs = S.rows.map(r => r[n]).filter(v => !isMiss(v)); const u = new Set(xs).size; return u <= 1 || (u === xs.length && xs.length > 10) || (S.vars.find(v => v.name === n).type === "cat" && u > 50); }));
-  const numNoId = num.filter(n => n !== idv && !idLike.has(n)); let det = { endpoints: {} }; try { det = bioDetect(); } catch (e) { }
+  const idv = S.vars.map(v => v.name).find(n => { const xs = S.rows.map(r => r[n]).filter(v => !isMissAt(n, v)); return xs.length === S.rows.length && new Set(xs).size === xs.length; }) || "";
+  const idLike = new Set(S.vars.map(v => v.name).filter(n => { const xs = S.rows.map(r => r[n]).filter(v => !isMissAt(n, v)); const u = new Set(xs).size; return u <= 1 || (u === xs.length && xs.length > 10) || (S.vars.find(v => v.name === n).type === "cat" && u > 50); }));
+  let det = { endpoints: {} }; try { det = bioDetect(); } catch (e) { }
+  const epCols = new Set(Object.values(det.endpoints || {}).flatMap(e => [e.time, e.status]));
+  const numNoId = num.filter(n => n !== idv && !idLike.has(n));
+  const numMain = numNoId.filter(n => !epCols.has(n));
+  const numPref = numMain.length ? numMain : numNoId;
   if (det.group && grp.includes(det.group)) { grp.splice(grp.indexOf(det.group), 1); grp.unshift(det.group); }
-  return { num: numNoId, cat, grp, lik, idv, idLike, all: S.vars.map(v => v.name), det };
+  const binCat = grp.filter(n => levels(n).length === 2);
+  // Detect obvious time-series / pre-post columns in the loaded dataset
+  const timeCols = numPref.filter(n => /(前測|後測|追蹤|基線|初測|複測|第[一二三四五1-9]次|\bpre\b|\bpost\b|follow[_ -]?up|baseline|\b(?:week|wk|month|mo|day|visit|time|t)[_ -]?[0-9]+\b)/i.test(n));
+  return { num: numNoId, numPref, cat, grp, binCat, lik, idv, idLike, timeCols, epCols, all: S.vars.map(v => v.name), det };
+}
+function advDesc(k, P) {
+  const clip = s => (String(s || "").length > 16 ? String(s).slice(0, 15) + "…" : String(s || ""));
+  const eps = Object.values(P.det.endpoints || {});
+  const g0 = P.grp[0] || "";
+  const y0 = P.numPref[0] || P.all.find(n => n !== P.idv) || "";
+  const cy = P.numPref[0] || P.all.find(n => n !== P.idv && n !== g0) || "";
+  const y1 = P.numPref[1] || P.all.find(n => n !== P.idv && n !== y0) || "";
+  switch (k) {
+    case "describe": return `目前共 ${P.all.length} 個變數（${P.num.length} 數值、${P.cat.length} 類別），先了解分布與缺失`;
+    case "reliab": return `偵測到 ${P.lik.length} 個量表題項（如 ${P.lik.slice(0, 3).map(clip).join("、")}），檢驗內部一致性`;
+    case "cfa": return `以 ${P.lik.slice(0, 3).map(clip).join("、")} 等 ${P.lik.length} 題驗證因素結構與效度`;
+    case "compare": return g0 && cy ? `依「${clip(g0)}」（${levels(g0).length} 類）比較「${clip(cy)}」差異` : "比較不同分組的結果差異";
+    case "paired": return P.timeCols.length >= 2 ? `比較「${clip(P.timeCols[0])}」與「${clip(P.timeCols[1])}」的前後變化` : (y0 && y1 ? `比較「${clip(y0)}」與「${clip(y1)}」兩個數值欄的配對差異` : "兩次測量、不分組");
+    case "repeated": return P.timeCols.length >= 2 ? `追蹤 ${P.timeCols.slice(0, 3).map(clip).join("、")}${g0 ? `（可依「${clip(g0)}」分組）` : ""}` : `選取多個時間點數值欄${g0 ? `（可依「${clip(g0)}」分組）` : ""}`;
+    case "relate": return y0 && y1 ? `檢驗「${clip(y0)}」與「${clip(y1)}」是否有關聯` : (g0 && cy ? `檢驗「${clip(g0)}」與「${clip(cy)}」是否相關` : "檢驗兩個變數的關聯");
+    case "predict": { const py = P.numPref[0] || P.binCat[0] || y0; return py ? `以多個因素同時預測「${clip(py)}」` : "多個因素同時預測結果"; }
+    case "surv": return eps.length ? `偵測到 ${eps.map(e => e.key).join("、")}${g0 ? `；可依「${clip(g0)}」做 KM 與 Cox` : "；可做 KM、log-rank 與 Cox 報告"}` : "Kaplan–Meier、log-rank、Cox 迴歸與完整報告";
+  }
+  return "";
+}
+function advPlaceholder(P) {
+  const eps = Object.values(P.det.endpoints || {}), g0 = P.grp[0] || "", y0 = P.numPref[0] || "", y1 = P.numPref[1] || "";
+  if (eps.length && g0) {
+    const adj = [P.det.age, P.det.stage].filter(Boolean);
+    return `例如：我想知道不同「${g0}」的${eps[0].label}有沒有差異${adj.length ? `，並校正 ${adj.join(" 與 ")}` : ""}。`;
+  }
+  if (P.timeCols.length >= 2 && g0) return `例如：我想知道不同「${g0}」在「${P.timeCols[1]}」上有沒有差異，同時控制「${P.timeCols[0]}」。`;
+  if (g0 && y0) return `例如：我想知道不同「${g0}」的「${y0}」有沒有顯著差異。`;
+  if (y0 && y1) return `例如：我想知道「${y0}」與「${y1}」有沒有相關，或用其他變數預測「${y0}」。`;
+  return "請直接描述你想回答的研究問題與關心的變數…";
+}
+function advDefaultQs(P, fit) {
+  const eps = Object.values(P.det.endpoints || {});
+  if (eps.length && !fit.surv) return !fit.compare ? ["surv", "compare"] : ["surv"];
+  if (P.timeCols.length >= 3 && !fit.repeated) return ["repeated"];
+  if (!fit.compare) return ["compare"];
+  if (P.lik.length >= 3 && !fit.reliab) return ["reliab"];
+  if (!fit.relate) return ["relate"];
+  return ["describe"];
 }
 function advFit(k, P) {
   const n = P.num.length;
@@ -4410,7 +4457,7 @@ function advFit(k, P) {
     case "describe": return P.all.length ? null : "尚未載入資料";
     case "reliab": return P.lik.length >= 2 ? null : "沒有找到量表題項（整數、範圍 0–10 的題目至少 2 題）";
     case "cfa": return P.lik.length >= 3 ? null : "量表題項不足 3 題";
-    case "compare": return P.grp.length && P.all.length >= 2 ? null : "沒有 2–12 類的分組變數";
+    case "compare": return P.grp.length && P.all.filter(v => v !== P.idv).length >= 2 ? null : "沒有 2–12 類的分組變數";
     case "paired": return n >= 2 ? null : "數值變數少於 2 個";
     case "repeated": return n >= 2 ? null : "數值變數少於 2 個";
     case "relate": return P.all.length >= 2 ? null : "變數少於 2 個";
@@ -4421,32 +4468,56 @@ function advFit(k, P) {
 function advSel(k) {
   if (adv.sels[k]) return adv.sels[k];
   const s = JSON.parse(JSON.stringify(ADV_DEF)), P = advPool(), has = n => P.all.includes(n), pick = (cur, list, i = 0) => (has(cur) && list.includes(cur) ? cur : list[i] || "");
-  const yList = P.num.length ? P.num : P.all;
-  s.y = pick(s.y, yList); s.g = pick(s.g, P.grp); s.x1 = pick(s.x1, P.num, 0); s.x2 = pick(s.x2, P.num.filter(n => n !== s.x1), 0);
-  const rl = P.num.length >= 2 ? P.num : P.all.filter(n => n !== P.idv); s.a = pick(s.a, rl, 0); s.b = pick(s.b, rl.filter(n => n !== s.a), 0);
+  s.g = pick(s.g, P.grp, 0);
+  const yBase = P.numPref.length ? P.numPref : (P.num.length ? P.num : P.all.filter(n => n !== P.idv));
+  const yList = yBase.filter(n => n !== s.g).length ? yBase.filter(n => n !== s.g) : yBase;
+  const preferPost = P.timeCols.find(n => /後測|post|follow/i.test(n));
+  const preferPre = P.timeCols.find(n => /前測|pre|baseline/i.test(n));
+  s.y = preferPost || pick(s.y, yList, 0);
+  s.x1 = preferPre || pick(s.x1, P.timeCols.length >= 2 ? P.timeCols : P.numPref, 0);
+  s.x2 = (preferPost && preferPost !== s.x1 ? preferPost : "") || pick(s.x2, (P.timeCols.length >= 2 ? P.timeCols : P.numPref).filter(n => n !== s.x1), 0);
+  const rl = P.numPref.length >= 2 ? P.numPref : (P.num.length >= 2 ? P.num : P.all.filter(n => n !== P.idv));
+  s.a = pick(s.a, rl, 0); s.b = pick(s.b, rl.filter(n => n !== s.a), 0);
   const keep = (arr, list, fb) => { const k2 = (arr || []).filter(n => list.includes(n)); return k2.length ? k2 : fb; };
-  s.preds = keep(s.preds, P.all, P.all.filter(n => n !== s.y && n !== P.idv).slice(0, 2)); s.items = keep(s.items, P.lik, P.lik.slice(0, 6)); s.citems = keep(s.citems, P.lik, P.lik.slice(0, 6));
-  s.times = keep(s.times, P.num, P.num.slice(0, 3)); s.rg = pick(s.rg, P.grp); s.rid = has(s.rid) ? s.rid : P.idv; s.covs = keep(s.covs, P.num, []); s.vars = keep(s.vars, P.all, [...P.grp.slice(0, 2), ...P.num.slice(0, 3)].slice(0, 5));
+  const predPool = P.all.filter(n => n !== s.y && n !== P.idv && !P.idLike.has(n) && !P.epCols.has(n));
+  s.preds = keep(s.preds, P.all, (predPool.length ? predPool : P.all.filter(n => n !== s.y && n !== P.idv)).slice(0, 2));
+  s.items = keep(s.items, P.lik, P.lik.slice(0, 6)); s.citems = keep(s.citems, P.lik, P.lik.slice(0, 6));
+  s.times = keep(s.times, P.num, (P.timeCols.length >= 2 ? P.timeCols : P.numPref).slice(0, 3));
+  s.rg = pick(s.rg, P.grp, 0); s.rid = has(s.rid) ? s.rid : P.idv;
+  s.covs = keep(s.covs, P.num, []);
+  s.vars = keep(s.vars, P.all, [...P.grp.slice(0, 2), ...P.numPref.slice(0, 3)].slice(0, 5));
   return (adv.sels[k] = s);
 }
-function advForms(s) { return {
+function advForms(s) {
+  const P = advPool();
+  const covHint = P.timeCols[0] ? `要控制的變數（可不選，例如「${esc(P.timeCols[0])}」）` : (P.det.age ? `要控制的變數（可不選，例如「${esc(P.det.age)}」）` : "要控制的變數（可不選，數值共變數）");
+  return {
     describe: () => `<div class="f" style="display:flex;flex-direction:column;gap:5px"><span class="hint" style="font-weight:500">要摘要的變數</span>${multiList("adv-vars", s.vars.length ? s.vars : S.vars.slice(0, 4).map(v => v.name))}</div>`,
     reliab: () => `<div class="f" style="display:flex;flex-direction:column;gap:5px"><span class="hint" style="font-weight:500">同一量表的題項</span>${multiList("adv-items", s.items, "num")}</div>`,
     cfa: () => `<div class="f" style="display:flex;flex-direction:column;gap:5px"><span class="hint" style="font-weight:500">要驗證的題項（先視為單一因素；多個分量表可在分析頁分開設定）</span>${multiList("adv-citems", s.citems, "num")}</div>`,
     repeated: () => `<div class="stack"><div class="f" style="display:flex;flex-direction:column;gap:5px"><span class="hint" style="font-weight:500">各時間點的測量</span>${multiList("adv-times", s.times, "num")}</div><div class="power-grid"><label class="f" for="adv-rg">分組（可不選）<select id="adv-rg">${varOptions("cat", s.rg, "（不分組）")}</select></label><label class="f" for="adv-rid">受試者編號（可不選）<select id="adv-rid">${varOptions("any", s.rid, "（不使用）")}</select></label></div></div>`,
-    compare: () => `<div class="stack"><div class="power-grid"><label class="f" for="adv-y">要比較的結果<select id="adv-y">${varOptions("any", s.y)}</select></label><label class="f" for="adv-g">分組依據<select id="adv-g">${varOptions("cat", s.g)}</select></label></div><div class="f" style="display:flex;flex-direction:column;gap:5px"><span class="hint" style="font-weight:500">要控制的變數（可不選，例如前測）</span>${multiList("adv-covs", s.covs, "num")}</div></div>`,
+    compare: () => `<div class="stack"><div class="power-grid"><label class="f" for="adv-y">要比較的結果<select id="adv-y">${varOptions("any", s.y)}</select></label><label class="f" for="adv-g">分組依據<select id="adv-g">${varOptions("cat", s.g)}</select></label></div><div class="f" style="display:flex;flex-direction:column;gap:5px"><span class="hint" style="font-weight:500">${covHint}</span>${multiList("adv-covs", s.covs, "num")}</div></div>`,
     paired: () => `<div class="power-grid"><label class="f" for="adv-x1">第一次測量<select id="adv-x1">${varOptions("num", s.x1)}</select></label><label class="f" for="adv-x2">第二次測量<select id="adv-x2">${varOptions("num", s.x2)}</select></label></div>`,
-    relate: () => `<div class="power-grid"><label class="f" for="adv-a">變數 A<select id="adv-a">${varOptions("any", s.a || "每週讀書時數")}</select></label><label class="f" for="adv-b">變數 B<select id="adv-b">${varOptions("any", s.b || "後測")}</select></label></div>`,
+    relate: () => `<div class="power-grid"><label class="f" for="adv-a">變數 A<select id="adv-a">${varOptions("any", s.a)}</select></label><label class="f" for="adv-b">變數 B<select id="adv-b">${varOptions("any", s.b)}</select></label></div>`,
     predict: () => `<div class="stack"><label class="f" for="adv-y">要預測的結果<select id="adv-y">${varOptions("any", s.y)}</select></label><div class="f" style="display:flex;flex-direction:column;gap:5px"><span class="hint" style="font-weight:500">預測變數</span>${multiList("adv-preds", s.preds)}</div></div>`,
-    surv: () => { const E = Object.values(advPool().det.endpoints || {}); return `<div class="stack"><p style="margin:0">偵測到的存活終點：${E.map(e => `<b>${esc(e.label)}</b>（${esc(e.time)}／${esc(e.status)}）`).join("、")}。</p><p class="hint" style="margin:0">在「生統報告」頁選擇目標基因與分組變數後，一鍵完成 Kaplan–Meier、log-rank、Cox 迴歸、比例風險檢查與完整報告（Word／PDF）。</p></div>`; }
-  }; }
+    surv: () => { const E = Object.values(P.det.endpoints || {}); return `<div class="stack"><p style="margin:0">偵測到的存活終點：${E.map(e => `<b>${esc(e.label)}</b>（${esc(e.time)}／${esc(e.status)}）`).join("、")}。</p><p class="hint" style="margin:0">在「生統報告」頁選擇目標基因與分組變數後，一鍵完成 Kaplan–Meier、log-rank、Cox 迴歸、比例風險檢查與完整報告（Word／PDF）。</p></div>`; }
+  };
+}
 function renderAdvisor() {
   const P = advPool(), fit = Object.fromEntries(QS.map(([k]) => [k, advFit(k, P)]));
-  const sig = S.vars.map(v => v.name + v.type).join("|"); if (sig !== adv.sig) { adv.sig = sig; adv.sels = {}; }
+  const sig = (S.name || "") + "|" + S.vars.map(v => v.name + ":" + v.type).join("|");
+  const isNewData = sig !== adv.sig;
+  if (isNewData) { adv.sig = sig; adv.sels = {}; }
+  const aiQ = $("#ai-q");
+  if (aiQ) aiQ.placeholder = P.all.length ? advPlaceholder(P) : "載入資料後，可直接描述你想分析的問題…";
   if (!P.all.length) { $("#q-cards").innerHTML = QS.filter(q => q[0] !== "surv").map(([k, t, d]) => `<label class="q-card off"><input type="checkbox" disabled><span class="q-tick" aria-hidden="true"></span><b>${t}</b><span>${d}</span></label>`).join(""); $("#adv-fields").innerHTML = `<p class="hint">先在「資料」頁載入資料，這裡會依資料內容開放適用的問題。</p>`; $("#adv-rec").innerHTML = ""; return; }
-  let act = adv.qs.filter(k => !fit[k]); if (!act.length) { const f = QS.find(([k]) => !fit[k] && k !== "describe") || QS[0]; act = [f[0]]; } adv.qs = act;
+  if (isNewData) adv.qs = advDefaultQs(P, fit);
+  let act = adv.qs.filter(k => !fit[k]); if (!act.length) act = advDefaultQs(P, fit); adv.qs = act;
   const vis = QS.filter(([k]) => k !== "surv" || !fit.surv);
-  $("#q-cards").innerHTML = vis.map(([k, t, d]) => `<label class="q-card${fit[k] ? " off" : ""}"${fit[k] ? ` title="${esc(fit[k])}"` : ""}><input type="checkbox" name="advq" value="${k}"${adv.qs.includes(k) ? " checked" : ""}${fit[k] ? " disabled" : ""}><span class="q-tick" aria-hidden="true"></span><b>${t}</b><span>${fit[k] ? `不適用：${esc(fit[k])}` : d}</span></label>`).join("");
+  $("#q-cards").innerHTML = vis.map(([k, t]) => {
+    const desc = fit[k] ? `不適用：${esc(fit[k])}` : esc(advDesc(k, P));
+    return `<label class="q-card${fit[k] ? " off" : ""}"${fit[k] ? ` title="${esc(fit[k])}"` : ""}><input type="checkbox" name="advq" value="${k}"${adv.qs.includes(k) ? " checked" : ""}${fit[k] ? " disabled" : ""}><span class="q-tick" aria-hidden="true"></span><b>${t}</b><span>${desc}</span></label>`;
+  }).join("");
   const order = QS.map(q => q[0]).filter(k => adv.qs.includes(k));
   $("#adv-fields").innerHTML = (order.length > 1 ? `<div class="row" style="justify-content:space-between"><span class="hint">已選 ${order.length} 個問題，各自設定變數；下方會分別列出建議方法。</span><button class="btn" id="adv-all" type="button">依序執行全部</button></div>` : "") + order.map(k => { const t = QS.find(q => q[0] === k)[1]; return `<div class="adv-blk" id="advb-${k}" data-q="${k}">${order.length > 1 ? `<h3>${t}</h3>` : ""}${advForms(advSel(k))[k]().replace(/(id|for)="adv-/g, `$1="${k}-adv-`).replace(/"#adv-/g, `"#${k}-adv-`)}<div class="adv-rec" id="advr-${k}"></div></div>`; }).join("");
   $("#adv-rec").innerHTML = ""; order.forEach(renderRec);
@@ -4465,7 +4536,7 @@ function readAdvQ(k) {
 function readAdv() { adv.qs.forEach(readAdvQ); }
 function recommend(k) {
   const s = advSel(k), T = varType, L = n => levels(n).length;
-  const tt = (y, g) => { const k = L(g); return k === 2 ? { m: "ttest", p: { y, g }, why: [`「${y}」是數值變數`, `「${g}」有 2 組`, "兩組是不同的人（獨立樣本）"], as: ["各組近似常態（每組 n ≥ 30 時可放寬）", "變異數同質（預設用 Welch 校正，不需要成立）", "觀察值彼此獨立"], alt: "Mann-Whitney U 檢定（自動一併計算，常態不成立時改為主要結果）" } : { m: "anova", p: { y, g }, why: [`「${y}」是數值變數`, `「${g}」有 ${k} 組`, "多組兩兩做 t 檢定會使型一錯誤膨脹"], as: ["各組近似常態", "變異數同質（不成立時改看 Welch ANOVA）", "觀察值彼此獨立"], alt: "Kruskal-Wallis 檢定；事後比較採 Holm 校正" }; };
+  const tt = (y, g) => { const k = L(g); return k === 2 ? { m: "ttest", p: { y, g }, why: [`「${y}」是數值變數`, `「${g}」有 2 組`, "兩組是不同的人（獨立樣本）"], as: ["各組近似常態（每組 n ≥ 30 時可放寬）", "變異數同質（預設用 Welch 校正，不需要成立）", "觀察值彼此獨立"], alt: "Mann-Whitney U 檢定（自動一併計算，常態不成立時改為主要結果）" } : { m: "anova", p: { y, g }, why: [`「${y}」是數值變數`, `「${g}」有 ${k} 組`, "多組兩兩做 t 檢定會使型一錯誤膨脹"], as: ["各組近似常態", "變異數同質（不成立時改看 Welch ANOVA）", "觀察值彼此獨立"], alt: "Kruskal-Wallis 檢定；事後比較依變異數同質性採 Tukey HSD 或 Games-Howell，並附 Holm 對照" }; };
   const cx = (a, b) => ({ m: "chisq", p: { a, b }, why: [`「${a}」與「${b}」都是類別變數`, "比較的是各類別的比例，而不是平均數"], as: ["期望次數小於 5 的格子不超過 20%", "每個人只出現在一個格子"], alt: "Fisher 精確檢定（2×2 表自動計算）" });
   switch (k) {
     case "describe": return s.vars.length ? { m: "desc", p: { vars: s.vars }, why: ["任何推論分析前都應先了解資料分布", "可及早發現輸入錯誤、極端值與缺失"], as: ["自動檢查常態性、極端值與缺失比例"], alt: "—" } : { err: "請至少勾選一個變數。" };
