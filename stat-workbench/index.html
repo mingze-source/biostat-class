@@ -240,6 +240,11 @@ tr:hover .delrow,.delrow:focus-visible,.delrow[data-armed]{opacity:1}
 .q-card b{font-size:15px}
 .q-card span{font-size:13px;color:var(--muted)}
 .q-card:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.q-card .q-tick{position:absolute;top:10px;right:10px;width:16px;height:16px;border-radius:5px;border:1.5px solid var(--line);background:var(--surface)}
+.q-card:has(input:checked) .q-tick{background:var(--accent);border-color:var(--accent);box-shadow:inset 0 0 0 3px var(--surface)}
+.q-card b{padding-right:20px}
+.q-card.off{opacity:.45;cursor:not-allowed}.q-card.off span{font-size:12px}
+.adv-blk{display:flex;flex-direction:column;gap:12px;padding-top:4px}.adv-blk+.adv-blk{border-top:1px solid var(--hair);padding-top:16px}.adv-blk h3{margin:0;font-size:16px}
 .q-card:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
 .rec{border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden}
 .rec-top{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:space-between;align-items:center}
@@ -368,6 +373,24 @@ details.fold,.ai-box,.fac,.checks-list,.preview-wrap,.cs-preview{border:1px soli
   background:radial-gradient(420px circle at var(--mx,50%) var(--my,-50%),var(--glow),transparent 55%);opacity:0;transition:opacity .5s var(--ease);mix-blend-mode:soft-light}
 :where(.panel,.result,.rec,.soft,.q-card,.qcell):hover::after{opacity:1}
 
+
+/* ---------- one-click report ---------- */
+.bio-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.bio-fs{border:1px solid var(--hair);border-radius:var(--r-md);padding:12px 16px 14px;margin:0;display:flex;flex-direction:column;gap:10px;background:color-mix(in srgb,var(--surface) 35%,transparent)}
+.bio-fs legend{font-weight:700;padding:0 6px;font-size:14px}
+.bio-radio{display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.5;cursor:pointer}.bio-radio input{margin-top:4px}
+.bio-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media (max-width:520px){.bio-2{grid-template-columns:1fr}}
+.bio-eps{display:flex;flex-direction:column;gap:4px;margin-top:4px}.bio-eps label{display:flex;gap:6px;align-items:center;font-size:14px}
+.bio-steps{list-style:none;margin:0;padding:14px 18px;border-radius:var(--r-lg);background:var(--glass);box-shadow:var(--spec),var(--depth-sm);display:flex;flex-direction:column;gap:6px}
+.bio-steps li{display:grid;grid-template-columns:18px auto 1fr;gap:10px;align-items:center;font-size:14px;color:var(--muted)}
+.bio-steps .d{width:12px;height:12px;border-radius:50%;border:2px solid var(--hair)}
+.bio-steps li.run{color:var(--ink)}.bio-steps li.run .d{border-color:var(--accent);border-top-color:transparent;animation:spin .8s linear infinite}
+.bio-steps li.ok{color:var(--ink)}.bio-steps li.ok .d{background:var(--ok);border-color:var(--ok)}
+.bio-steps li.warn .d{background:var(--warn);border-color:var(--warn)}.bio-steps li.bad{color:var(--bad)}.bio-steps li.bad .d{background:var(--bad);border-color:var(--bad)}
+.bio-steps .m{font-size:12.5px;color:var(--muted)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bio-dl{gap:8px}
+.bio-paper{border-radius:var(--r-lg);overflow:auto;max-height:85vh;box-shadow:var(--depth);background:#fff}
 /* ---------- data health check ---------- */
 .hlist{display:flex;flex-direction:column;gap:8px}
 .hitem{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;padding:12px 14px;border-radius:var(--r-md);background:color-mix(in srgb,var(--surface) 45%,transparent);border:1px solid var(--hair);animation:rise .5s var(--ease) both}
@@ -624,6 +647,7 @@ dialog.mx-dlg::backdrop{background:rgba(5,15,35,.22);-webkit-backdrop-filter:blu
       <a href="#data"><span class="step">1</span>資料</a>
       <a href="#advisor"><span class="step">2</span>選方法</a>
       <a href="#analyze"><span class="step">3</span>分析與報告</a>
+      <a href="#bio">生統報告</a>
       <a href="#power">樣本數</a>
       <a href="#guide">方法與軟體指南</a>
       <a href="#log">分析紀錄</a>
@@ -765,7 +789,7 @@ dialog.mx-dlg::backdrop{background:rgba(5,15,35,.22);-webkit-backdrop-filter:blu
       <div id="ai-rec"></div>
     </div>
     <div class="panel stack">
-      <h2>或一步步選擇：你想回答什麼問題？</h2>
+      <h2>或一步步選擇：你想回答什麼問題？<span class="hint" style="font-weight:400;margin-left:8px">可複選；依目前資料只開放適用的問題</span></h2>
       <div class="q-cards" id="q-cards"></div>
     </div>
     <div class="panel stack">
@@ -817,6 +841,21 @@ dialog.mx-dlg::backdrop{background:rgba(5,15,35,.22);-webkit-backdrop-filter:blu
 </section>
 
 <!-- ===================== POWER ===================== -->
+<section data-view="bio" hidden>
+  <div class="view-head">
+    <h1>一鍵生統報告</h1>
+    <p>上傳 cBioPortal 臨床資料（或輸入研究 ID 直接下載），選擇目標基因、分組變數與存活終點，系統會自動合併基因資料、篩選病人，完成 copy number 比較、Kaplan–Meier、log-rank、Cox 迴歸與比例風險檢查，並寫成正式報告，可下載 Word、PDF、SPSS 用的分析資料、圖檔與程式。</p>
+  </div>
+  <div class="panel stack" id="bio-form"></div>
+  <ol class="bio-steps" id="bio-progress" hidden></ol>
+  <div class="stack" id="bio-out" hidden>
+    <div class="panel stack">
+      <p id="bio-sum" style="margin:0"></p>
+      <div class="row bio-dl"><button class="btn" data-bio="docx" type="button">下載 Word</button><button class="btn" data-bio="pdf" type="button">下載 PDF</button><button class="btn ghost" data-bio="print" type="button">列印／另存 PDF（文字可選取）</button><button class="btn ghost" data-bio="xlsx" type="button">最終分析資料（Excel，可匯入 SPSS）</button><button class="btn ghost" data-bio="py" type="button">Python 程式</button><button class="btn ghost" data-bio="sps" type="button">SPSS 語法</button><button class="btn ghost" data-bio="zip" type="button">全部打包（報告＋資料＋圖檔＋程式）</button></div>
+    </div>
+    <div class="bio-paper" id="bio-preview"></div>
+  </div>
+</section>
 <section data-view="power" hidden>
   <div class="view-head">
     <div>
@@ -2613,6 +2652,1132 @@ $("#m-run").addEventListener("click", () => {
 });
 
 
+
+/* ================================================================== survival & biostat engine */
+// event coding used by cBioPortal and common exports: "1:DECEASED", "0:LIVING", "1:PROGRESSION", "Dead", 1/0
+function svStatus(v) {
+  const s = String(v ?? "").trim().toLowerCase(); if (!s) return null;
+  if (/^1(\.0)?$/.test(s) || /^1\s*:/.test(s) || /^(dead|deceased|died|death|event|progress|progression|recurred|relapse|yes|true)/.test(s)) return 1;
+  if (/^0(\.0)?$/.test(s) || /^0\s*:/.test(s) || /^(alive|living|censor|censored|disease\s*free|tumor\s*free|no|false|alive or dead tumor free)/.test(s)) return 0;
+  return null;
+}
+// Kaplan–Meier with Greenwood variance and log(-log) confidence limits
+function svKM(time, event, z = 1.959963984540054) {
+  const idx = time.map((t, i) => i).sort((a, b) => time[a] - time[b]);
+  const ut = [...new Set(idx.map(i => time[i]))];
+  let n = time.length, S = 1, gw = 0, k = 0; const steps = [];
+  for (const t of ut) {
+    let d = 0, c = 0; while (k < idx.length && time[idx[k]] === t) { if (event[idx[k]]) d++; else c++; k++; }
+    if (d > 0) { S *= 1 - d / n; gw += n > d ? d / (n * (n - d)) : Infinity; }
+    let lo = S, hi = S;
+    if (S > 0 && S < 1 && isFinite(gw)) { const se = Math.sqrt(gw) / Math.abs(Math.log(S)); lo = Math.pow(S, Math.exp(z * se)); hi = Math.pow(S, Math.exp(-z * se)); }
+    else if (S === 0) { lo = 0; hi = 0; }
+    steps.push({ t, n, d, c, S, lo, hi, se: S * Math.sqrt(isFinite(gw) ? gw : 0) }); n -= d + c;
+  }
+  const first = f => { const s = steps.find(f); return s ? s.t : null; };
+  const at = t0 => { let r = { S: 1, lo: 1, hi: 1, se: 0 }; for (const s of steps) { if (s.t <= t0) r = s; else break; } return { S: r.S, lo: r.lo, hi: r.hi, se: r.se }; };
+  return { steps, n0: time.length, events: event.filter(Boolean).length, median: first(s => s.S <= 0.5), medLo: first(s => s.lo <= 0.5), medHi: first(s => s.hi <= 0.5), at, maxT: Math.max(...time) };
+}
+// k-group log-rank test
+function svLogrank(groups) {
+  const all = []; groups.forEach((g, gi) => g.t.forEach((t, i) => all.push({ t, e: g.e[i], g: gi })));
+  const K = groups.length, times = [...new Set(all.filter(a => a.e).map(a => a.t))].sort((a, b) => a - b);
+  const O = Array(K).fill(0), E = Array(K).fill(0), V = Array.from({ length: K }, () => Array(K).fill(0));
+  for (const t of times) {
+    const nk = groups.map(g => g.t.filter(x => x >= t).length), dk = groups.map(g => g.t.filter((x, i) => x === t && g.e[i]).length);
+    const n = nk.reduce((a, b) => a + b, 0), d = dk.reduce((a, b) => a + b, 0); if (n < 1) continue;
+    for (let a = 0; a < K; a++) { O[a] += dk[a]; E[a] += d * nk[a] / n; if (n > 1) for (let b = 0; b < K; b++) V[a][b] += d * (n - d) / (n - 1) * (nk[a] / n) * ((a === b ? 1 : 0) - nk[b] / n); }
+  }
+  const m = K - 1, u = O.slice(0, m).map((o, i) => o - E[i]), Vm = V.slice(0, m).map(r => r.slice(0, m)), Vi = matInv(Vm);
+  const chi2 = Vi ? u.reduce((s, ui, i) => s + ui * u.reduce((t, uj, j) => t + Vi[i][j] * uj, 0), 0) : NaN;
+  return { chi2, df: m, p: pChi(chi2, m), O, E };
+}
+function matInv(A) {
+  const n = A.length, M = A.map((r, i) => [...r, ...Array.from({ length: n }, (_, j) => (i === j ? 1 : 0))]);
+  for (let c = 0; c < n; c++) {
+    let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+    if (Math.abs(M[p][c]) < 1e-12) return null; [M[c], M[p]] = [M[p], M[c]];
+    const v = M[c][c]; for (let j = 0; j < 2 * n; j++) M[c][j] /= v;
+    for (let r = 0; r < n; r++) if (r !== c) { const f = M[r][c]; if (f) for (let j = 0; j < 2 * n; j++) M[r][j] -= f * M[c][j]; }
+  }
+  return M.map(r => r.slice(n));
+}
+// Cox proportional hazards, Breslow ties, optional left truncation (entry) for counting-process data
+function svCoxLL(beta, D) {
+  if (!D.entry) return svCoxLLFast(beta, D);
+  const { time, event, X, entry } = D, n = time.length, p = beta.length;
+  const lp = X.map(x => x.reduce((s, v, j) => s + v * beta[j], 0)), w = lp.map(Math.exp);
+  const evT = [...new Set(time.filter((t, i) => event[i]))].sort((a, b) => a - b);
+  let ll = 0; const U = Array(p).fill(0), I = Array.from({ length: p }, () => Array(p).fill(0)), xbar = new Map();
+  for (const t of evT) {
+    let W = 0; const S1 = Array(p).fill(0), S2 = Array.from({ length: p }, () => Array(p).fill(0)); let d = 0; const sx = Array(p).fill(0); let slp = 0;
+    for (let i = 0; i < n; i++) {
+      if (time[i] < t || (entry && entry[i] >= t)) continue;
+      W += w[i]; for (let a = 0; a < p; a++) { S1[a] += w[i] * X[i][a]; for (let b = a; b < p; b++) S2[a][b] += w[i] * X[i][a] * X[i][b]; }
+      if (time[i] === t && event[i]) { d++; slp += lp[i]; for (let a = 0; a < p; a++) sx[a] += X[i][a]; }
+    }
+    ll += slp - d * Math.log(W); const xb = S1.map(v => v / W); xbar.set(t, xb);
+    for (let a = 0; a < p; a++) { U[a] += sx[a] - d * xb[a]; for (let b = a; b < p; b++) { const v = d * (S2[a][b] / W - xb[a] * xb[b]); I[a][b] += v; if (a !== b) I[b][a] += v; } }
+  }
+  return { ll, U, I, xbar, lp };
+}
+
+// O(n·p²) Breslow likelihood using cumulative risk-set sums (no left truncation)
+function svCoxLLFast(beta, D) {
+  const { time, event, X } = D, n = time.length, p = beta.length;
+  if (!D._ord) D._ord = time.map((t, i) => i).sort((a, b) => time[b] - time[a]);
+  const ord = D._ord, lp = X.map(x => x.reduce((s, v, j) => s + v * beta[j], 0)), w = lp.map(Math.exp);
+  let W = 0, ll = 0; const S1 = Array(p).fill(0), S2 = Array.from({ length: p }, () => Array(p).fill(0)), U = Array(p).fill(0), I = Array.from({ length: p }, () => Array(p).fill(0)), xbar = new Map();
+  let k = 0;
+  while (k < n) {
+    const t = time[ord[k]]; let j = k; const ev = [];
+    while (j < n && time[ord[j]] === t) { const i = ord[j]; W += w[i]; for (let a = 0; a < p; a++) { S1[a] += w[i] * X[i][a]; for (let c = a; c < p; c++) S2[a][c] += w[i] * X[i][a] * X[i][c]; } if (event[i]) ev.push(i); j++; }
+    if (ev.length) {
+      const d = ev.length, xb = S1.map(v => v / W); xbar.set(t, xb); ll -= d * Math.log(W);
+      ev.forEach(i => { ll += lp[i]; for (let a = 0; a < p; a++) U[a] += X[i][a]; });
+      for (let a = 0; a < p; a++) { U[a] -= d * xb[a]; for (let c = a; c < p; c++) { const v = d * (S2[a][c] / W - xb[a] * xb[c]); I[a][c] += v; if (a !== c) I[c][a] += v; } }
+    }
+    k = j;
+  }
+  return { ll, U, I, xbar, lp };
+}
+function svCox(D) {
+  const p = D.X[0] ? D.X[0].length : 0; let beta = Array(p).fill(0);
+  const L0 = svCoxLL(beta, D); let L = L0, it = 0, conv = false;
+  for (; it < 60; it++) {
+    const Vi = matInv(L.I); if (!Vi) break;
+    const step = Vi.map(r => r.reduce((s, v, j) => s + v * L.U[j], 0)); let f = 1, nb, NL;
+    for (let h = 0; h < 30; h++) { nb = beta.map((b, j) => b + f * step[j]); NL = svCoxLL(nb, D); if (NL.ll >= L.ll - 1e-12) break; f /= 2; }
+    const dll = NL.ll - L.ll; beta = nb; L = NL; if (Math.abs(dll) < 1e-10) { conv = true; break; }
+  }
+  const V = matInv(L.I) || L.I.map(r => r.map(() => NaN)), se = beta.map((_, j) => Math.sqrt(V[j][j]));
+  const zc = 1.959963984540054, Vi0 = matInv(L0.I);
+  const score = Vi0 ? L0.U.reduce((s, u, i) => s + u * L0.U.reduce((t, v, j) => t + Vi0[i][j] * v, 0), 0) : NaN;
+  const Iv = L.I, wald = beta.reduce((s, b, i) => s + b * beta.reduce((t, c, j) => t + Iv[i][j] * c, 0), 0), lr = 2 * (L.ll - L0.ll);
+  return {
+    beta, se, V, conv: conv || it === 0, separated: beta.some(b => Math.abs(b) > 15),
+    rows: beta.map((b, j) => { const w = (b / se[j]) ** 2; return { B: b, SE: se[j], wald: w, df: 1, p: pChi(w, 1), HR: Math.exp(b), lo: Math.exp(b - zc * se[j]), hi: Math.exp(b + zc * se[j]) }; }),
+    ll0: L0.ll, ll: L.ll, m2ll0: -2 * L0.ll, m2ll: -2 * L.ll, lr, lrp: pChi(lr, p), wald, waldp: pChi(wald, p), score, scorep: pChi(score, p), df: p,
+    lp: L.lp, xbar: L.xbar, n: D.time.length, events: D.event.filter(Boolean).length
+  };
+}
+// Harrell's C (pairs with tied times are not comparable unless one is censored later)
+function svCindex(time, event, risk) {
+  let conc = 0, tot = 0; const n = time.length;
+  for (let i = 0; i < n; i++) { if (!event[i]) continue; for (let j = 0; j < n; j++) { if (time[j] > time[i] || (time[j] === time[i] && !event[j] && j !== i)) { tot++; if (risk[i] > risk[j]) conc++; else if (risk[i] === risk[j]) conc += 0.5; } } }
+  return tot ? conc / tot : NaN;
+}
+// proportional-hazards test on Schoenfeld residuals (Grambsch–Therneau, KM time transform)
+function svPHTest(fit, D) {
+  const { time, event, X } = D, p = fit.beta.length, km = svKM(time, event);
+  const g = t => { let s = 1; for (const st of km.steps) { if (st.t < t) s = st.S; else break; } return 1 - s; };
+  const res = [], gt = [];
+  time.forEach((t, i) => { if (!event[i]) return; const xb = fit.xbar.get(t); res.push(X[i].map((v, j) => v - xb[j])); gt.push(g(t)); });
+  const m = gt.length, gm = gt.reduce((a, b) => a + b, 0) / m, xx = gt.map(v => v - gm), sxx = xx.reduce((s, v) => s + v * v, 0);
+  const u = Array.from({ length: p }, (_, j) => res.reduce((s, r, k) => s + xx[k] * r[j], 0));
+  const per = u.map((uj, j) => { const c = uj * uj * fit.V[j][j] * m / sxx; return { chi2: c, df: 1, p: pChi(c, 1) }; });
+  const glob = u.reduce((s, ui, i) => s + ui * u.reduce((t, uj, j) => t + fit.V[i][j] * uj, 0), 0) * m / sxx;
+  return { per, global: { chi2: glob, df: p, p: pChi(glob, p) } };
+}
+// Dunn's post hoc test after Kruskal–Wallis, Bonferroni-adjusted
+function svDunn(G) {
+  const all = G.flatMap((g, gi) => g.map(v => ({ v, gi }))).sort((a, b) => a.v - b.v), N = all.length;
+  let i = 0, tie = 0; while (i < N) { let j = i; while (j + 1 < N && all[j + 1].v === all[i].v) j++; const r = (i + j + 2) / 2; for (let k = i; k <= j; k++) all[k].r = r; const t = j - i + 1; tie += t ** 3 - t; i = j + 1; }
+  const R = G.map((_, gi) => { const rs = all.filter(a => a.gi === gi).map(a => a.r); return rs.reduce((a, b) => a + b, 0) / rs.length; });
+  const base = N * (N + 1) / 12 - tie / (12 * (N - 1)), out = [], m = G.length * (G.length - 1) / 2;
+  for (let a = 0; a < G.length; a++) for (let b = a + 1; b < G.length; b++) { const z = (R[a] - R[b]) / Math.sqrt(base * (1 / G[a].length + 1 / G[b].length)), p = 2 * (1 - ncdf(Math.abs(z))); out.push({ a, b, z, p, padj: Math.min(1, p * m) }); }
+  return out;
+}
+// Levene's test centred on the mean (the version printed by SPSS in the t-test table)
+function svLeveneMean(G) {
+  const Z = G.map(g => { const m = mean(g); return g.map(v => Math.abs(v - m)); }), N = Z.flat().length, k = G.length, gm = mean(Z.flat());
+  const ssb = Z.reduce((s, z) => s + z.length * (mean(z) - gm) ** 2, 0), ssw = Z.reduce((s, z) => { const m = mean(z); return s + z.reduce((t, v) => t + (v - m) ** 2, 0); }, 0);
+  const F = (ssb / (k - 1)) / (ssw / (N - k)); return { F, df1: k - 1, df2: N - k, p: pF(F, k - 1, N - k) };
+}
+// SPSS-style independent-samples t test block
+function svTTest(a, b) {
+  const n1 = a.length, n2 = b.length, m1 = mean(a), m2 = mean(b), v1 = sd(a) ** 2, v2 = sd(b) ** 2, diff = m1 - m2;
+  const sp = Math.sqrt(((n1 - 1) * v1 + (n2 - 1) * v2) / (n1 + n2 - 2)), seE = sp * Math.sqrt(1 / n1 + 1 / n2), dfE = n1 + n2 - 2, tE = diff / seE;
+  const seU = Math.sqrt(v1 / n1 + v2 / n2), dfU = (v1 / n1 + v2 / n2) ** 2 / ((v1 / n1) ** 2 / (n1 - 1) + (v2 / n2) ** 2 / (n2 - 1)), tU = diff / seU;
+  const lev = svLeveneMean([a, b]), d = diff / sp, J = 1 - 3 / (4 * (n1 + n2) - 9), g = d * J, sed = Math.sqrt((n1 + n2) / (n1 * n2) + d * d / (2 * (n1 + n2)));
+  const qE = qt(0.975, dfE), qU = qt(0.975, dfU);
+  return { n1, n2, m1, m2, sd1: Math.sqrt(v1), sd2: Math.sqrt(v2), se1: Math.sqrt(v1 / n1), se2: Math.sqrt(v2 / n2), lev, diff,
+    eq: { t: tE, df: dfE, p: pT2(tE, dfE), se: seE, lo: diff - qE * seE, hi: diff + qE * seE }, uneq: { t: tU, df: dfU, p: pT2(tU, dfU), se: seU, lo: diff - qU * seU, hi: diff + qU * seU },
+    d, dlo: d - 1.96 * sed, dhi: d + 1.96 * sed, g, glo: (d - 1.96 * sed) * J, ghi: (d + 1.96 * sed) * J, sp };
+}
+// simple linear regression y = a·x + b
+function svLinReg(x, y) {
+  const n = x.length, mx = mean(x), my = mean(y); let sxy = 0, sxx = 0, syy = 0; for (let i = 0; i < n; i++) { sxy += (x[i] - mx) * (y[i] - my); sxx += (x[i] - mx) ** 2; syy += (y[i] - my) ** 2; }
+  const a = sxy / sxx, b = my - a * mx, r2 = sxy * sxy / (sxx * syy), sse = syy - a * sxy, se = Math.sqrt(sse / (n - 2) / sxx), t = a / se;
+  return { a, b, r2, r: Math.sign(a) * Math.sqrt(r2), se, t, df: n - 2, p: pT2(t, n - 2), n, seB: Math.sqrt(sse / (n - 2) * (1 / n + mx * mx / sxx)) };
+}
+
+/* ---------- independent second implementations for the quality check ---------- */
+function qcKMMedian(time, event) { // product-limit via grouped counts
+  const m = new Map(); time.forEach((t, i) => { const r = m.get(t) || [0, 0]; r[event[i] ? 0 : 1]++; m.set(t, r); });
+  let atRisk = time.length, S = 1; for (const t of [...m.keys()].sort((a, b) => a - b)) { const [d, c] = m.get(t); S *= (atRisk - d) / atRisk; if (S <= 0.5 + 1e-12) return t; atRisk -= d + c; } return null;
+}
+function qcLogrank2(t1, e1, t2, e2) { // two groups, hypergeometric sum
+  const ev = [...new Set([...t1.filter((t, i) => e1[i]), ...t2.filter((t, i) => e2[i])])].sort((a, b) => a - b); let O = 0, E = 0, V = 0;
+  for (const t of ev) { const n1 = t1.filter(x => x >= t).length, n2 = t2.filter(x => x >= t).length, d1 = t1.filter((x, i) => x === t && e1[i]).length, d = d1 + t2.filter((x, i) => x === t && e2[i]).length, n = n1 + n2; O += d1; E += d * n1 / n; if (n > 1) V += d * (n1 / n) * (n2 / n) * (n - d) / (n - 1); }
+  const chi2 = (O - E) ** 2 / V; return { chi2, p: pChi(chi2, 1) };
+}
+function qcCox(D) { // Newton steps with numerical derivatives on a separately coded Breslow likelihood (risk sets by descending time)
+  const p = D.X[0].length, n = D.time.length, ord = D.time.map((t, i) => i).sort((a, b) => D.time[b] - D.time[a]);
+  const ll = b => { const lp = D.X.map(x => x.reduce((s, v, j) => s + v * b[j], 0)); let cum = 0, out = 0, k = 0;
+    while (k < n) { const t = D.time[ord[k]]; let j = k; const grp = []; while (j < n && D.time[ord[j]] === t) { cum += Math.exp(lp[ord[j]]); grp.push(ord[j]); j++; }
+      grp.forEach(i => { if (D.event[i]) out += lp[i] - Math.log(cum); }); k = j; } return out; };
+  let b = Array(p).fill(0), f = ll(b); const h = 1e-4;
+  for (let it = 0; it < 50; it++) {
+    const g = [], H = Array.from({ length: p }, () => Array(p).fill(0));
+    for (let i = 0; i < p; i++) { const bp = b.slice(), bm = b.slice(); bp[i] += h; bm[i] -= h; const fp = ll(bp), fm = ll(bm); g[i] = (fp - fm) / (2 * h); H[i][i] = (fp - 2 * f + fm) / (h * h);
+      for (let j = 0; j < i; j++) { const a1 = b.slice(), a2 = b.slice(), a3 = b.slice(), a4 = b.slice(); a1[i] += h; a1[j] += h; a2[i] += h; a2[j] -= h; a3[i] -= h; a3[j] += h; a4[i] -= h; a4[j] -= h; H[i][j] = H[j][i] = (ll(a1) - ll(a2) - ll(a3) + ll(a4)) / (4 * h * h); } }
+    const Hi = matInv(H.map(r => r.map(v => -v))); if (!Hi) break; const st = Hi.map(r => r.reduce((s, v, j) => s + v * g[j], 0)); let t = 1, nb, nf;
+    for (let k = 0; k < 30; k++) { nb = b.map((v, j) => v + t * st[j]); nf = ll(nb); if (nf >= f - 1e-12) break; t /= 2; }
+    const done = Math.abs(nf - f) < 1e-10; b = nb; f = nf; if (done) break;
+  }
+  return b;
+}
+
+/* ================================================================== report figures (white background, black frame, no grid) */
+const BF = { font: '"Noto Sans TC","Microsoft JhengHei","PingFang TC",Arial,sans-serif', pal: ["#3E58AC", "#2EB848", "#7C287D", "#EF3338", "#D99A00", "#2AA5B8", "#8C564B", "#7F7F7F"] };
+const bx = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const bnum = (v, d = 2) => (v == null || !isFinite(v) ? "—" : (+v).toFixed(d));
+function bClip(s, max) { s = String(s); let w = 0, out = ""; for (const ch of s) { const cw = /[⺀-￿]/.test(ch) ? 2 : 1; if (w + cw > max) return out + "…"; out += ch; w += cw; } return out; }
+function bTextW(s, size = 12) { let w = 0; for (const ch of String(s)) w += /[⺀-￿]/.test(ch) ? size : size * 0.58; return w; }
+function bSvg(w, h, body, label) { return `<svg xmlns="http://www.w3.org/2000/svg" class="bfig" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" font-family='${BF.font}' font-size="12" role="img" aria-label="${bx(label || "")}"><rect width="${w}" height="${h}" fill="#fff"/>${body}</svg>`; }
+function bNiceStep(max, target = 6) { const raw = max / target, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p; }
+function bTimeStep(maxT) { for (const s of [6, 12, 24, 36, 48, 60, 120, 240]) if (maxT / s <= 8) return s; return bNiceStep(maxT, 8); }
+
+// Kaplan–Meier curves with "+" censor marks and a number-at-risk table aligned to the time axis
+function figKM({ groups, title, xlab = "時間（月）", ylab = "累積存活率" }) {
+  const maxT = Math.max(...groups.map(g => g.km.maxT)), step = bTimeStep(maxT), xmax = Math.ceil(maxT / step) * step;
+  const labW = Math.min(170, Math.max(70, ...groups.map(g => bTextW(bClip(g.label, 22), 11)))) + 14;
+  const numH = bTextW(String(Math.max(...groups.map(g => g.km.n0))), 11) / 2 + 10, L = Math.max(70, labW * 1.15 + numH), R = 28, T = 44, PH = 300, W = 840, PW = W - L - R - 0;
+  const legH = Math.ceil(groups.length / 3) * 18, x = t => L + t / xmax * PW, y = s => T + legH + (1 - s) * PH, yT = T + legH;
+  let o = `<text x="${W / 2}" y="22" text-anchor="middle" font-size="14" font-weight="700">${bx(title)}</text>`;
+  groups.forEach((g, i) => { const c = BF.pal[i % BF.pal.length], cx = L + (i % 3) * (PW / 3), cy = T - 6 + Math.floor(i / 3) * 18; o += `<line x1="${cx}" y1="${cy}" x2="${cx + 22}" y2="${cy}" stroke="${c}" stroke-width="2.2"/><text x="${cx + 28}" y="${cy + 4}" font-size="11.5">${bx(bClip(g.label, 26))}（n = ${g.km.n0}）</text>`; });
+  o += `<rect x="${L}" y="${yT}" width="${PW}" height="${PH}" fill="none" stroke="#000"/>`;
+  for (let v = 0; v <= 1.0001; v += 0.2) o += `<line x1="${L - 5}" y1="${y(v)}" x2="${L}" y2="${y(v)}" stroke="#000"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v.toFixed(1)}</text>`;
+  for (let t = 0; t <= xmax + 1e-9; t += step) o += `<line x1="${x(t)}" y1="${yT + PH}" x2="${x(t)}" y2="${yT + PH + 5}" stroke="#000"/><text x="${x(t)}" y="${yT + PH + 18}" text-anchor="middle">${+t.toFixed(1)}</text>`;
+  o += `<text x="${L + PW / 2}" y="${yT + PH + 36}" text-anchor="middle">${bx(xlab)}</text><text transform="translate(${L - 46} ${yT + PH / 2}) rotate(-90)" text-anchor="middle">${bx(ylab)}</text>`;
+  groups.forEach((g, i) => {
+    const c = BF.pal[i % BF.pal.length]; let d = `M${x(0)},${y(1)}`, S = 1, marks = "";
+    for (const s of g.km.steps) { if (s.d > 0) { d += `H${x(s.t).toFixed(1)}V${y(s.S).toFixed(1)}`; S = s.S; } if (s.c > 0) { const cx = x(s.t), cy = y(S); marks += `M${(cx - 3.5).toFixed(1)},${cy.toFixed(1)}h7M${cx.toFixed(1)},${(cy - 3.5).toFixed(1)}v7`; } }
+    d += `H${x(g.km.maxT).toFixed(1)}`; o += `<path d="${d}" fill="none" stroke="${c}" stroke-width="1.8"/><path d="${marks}" stroke="${c}" stroke-width="1.3" fill="none"/>`;
+  });
+  const rt = yT + PH + 58; o += `<text x="${L}" y="${rt}" font-weight="700" font-size="11.5">風險人數（number at risk）</text>`;
+  groups.forEach((g, i) => {
+    const c = BF.pal[i % BF.pal.length], yy = rt + 18 + i * 17; o += `<text x="${L - numH}" y="${yy}" text-anchor="end" font-size="11" fill="${c}">${bx(bClip(g.label, 22))}</text>`;
+    for (let t = 0; t <= xmax + 1e-9; t += step) { const nr = g.t.filter(v => v >= t).length; o += `<text x="${x(t)}" y="${yy}" text-anchor="middle" font-size="11">${nr}</text>`; }
+  });
+  const H = rt + 18 + groups.length * 17 + 8;
+  return bSvg(W, H, o, title);
+}
+// forest plot on a log scale; rows: {label, hr, lo, hi, p, head:boolean}
+function figForest({ rows, title, xlab = "風險比（HR，對數尺度）" }) {
+  const vals = rows.filter(r => !r.head && isFinite(r.lo) && isFinite(r.hi) && r.lo > 0);
+  let lo = Math.min(0.5, ...vals.map(r => r.lo)), hi = Math.max(2, ...vals.map(r => r.hi)); const TK = [0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50]; lo = Math.max(0.02, ...TK.filter(v => v <= lo)); hi = Math.min(50, ...TK.filter(v => v >= hi));
+  const labW = Math.min(260, Math.max(120, ...rows.map(r => bTextW(bClip(r.label, 30), 12) + (r.head ? 0 : 14)))) + 10;
+  const W = 860, L = labW, PW = 300, RX = L + PW + 18, RH = 22, T = 56, H = T + rows.length * RH + 48, lx = v => L + (Math.log(v) - Math.log(lo)) / (Math.log(hi) - Math.log(lo)) * PW;
+  let o = `<text x="${W / 2}" y="22" text-anchor="middle" font-size="14" font-weight="700">${bx(title)}</text>`;
+  o += `<text x="10" y="${T - 12}" font-weight="700">變項</text><text x="${RX}" y="${T - 12}" font-weight="700">HR（95% CI）</text><text x="${RX + 190}" y="${T - 12}" font-weight="700">p</text>`;
+  o += `<rect x="${L}" y="${T - 4}" width="${PW}" height="${rows.length * RH + 6}" fill="none" stroke="#000"/>`;
+  if (lx(1) >= L && lx(1) <= L + PW) o += `<line x1="${lx(1)}" y1="${T - 4}" x2="${lx(1)}" y2="${T + rows.length * RH + 2}" stroke="#000" stroke-dasharray="4 3"/>`;
+  rows.forEach((r, i) => {
+    const yy = T + i * RH + RH / 2 + 2;
+    o += `<text x="${r.head || r.top ? 10 : 22}" y="${yy + 4}" ${r.head ? 'font-weight="700"' : ""}>${bx(bClip(r.label, r.head ? 34 : 30))}</text>`;
+    if (!r.head && isFinite(r.hr) && !(isFinite(r.lo) && isFinite(r.hi) && r.lo > 0)) { o += `<text x="${RX}" y="${yy + 4}">${bnum(r.hr)}（無法估計）</text>`; return; }
+    if (r.head || !isFinite(r.hr)) { if (!r.head) o += `<text x="${RX}" y="${yy + 4}">${bx(r.note || "參照組")}</text>`; return; }
+    const a = Math.max(r.lo, lo), b = Math.min(r.hi, hi); o += `<line x1="${lx(a)}" y1="${yy}" x2="${lx(b)}" y2="${yy}" stroke="#000" stroke-width="1.4"/>`;
+    if (r.lo < lo) o += `<path d="M${L + 1},${yy}l6,-4v8z"/>`; if (r.hi > hi) o += `<path d="M${L + PW - 1},${yy}l-6,-4v8z"/>`;
+    if (r.hr >= lo && r.hr <= hi) o += `<rect x="${lx(r.hr) - 4.5}" y="${yy - 4.5}" width="9" height="9" fill="#3E58AC" stroke="#000" stroke-width=".6"/>`;
+    o += `<text x="${RX}" y="${yy + 4}">${bnum(r.hr)}（${bnum(r.lo)}–${bnum(r.hi)}）</text><text x="${RX + 190}" y="${yy + 4}">${r.p < 0.001 ? "&lt; .001" : bnum(r.p, 3).replace(/^0/, "")}</text>`;
+  });
+  const ticks = [0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50].filter(v => v >= lo * 0.999 && v <= hi * 1.001), yb = T + rows.length * RH + 2;
+  ticks.forEach(v => { o += `<line x1="${lx(v)}" y1="${yb}" x2="${lx(v)}" y2="${yb + 5}" stroke="#000"/><text x="${lx(v)}" y="${yb + 18}" text-anchor="middle" font-size="11">${v}</text>`; });
+  o += `<text x="${L + PW / 2}" y="${yb + 36}" text-anchor="middle" font-size="11.5">${bx(xlab)}</text>`;
+  return bSvg(W, H, o, title);
+}
+// box plot: whiskers to the most extreme value within 1.5 IQR, ○ = 1.5–3 IQR, ＊ = beyond 3 IQR
+function figBox({ groups, labels, title, ylab }) {
+  const all = groups.flat(), mn = Math.min(...all), mx = Math.max(...all), pad = (mx - mn) * 0.06 || 1, lo = mn - pad, hi = mx + pad;
+  const W = 840, L = 74, T = 44, PH = 320, n = groups.length, PW = W - L - 26, slot = PW / n, rot = labels.some(l => bTextW(l, 11.5) > slot - 8);
+  const y = v => T + (hi - v) / (hi - lo) * PH, step = bNiceStep(hi - lo, 6);
+  let o = `<text x="${W / 2}" y="22" text-anchor="middle" font-size="14" font-weight="700">${bx(title)}</text><rect x="${L}" y="${T}" width="${PW}" height="${PH}" fill="none" stroke="#000"/>`;
+  for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) o += `<line x1="${L - 5}" y1="${y(v)}" x2="${L}" y2="${y(v)}" stroke="#000"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${+v.toFixed(4)}</text>`;
+  groups.forEach((g, i) => {
+    const s = [...g].sort((a, b) => a - b), q = p => { const h = (s.length - 1) * p, f = Math.floor(h); return s[f] + (s[Math.min(f + 1, s.length - 1)] - s[f]) * (h - f); };
+    const q1 = q(.25), q2 = q(.5), q3 = q(.75), iq = q3 - q1, inn = s.filter(v => v >= q1 - 1.5 * iq && v <= q3 + 1.5 * iq), wl = Math.min(...inn), wh = Math.max(...inn);
+    const cx = L + slot * (i + 0.5), bw = Math.min(70, slot * 0.45), c = BF.pal[i % BF.pal.length];
+    o += `<line x1="${cx}" y1="${y(wl)}" x2="${cx}" y2="${y(q1)}" stroke="#000"/><line x1="${cx}" y1="${y(q3)}" x2="${cx}" y2="${y(wh)}" stroke="#000"/><line x1="${cx - bw / 4}" y1="${y(wl)}" x2="${cx + bw / 4}" y2="${y(wl)}" stroke="#000"/><line x1="${cx - bw / 4}" y1="${y(wh)}" x2="${cx + bw / 4}" y2="${y(wh)}" stroke="#000"/>`;
+    o += `<rect x="${cx - bw / 2}" y="${y(q3)}" width="${bw}" height="${Math.max(1, y(q1) - y(q3))}" fill="${c}" fill-opacity=".35" stroke="#000"/><line x1="${cx - bw / 2}" y1="${y(q2)}" x2="${cx + bw / 2}" y2="${y(q2)}" stroke="#000" stroke-width="2.2"/>`;
+    s.forEach(v => { if (v >= q1 - 1.5 * iq && v <= q3 + 1.5 * iq) return; const ext = v < q1 - 3 * iq || v > q3 + 3 * iq;
+      o += ext ? `<text class="mk" x="${cx}" y="${y(v) + 5}" text-anchor="middle" font-size="14">*</text>` : `<circle cx="${cx}" cy="${y(v)}" r="3.2" fill="none" stroke="#000"/>`; });
+    const ly = T + PH + 18; o += rot ? `<text transform="translate(${cx} ${ly}) rotate(-30)" text-anchor="end" font-size="11.5">${bx(bClip(labels[i], 20))}</text>` : `<text x="${cx}" y="${ly}" text-anchor="middle" font-size="11.5">${bx(labels[i])}</text>`;
+    if (!rot) o += `<text x="${cx}" y="${ly + 15}" text-anchor="middle" font-size="10.5" fill="#444">n = ${g.length}</text>`;
+  });
+  const extra = rot ? Math.min(110, Math.max(...labels.map(l => bTextW(bClip(l, 20), 11.5))) * 0.55 + 20) : 34;
+  o += `<text transform="translate(18 ${T + PH / 2}) rotate(-90)" text-anchor="middle">${bx(ylab)}</text>`;
+  const H = T + PH + extra + 30; o += `<text x="${L + PW / 2}" y="${H - 10}" text-anchor="middle" font-size="10.5" fill="#444">○ 離群值（超出盒子 1.5–3 倍四分位距）　＊ 極端值（超出 3 倍四分位距）</text>`;
+  return bSvg(W, H, o, title);
+}
+// scatter with least-squares line; the equation sits above the frame so it never covers points
+function figScatter({ x, y, fit, title, xlab, ylab }) {
+  const xm = Math.min(...x), xM = Math.max(...x), ym = Math.min(...y), yM = Math.max(...y), px = (xM - xm) * 0.05 || 1, py = (yM - ym) * 0.05 || 1;
+  const W = 840, L = 74, T = 62, PH = 340, PW = W - L - 26, X = v => L + (v - xm + px) / (xM - xm + 2 * px) * PW, Y = v => T + (yM + py - v) / (yM - ym + 2 * py) * PH;
+  let o = `<text x="${W / 2}" y="22" text-anchor="middle" font-size="14" font-weight="700">${bx(title)}</text><text x="${W / 2}" y="44" text-anchor="middle">y = ${bnum(fit.a, 3)}x ${fit.b < 0 ? "−" : "+"} ${bnum(Math.abs(fit.b), 3)}，R² = ${bnum(fit.r2, 3)}，n = ${fit.n}</text>`;
+  o += `<rect x="${L}" y="${T}" width="${PW}" height="${PH}" fill="none" stroke="#000"/>`;
+  const sx = bNiceStep(xM - xm + 2 * px, 7), sy = bNiceStep(yM - ym + 2 * py, 6);
+  for (let v = Math.ceil((xm - px) / sx) * sx; v <= xM + px; v += sx) o += `<line x1="${X(v)}" y1="${T + PH}" x2="${X(v)}" y2="${T + PH + 5}" stroke="#000"/><text x="${X(v)}" y="${T + PH + 18}" text-anchor="middle">${+v.toFixed(3)}</text>`;
+  for (let v = Math.ceil((ym - py) / sy) * sy; v <= yM + py; v += sy) o += `<line x1="${L - 5}" y1="${Y(v)}" x2="${L}" y2="${Y(v)}" stroke="#000"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${+v.toFixed(3)}</text>`;
+  x.forEach((v, i) => { o += `<circle cx="${X(v).toFixed(1)}" cy="${Y(y[i]).toFixed(1)}" r="2.6" fill="none" stroke="#3E58AC" stroke-width=".9"/>`; });
+  o += `<line x1="${X(xm)}" y1="${Y(fit.a * xm + fit.b)}" x2="${X(xM)}" y2="${Y(fit.a * xM + fit.b)}" stroke="#EF3338" stroke-width="2"/>`;
+  o += `<text x="${L + PW / 2}" y="${T + PH + 36}" text-anchor="middle">${bx(xlab)}</text><text transform="translate(18 ${T + PH / 2}) rotate(-90)" text-anchor="middle">${bx(ylab)}</text>`;
+  return bSvg(W, T + PH + 50, o, title);
+}
+// 100% stacked horizontal bars for a crosstab (rows = groups, segments = categories)
+function figStack({ O, rows, cols, title }) {
+  const W = 840, labW = Math.min(180, Math.max(60, ...rows.map(r => bTextW(r, 12)))) + 16, T = 70, BH = 26, gap = 10, PW = W - labW - 30;
+  let o = `<text x="${W / 2}" y="22" text-anchor="middle" font-size="14" font-weight="700">${bx(title)}</text>`;
+  let lx = labW; cols.forEach((c, j) => { const t = `${c}`; o += `<rect x="${lx}" y="36" width="12" height="12" fill="${BF.pal[j % BF.pal.length]}"/><text x="${lx + 16}" y="46" font-size="11.5">${bx(t)}</text>`; lx += bTextW(t, 11.5) + 34; });
+  O.forEach((r, i) => {
+    const tot = r.reduce((a, b) => a + b, 0) || 1, yy = T + i * (BH + gap); let cx = labW;
+    o += `<text x="${labW - 8}" y="${yy + BH / 2 + 4}" text-anchor="end">${bx(bClip(rows[i], 24))}</text>`;
+    r.forEach((v, j) => { const w = v / tot * PW; o += `<rect x="${cx}" y="${yy}" width="${w}" height="${BH}" fill="${BF.pal[j % BF.pal.length]}" stroke="#fff" stroke-width=".6"/>`; if (w > 34) o += `<text x="${cx + w / 2}" y="${yy + BH / 2 + 4}" text-anchor="middle" font-size="10.5" fill="#fff">${(100 * v / tot).toFixed(0)}%</text>`; cx += w; });
+  });
+  const yb = T + O.length * (BH + gap); o += `<rect x="${labW}" y="${T - 4}" width="${PW}" height="${yb - T}" fill="none" stroke="#000"/>`;
+  for (let v = 0; v <= 100; v += 20) { const xx = labW + v / 100 * PW; o += `<line x1="${xx}" y1="${yb - 4}" x2="${xx}" y2="${yb + 1}" stroke="#000"/><text x="${xx}" y="${yb + 14}" text-anchor="middle" font-size="11">${v}%</text>`; }
+  return bSvg(W, yb + 26, o, title);
+}
+// counts overlapping text boxes after the figure is laid out by the browser
+function figOverlaps(svgStr) {
+  const host = document.createElement("div"); host.style.cssText = "position:absolute;left:-10000px;top:0;visibility:hidden"; host.innerHTML = svgStr; document.body.appendChild(host);
+  const boxes = [...host.querySelectorAll("text:not(.mk)")].map(t => { const r = t.getBoundingClientRect(); return { r, s: t.textContent }; }).filter(b => b.r.width > 0 && b.s.trim());
+  let n = 0; const list = [];
+  for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) { const a = boxes[i].r, b = boxes[j].r, ox = Math.min(a.right, b.right) - Math.max(a.left, b.left), oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top); if (ox > 1.5 && oy > 2.5) { n++; if (list.length < 5) list.push(`${boxes[i].s} ／ ${boxes[j].s}`); } }
+  host.remove(); return { n, list };
+}
+
+/* ================================================================== one-click biostatistics report */
+const BIO = { cfg: null, run: null, doc: null, files: [], api: "https://www.cbioportal.org/api" };
+const BR = { // report number formats
+  n: v => (v == null || !isFinite(v) ? "—" : String(Math.round(v))),
+  f: (v, d = 2) => (v == null || !isFinite(v) ? "—" : (+v).toFixed(d)),
+  p: v => (v == null || !isFinite(v) ? "—" : v < 0.001 ? "< .001" : (+v).toFixed(3).replace(/^0/, "")),
+  pt: v => (v == null || !isFinite(v) ? "p = —" : v < 0.001 ? "p < .001" : "p = " + (+v).toFixed(3).replace(/^0/, "")),
+  ci: (a, b, d = 2) => `${BR.f(a, d)}–${BR.f(b, d)}`,
+  pct: (v, d = 1) => (v == null || !isFinite(v) ? "—" : (100 * v).toFixed(d) + "%"),
+  med: (m, a, b) => (m == null ? "未達" : `${BR.f(m, 1)}（${a == null ? "—" : BR.f(a, 1)}–${b == null ? "未達" : BR.f(b, 1)}）`)
+};
+/* ---------- column detection for cBioPortal exports (attribute IDs or display names) ---------- */
+function bioDetect() {
+  const names = S.vars.map(v => v.name), find = (...res) => names.find(n => res.some(r => r.test(n.trim())));
+  const ep = {}, defs = {
+    OS: { label: "整體存活（OS）", t: [/^os[_ ]?months$/i, /^overall survival \(months\)$/i, /^os[_ .]?time$/i, /^os$/i], s: [/^os[_ ]?status$/i, /^overall survival status$/i, /^os[_ .]?event$/i] },
+    PFS: { label: "無惡化存活（PFS）", t: [/^pfs[_ ]?months$/i, /^progress(ion)? free survival \(months\)$/i, /^pfs[_ .]?time$/i], s: [/^pfs[_ ]?status$/i, /^progression free status$/i, /^pfs[_ .]?event$/i] },
+    DSS: { label: "疾病特異存活（DSS）", t: [/^dss[_ ]?months$/i, /^months of disease-specific survival$/i, /^dss[_ .]?time$/i], s: [/^dss[_ ]?status$/i, /^disease-specific survival status$/i] },
+    DFS: { label: "無病存活（DFS）", t: [/^dfs[_ ]?months$/i, /^disease free \(months\)$/i, /^dfs[_ .]?time$/i], s: [/^dfs[_ ]?status$/i, /^disease free status$/i] }
+  };
+  Object.entries(defs).forEach(([k, d]) => { const t = find(...d.t), s = find(...d.s); if (t && s) ep[k] = { key: k, label: d.label, time: t, status: s }; });
+  const cats = S.vars.filter(v => v.type === "cat").map(v => ({ n: v.name, k: levels(v.name).length }));
+  const okG = n => { const c = cats.find(x => x.n === n); return c && c.k >= 2 && c.k <= 12; };
+  const findG = (...rx) => { for (const re of rx) { const v = S.vars.find(v => re.test(v.name) && okG(v.name)); if (v) return v.name; } return ""; };
+  const group = findG(/^subtype$/i, /^pam50/i, /subtype/i, /molecular/i, /histolog/i) || (cats.find(c => c.k >= 2 && c.k <= 8 && !/id|identifier|code|status|stage|grade|ajcc|tnm|sex|gender|race|ethnic|site|center|type$/i.test(c.n)) || {}).n || "";
+  return {
+    patient: find(/^patient[_ ]?id$/i, /^patient identifier$/i, /^case[_ ]?id$/i, /^bcr_patient_barcode$/i) || "",
+    sample: find(/^sample[_ ]?id$/i, /^sample identifier$/i, /^tumor_sample_barcode$/i) || "",
+    study: find(/^study[_ ]?id$/i, /^cancer[_ ]?study[_ ]?(id|identifier)$/i) || "",
+    group, endpoints: ep,
+    age: find(/^age$/i, /^diagnosis age$/i, /^age at diagnosis/i, /^age_at_diagnosis/i, /^age \(years\)/i) || "",
+    stage: find(/^ajcc[_ ]?pathologic[_ ]?tumor[_ ]?stage$/i, /^neoplasm disease stage american joint committee on cancer code$/i, /^(pathologic|clinical|tumor|overall)?[_ ]?stage$/i, /^stage$/i) || "",
+    sex: find(/^sex$/i, /^gender$/i) || "",
+    hist: find(/^cancer type detailed$/i, /^cancer_type_detailed$/i, /histolog/i, /^oncotree code$/i) || "",
+    center: find(/^tissue source site( code)?$/i, /^tss$/i, /^center$/i, /^site$/i) || ""
+  };
+}
+const bioStudyId = d => { if (d.study) { const v = S.rows.map(r => String(r[d.study] || "").trim()).find(Boolean); if (v) return v; } return ""; };
+/* ---------- gene data: columns in the file, uploaded cBioPortal files, or the cBioPortal API ---------- */
+function bioGeneFromColumns(gene) {
+  const g = gene.toUpperCase(), cols = S.vars.map(v => v.name).filter(n => new RegExp(`(^|[^A-Z0-9])${g}([^A-Z0-9]|$)`, "i").test(n));
+  const pick = re => cols.find(c => re.test(c));
+  return { cna: pick(/cna|gistic|copy|拷貝|\bcn\b|discrete/i), log2: pick(/log2|log ratio|segment/i), mrna: pick(/mrna|rna|expr|rsem|fpkm|tpm|表現/i), mut: pick(/mut|突變|variant/i) };
+}
+function bioParseFile(name, text, gene) {
+  const lines = text.split(/\r?\n/).filter(l => l && !l.startsWith("#")); if (lines.length < 2) return null;
+  const head = lines[0].split("\t"), g = gene.toUpperCase();
+  if (head.includes("Tumor_Sample_Barcode")) { // MAF
+    const ih = head.indexOf("Hugo_Symbol"), is = head.indexOf("Tumor_Sample_Barcode"), iv = head.indexOf("Variant_Classification"), ip = head.indexOf("HGVSp_Short");
+    const muts = lines.slice(1).map(l => l.split("\t")).filter(c => (c[ih] || "").toUpperCase() === g).map(c => ({ sampleId: c[is], change: (ip >= 0 ? c[ip] : "") || c[iv] || "" }));
+    return { kind: "mut", name, muts, profiled: null };
+  }
+  const ih = head.findIndex(h => /^hugo_symbol$/i.test(h)); if (ih < 0) return null;
+  const samples = head.map((h, i) => (i > ih && !/entrez_gene_id|cytoband/i.test(h) ? i : -1)).filter(i => i >= 0);
+  const row = lines.slice(1).map(l => l.split("\t")).find(c => (c[ih] || "").toUpperCase() === g); if (!row) return { kind: "none", name };
+  const vals = samples.map(i => ({ sampleId: head[i], v: row[i] === "" || row[i] === "NA" ? null : +row[i] })).filter(x => x.v != null && isFinite(x.v));
+  const ints = vals.every(x => Number.isInteger(x.v) && x.v >= -2 && x.v <= 2), pos = vals.filter(x => x.v >= 0).length / (vals.length || 1);
+  const kind = /cna|gistic/i.test(name) && ints ? "cna" : /log2/i.test(name) ? "log2" : /mrna|rna|rsem|expr/i.test(name) ? "mrna" : ints ? "cna" : pos > 0.97 && Math.max(...vals.map(x => x.v)) > 50 ? "mrna" : "log2";
+  return { kind, name, vals };
+}
+async function bioApi(path, body) {
+  const r = await fetch(BIO.api + path, body ? { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(body) } : { headers: { Accept: "application/json" } });
+  if (!r.ok) throw new Error(`cBioPortal 回應 ${r.status}（${path.split("?")[0]}）`); return r.json();
+}
+async function bioFetchGene(study, gene, log) {
+  const out = { src: [], cna: null, log2: null, mrna: null, mut: null, mutProfiled: null, studyName: "" };
+  let meta; try { meta = await bioApi(`/studies/${encodeURIComponent(study)}`); } catch (e) { throw new Error(`無法連到 cBioPortal 或找不到研究「${study}」。在 claude.ai 內開啟本頁時無法連到外部網站，請改用 GitHub Pages 版本，或上傳 cBioPortal 的基因資料檔。`); }
+  out.studyName = meta.name || study; log(`找到研究：${out.studyName}`);
+  const gi = await bioApi(`/genes/${encodeURIComponent(gene)}`), eid = gi.entrezGeneId; log(`${gene} 的 Entrez Gene ID：${eid}`);
+  const profs = await bioApi(`/studies/${encodeURIComponent(study)}/molecular-profiles`), lists = await bioApi(`/studies/${encodeURIComponent(study)}/sample-lists`);
+  const has = id => lists.some(l => l.sampleListId === id), all = `${study}_all`;
+  const pick = f => profs.find(f);
+  const pc = pick(p => p.molecularAlterationType === "COPY_NUMBER_ALTERATION" && p.datatype === "DISCRETE");
+  const pl = pick(p => p.molecularAlterationType === "COPY_NUMBER_ALTERATION" && /LOG2|CONTINUOUS/.test(p.datatype));
+  const pm = pick(p => p.molecularAlterationType === "MRNA_EXPRESSION" && p.datatype === "CONTINUOUS" && !/zscore/i.test(p.molecularProfileId)) || pick(p => p.molecularAlterationType === "MRNA_EXPRESSION" && p.datatype === "CONTINUOUS");
+  const pu = pick(p => p.molecularAlterationType === "MUTATION_EXTENDED");
+  const md = async p => { const list = has(`${p.molecularProfileId}`) ? p.molecularProfileId : all; const d = await bioApi(`/molecular-profiles/${p.molecularProfileId}/molecular-data/fetch?projection=SUMMARY`, { sampleListId: list, entrezGeneIds: [eid] }); out.src.push({ kind: p.molecularAlterationType, id: p.molecularProfileId, name: p.name, n: d.length }); return d.map(x => ({ sampleId: x.sampleId, patientId: x.patientId, v: x.value })); };
+  if (pc) { out.cna = await md(pc); log(`copy number（GISTIC）：${out.cna.length} 個樣本`); }
+  if (pl) { out.log2 = await md(pl); log(`copy number（log2）：${out.log2.length} 個樣本`); }
+  if (pm) { out.mrna = await md(pm); log(`mRNA：${out.mrna.length} 個樣本`); }
+  if (pu) {
+    const seqList = has(`${study}_sequenced`) ? `${study}_sequenced` : all;
+    const muts = await bioApi(`/molecular-profiles/${pu.molecularProfileId}/mutations/fetch?projection=SUMMARY`, { sampleListId: seqList, entrezGeneIds: [eid] });
+    const ids = await bioApi(`/sample-lists/${seqList}/sample-ids`);
+    out.mut = muts.map(m => ({ sampleId: m.sampleId, patientId: m.patientId, change: m.proteinChange || m.mutationType || "" })); out.mutProfiled = new Set(ids);
+    out.src.push({ kind: "MUTATION_EXTENDED", id: pu.molecularProfileId, name: pu.name, n: ids.length }); log(`突變：${ids.length} 個已定序樣本，其中 ${new Set(out.mut.map(m => m.sampleId)).size} 個有 ${gene} 突變`);
+  }
+  out.date = new Date().toISOString().slice(0, 10); return out;
+}
+async function bioFetchClinical(study, log) {
+  const meta = await bioApi(`/studies/${encodeURIComponent(study)}`); log(`下載臨床資料：${meta.name}`);
+  const pat = await bioApi(`/studies/${encodeURIComponent(study)}/clinical-data?clinicalDataType=PATIENT&projection=SUMMARY`);
+  const sam = await bioApi(`/studies/${encodeURIComponent(study)}/clinical-data?clinicalDataType=SAMPLE&projection=SUMMARY`);
+  const P = new Map(), Sm = new Map(), cols = new Set(["STUDY_ID", "PATIENT_ID", "SAMPLE_ID"]);
+  pat.forEach(x => { if (!P.has(x.patientId)) P.set(x.patientId, {}); P.get(x.patientId)[x.clinicalAttributeId] = x.value; cols.add(x.clinicalAttributeId); });
+  sam.forEach(x => { if (!Sm.has(x.sampleId)) Sm.set(x.sampleId, { PATIENT_ID: x.patientId }); Sm.get(x.sampleId)[x.clinicalAttributeId] = x.value; cols.add(x.clinicalAttributeId); });
+  const C = [...cols], rows = [...Sm.entries()].map(([sid, s]) => ({ STUDY_ID: study, SAMPLE_ID: sid, ...(P.get(s.PATIENT_ID) || {}), ...s }));
+  [...P.keys()].filter(pid => ![...Sm.values()].some(s => s.PATIENT_ID === pid)).forEach(pid => rows.push({ STUDY_ID: study, PATIENT_ID: pid, ...P.get(pid) }));
+  loadArray([C, ...rows.map(r => C.map(c => r[c] ?? ""))], `cBioPortal：${meta.name}`); return meta.name;
+}
+/* ---------- helpers ---------- */
+const stripPrefix = labels => { if (labels.length < 2) return l => l; const m = labels[0].match(/^([A-Za-z0-9]+_)/); return m && labels.every(l => l.startsWith(m[1])) ? l => l.slice(m[1].length) : l => l; };
+const STAGE = s => { const t = String(s || "").toUpperCase().replace(/STAGE\s*/, "").trim(); const m = t.match(/^(IV|III|II|I)/); return m ? m[1] : null; };
+const CNA_LAB = { "-2": "深度缺失", "-1": "淺層缺失", "0": "二倍體", "1": "增加", "2": "擴增" };
+function mcChi(O, B = 10000) { // Monte Carlo exact p for an r×c table (fixed margins, seeded permutation)
+  const rows = [], cols = []; O.forEach((r, i) => r.forEach((v, j) => { for (let k = 0; k < v; k++) { rows.push(i); cols.push(j); } }));
+  const chi = (rr, cc) => { const R = O.length, C = O[0].length, M = Array.from({ length: R }, () => Array(C).fill(0)); rr.forEach((r, k) => M[r][cc[k]]++); const n = rr.length, rs = M.map(r => r.reduce((a, b) => a + b, 0)), cs = M[0].map((_, j) => M.reduce((a, r) => a + r[j], 0)); let x = 0; for (let i = 0; i < R; i++) for (let j = 0; j < C; j++) { const e = rs[i] * cs[j] / n; if (e > 0) x += (M[i][j] - e) ** 2 / e; } return x; };
+  const obs = chi(rows, cols); let s = 20261211, ge = 0; const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }, cc = cols.slice();
+  for (let b = 0; b < B; b++) { for (let i = cc.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [cc[i], cc[j]] = [cc[j], cc[i]]; } if (chi(rows, cc) >= obs - 1e-9) ge++; }
+  return (ge + 1) / (B + 1);
+}
+function crossTest(O) {
+  const n = O.flat().reduce((a, b) => a + b, 0), R = O.map(r => r.reduce((a, b) => a + b, 0)), C = O[0].map((_, j) => O.reduce((a, r) => a + r[j], 0));
+  const E = O.map((r, i) => r.map((_, j) => R[i] * C[j] / n)); let X = 0, G = 0;
+  O.forEach((r, i) => r.forEach((o, j) => { const e = E[i][j]; if (e > 0) { X += (o - e) ** 2 / e; if (o > 0) G += 2 * o * Math.log(o / e); } }));
+  const df = (O.length - 1) * (O[0].length - 1), cells = E.flat(), small = cells.filter(e => e < 5).length;
+  return { X, G, df, p: pChi(X, df), pG: pChi(G, df), E, R, C, n, small, smallPct: small / cells.length, minE: Math.min(...cells), V: Math.sqrt(X / (n * (Math.min(O.length, O[0].length) - 1))) };
+}
+/* ---------- build the analysis cohort ---------- */
+function bioCohort(cfg, gd) {
+  const d = cfg.det, flow = [], rows = S.rows;
+  const pid = r => String(d.patient ? r[d.patient] : d.sample ? String(r[d.sample]).replace(/-\d\d[A-Z]?$/, "") : r.__id).trim();
+  const byP = new Map(); rows.forEach(r => { const p = pid(r); if (!p) return; const s = d.sample ? String(r[d.sample] || "").trim() : ""; const cur = byP.get(p); if (!cur || (/-01[A-Z]?$/.test(s) && !/-01[A-Z]?$/.test(cur.sid))) byP.set(p, { r, sid: s }); });
+  let P = [...byP.entries()].map(([p, { r, sid }]) => ({ pid: p, sid, raw: r }));
+  const all = P.map(p => ({ age: d.age && String(p.raw[d.age]).trim() !== "" && isFinite(+p.raw[d.age]) ? +p.raw[d.age] : null, sex: d.sex ? String(p.raw[d.sex] || "").trim() : "", hist: d.hist ? String(p.raw[d.hist] || "").trim() : "", center: d.center ? String(p.raw[d.center] || "").trim() : (/^TCGA-([A-Z0-9]{2})-/.exec(p.pid) || [])[1] || "" }));
+  flow.push({ step: "臨床資料中的病人", n: P.length, ex: null });
+  const keep = (label, f) => { const before = P.length; P = P.filter(f); flow.push({ step: label, n: P.length, ex: before - P.length }); };
+  const gv = r => { const v = String(r[cfg.group] ?? "").trim(); return isMiss(v) || isMissLike(v) ? null : v; };
+  keep(`排除「${cfg.group}」缺失者`, p => gv(p.raw) != null);
+  const mk = arr => { const m = new Map(); (arr || []).forEach(x => { if (x.v == null || !isFinite(+x.v)) return; m.set(x.sampleId, +x.v); if (x.patientId && !m.has("P:" + x.patientId)) m.set("P:" + x.patientId, +x.v); }); return m; };
+  const get = (m, p) => (m ? (m.has(p.sid) ? m.get(p.sid) : m.get("P:" + p.pid)) : undefined);
+  const Mc = mk(gd.cna), Ml = mk(gd.log2), Mm = mk(gd.mrna);
+  if (gd.cna) keep(`排除無 ${cfg.gene} copy number（GISTIC）資料者`, p => get(Mc, p) != null);
+  if (gd.mrna) keep(`排除無 ${cfg.gene} mRNA 表現資料者`, p => get(Mm, p) != null);
+  if (gd.mutProfiled) keep(`排除未做突變定序者`, p => gd.mutProfiled.has(p.sid) || [...gd.mutProfiled].some(s => s.startsWith(p.pid)));
+  const eps = cfg.endpoints.map(k => d.endpoints[k]);
+  eps.forEach(e => keep(`排除${e.label}時間或狀態缺失者`, p => { const t = +String(p.raw[e.time]).trim(), s = svStatus(p.raw[e.status]); return String(p.raw[e.time]).trim() !== "" && isFinite(t) && t >= 0 && s != null; }));
+  { const cnt = new Map(); P.forEach(p => { const g = gv(p.raw); cnt.set(g, (cnt.get(g) || 0) + 1); }); const small = [...cnt].filter(([, n]) => n < 5).map(([g]) => g);
+    if (small.length) keep(`排除「${cfg.group}」人數少於 5 人的類別（${small.join("、")}）`, p => !small.includes(gv(p.raw))); }
+  const mutS = new Map(); (gd.mut || []).forEach(m => { const k = m.sampleId; if (!mutS.has(k)) mutS.set(k, []); mutS.get(k).push(m.change); });
+  const mutOf = p => mutS.get(p.sid) || [...mutS.entries()].filter(([s]) => s.startsWith(p.pid + "-")).flatMap(([, v]) => v);
+  const strip = stripPrefix([...new Set(P.map(p => gv(p.raw)))]);
+  const R = P.map(p => {
+    const r = p.raw, cn = get(Mc, p), l2 = get(Ml, p), mr = get(Mm, p), muts = gd.mut ? mutOf(p) : null;
+    const o = { pid: p.pid, sid: p.sid, groupRaw: gv(r), group: strip(gv(r)), age: d.age && isFinite(+r[d.age]) && String(r[d.age]).trim() !== "" ? +r[d.age] : null,
+      stageRaw: d.stage ? String(r[d.stage] || "").trim() : "", stage: d.stage ? STAGE(r[d.stage]) : null, sex: d.sex ? String(r[d.sex] || "").trim() : "", hist: d.hist ? String(r[d.hist] || "").trim() : "",
+      center: d.center ? String(r[d.center] || "").trim() : (/^TCGA-([A-Z0-9]{2})-/.exec(p.pid) || [])[1] || "",
+      cna: cn != null ? Math.round(cn) : null, log2cn: l2 ?? null, mrna: mr ?? null, mrnaLog2: mr != null ? Math.log2(Math.max(0, mr) + 1) : null,
+      mut: muts ? (muts.length ? 1 : 0) : null, mutDetail: muts ? muts.join(";") : "", ep: {} };
+    o.cnaCat = o.cna != null ? CNA_LAB[String(Math.max(-2, Math.min(2, o.cna)))] : null; o.amp = o.cna != null ? (o.cna >= 2 ? 1 : 0) : null;
+    eps.forEach(e => { o.ep[e.key] = { t: +r[e.time], e: svStatus(r[e.status]) }; }); return o;
+  });
+  const mm = R.filter(o => o.mrnaLog2 != null).map(o => o.mrnaLog2), med = mm.length ? quant(mm, 0.5) : null; R.forEach(o => { o.mrnaHigh = o.mrnaLog2 != null ? (o.mrnaLog2 > med ? 1 : 0) : null; });
+  const counts = {}; R.forEach(o => counts[o.group] = (counts[o.group] || 0) + 1);
+  const gOrder = Object.keys(counts).sort((a, b) => counts[b] - counts[a] || a.localeCompare(b));
+  return { R, all, flow, gOrder, mrnaMedian: med, cnUse: gd.log2 && R.filter(o => o.log2cn != null).length >= R.length * 0.9 ? "log2" : "gistic" };
+}
+/* ---------- Task 1 ---------- */
+function bioTask1(C, cfg) {
+  const R = C.R, G = C.gOrder, out = {}, gene = cfg.gene;
+  const cats = ["深度缺失", "淺層缺失", "二倍體", "增加", "擴增"].filter(c => R.some(o => o.cnaCat === c));
+  const tab = cs => G.map(g => cs.map(c => R.filter(o => o.group === g && (Array.isArray(c.m) ? c.m.includes(o.cnaCat) : o.cnaCat === c.m)).length));
+  const v1 = cats.map(c => ({ lab: c, m: c })), O1 = tab(v1), t1 = crossTest(O1);
+  out.cross = { cats: v1.map(c => c.lab), O: O1, test: t1, mc: t1.smallPct > 0.2 ? mcChi(O1) : null };
+  if (t1.smallPct > 0.2) {
+    const v2 = [{ lab: "減少（深度＋淺層缺失）", m: ["深度缺失", "淺層缺失"] }, { lab: "二倍體", m: ["二倍體"] }, { lab: "增加", m: ["增加"] }, { lab: "擴增", m: ["擴增"] }].filter(c => R.some(o => c.m.includes(o.cnaCat)));
+    let O2 = tab(v2), t2 = crossTest(O2), v = v2;
+    if (t2.smallPct > 0.2) { v = [{ lab: "未擴增", m: ["深度缺失", "淺層缺失", "二倍體", "增加"] }, { lab: "擴增", m: ["擴增"] }]; O2 = tab(v); t2 = crossTest(O2); }
+    out.cross2 = { cats: v.map(c => c.lab), O: O2, test: t2 };
+  }
+  const y = o => (C.cnUse === "log2" ? o.log2cn : o.cna), ylab = C.cnUse === "log2" ? `${gene} copy number（log2 比值）` : `${gene} copy number（GISTIC 值）`;
+  const groups = G.map(g => R.filter(o => o.group === g && y(o) != null).map(y)); out.ylab = ylab;
+  out.gstats = G.map((g, i) => ({ g, n: groups[i].length, m: mean(groups[i]), sd: sd(groups[i]), se: sd(groups[i]) / Math.sqrt(groups[i].length) }));
+  const pairs = []; for (let a = 0; a < G.length; a++) for (let b = a + 1; b < G.length; b++) if (groups[a].length > 1 && groups[b].length > 1) pairs.push({ a, b, r: svTTest(groups[a], groups[b]) });
+  const m = pairs.length; pairs.forEach(pr => { pr.pEq = Math.min(1, pr.r.eq.p * m); pr.pUn = Math.min(1, pr.r.uneq.p * m); }); out.pairs = pairs; out.m = m;
+  const ok = groups.filter(g => g.length > 1);
+  if (ok.length >= 2) { out.anova = anovaCore(groups); out.eta2 = out.anova.ssb / out.anova.sst; out.welch = welchAnova(groups); out.kw = kruskal(groups); out.dunn = svDunn(groups); out.levene = svLeveneMean(groups); }
+  out.figBoxCN = figBox({ groups, labels: G, title: `${gene} copy number 依${cfg.groupLabel}分布`, ylab });
+  if (R.some(o => o.mrnaLog2 != null)) { const gm = G.map(g => R.filter(o => o.group === g && o.mrnaLog2 != null).map(o => o.mrnaLog2)); out.figBoxM = figBox({ groups: gm, labels: G, title: `${gene} mRNA 表現依${cfg.groupLabel}分布`, ylab: `${gene} mRNA（log2[RSEM + 1]）` }); }
+  out.figStack = figStack({ O: O1, rows: G, cols: cats, title: `${gene} copy number 分類在各${cfg.groupLabel}的組成` });
+  const xy = R.filter(o => y(o) != null && o.mrnaLog2 != null);
+  if (xy.length > 5) { out.reg = svLinReg(xy.map(y), xy.map(o => o.mrnaLog2)); out.figReg = figScatter({ x: xy.map(y), y: xy.map(o => o.mrnaLog2), fit: out.reg, title: `${gene} copy number 與 mRNA 表現的線性迴歸`, xlab: ylab, ylab: `${gene} mRNA（log2[RSEM + 1]）` }); }
+  return out;
+}
+/* ---------- Task 2 ---------- */
+function bioCoxFit(rows, terms, epk) { // terms: [{name, label, levels?: [ref, ...], get}]
+  const use = rows.filter(o => terms.every(t => t.get(o) != null));
+  const cols = []; terms.forEach(t => { if (t.levels) t.levels.slice(1).forEach(l => cols.push({ term: t, lab: l, f: o => (t.get(o) === l ? 1 : 0) })); else cols.push({ term: t, lab: null, f: o => +t.get(o) }); });
+  const D = { time: use.map(o => o.ep[epk].t), event: use.map(o => o.ep[epk].e), X: use.map(o => cols.map(c => c.f(o))) };
+  if (!use.length || !D.event.some(Boolean) || !cols.length) return null;
+  // drop dummies with no variation (e.g. empty level) to keep the information matrix invertible
+  const keepIdx = cols.map((c, j) => new Set(D.X.map(r => r[j])).size > 1);
+  const cols2 = cols.filter((_, j) => keepIdx[j]); D.X = D.X.map(r => r.filter((_, j) => keepIdx[j]));
+  // drop columns that are exact linear combinations of earlier ones (e.g. a grouping variable identical to a covariate)
+  { const n = D.X.length, kept = [], basis = [], dropped = [];
+    cols2.forEach((c, j) => { let v = D.X.map(r => r[j]); const m = v.reduce((s, x) => s + x, 0) / n; v = v.map(x => x - m); const n0 = Math.sqrt(v.reduce((s, x) => s + x * x, 0));
+      basis.forEach(u => { const d = v.reduce((s, x, i) => s + x * u[i], 0); v = v.map((x, i) => x - d * u[i]); });
+      const n1 = Math.sqrt(v.reduce((s, x) => s + x * x, 0)); if (n0 > 0 && n1 > 1e-7 * n0) { basis.push(v.map(x => x / n1)); kept.push(j); } else dropped.push(c); });
+    if (dropped.length) { D.X = D.X.map(r => kept.map(j => r[j])); cols2.splice(0, cols2.length, ...kept.map(j => cols2[j])); }
+    D._dropped = dropped; }
+  if (!cols2.length) return null;
+  const fit = svCox(D); fit.dropped = D._dropped; fit.cols = cols2; fit.D = D; fit.use = use; fit.cindex = svCindex(D.time, D.event, fit.lp);
+  fit.termWald = terms.map(t => { const idx = cols2.map((c, j) => (c.term === t ? j : -1)).filter(j => j >= 0); if (idx.length < 2) return null; const b = idx.map(j => fit.beta[j]), V = idx.map(i => idx.map(j => fit.V[i][j])), Vi = matInv(V); const w = Vi ? b.reduce((s, bi, i) => s + bi * b.reduce((u, bj, j) => u + Vi[i][j] * bj, 0), 0) : NaN; return { t, wald: w, df: idx.length, p: pChi(w, idx.length) }; }).filter(Boolean);
+  try { fit.ph = svPHTest(fit, D); } catch (e) { fit.ph = null; }
+  return fit;
+}
+function bioTask2(C, cfg) {
+  const R = C.R, gene = cfg.gene, out = {}, G = C.gOrder;
+  const gps = [{ key: "group", label: cfg.groupLabel, get: o => o.group, order: G }];
+  if (R.some(o => o.amp != null)) gps.push({ key: "amp", label: `${gene} 擴增狀態`, get: o => (o.amp == null ? null : o.amp ? "擴增" : "未擴增"), order: ["未擴增", "擴增"] });
+  if (R.some(o => o.cnaCat)) { const cs = ["二倍體", "深度缺失", "淺層缺失", "增加", "擴增"].filter(c => R.some(o => o.cnaCat === c)); gps.push({ key: "cna", label: `${gene} copy number 分類`, get: o => o.cnaCat, order: cs }); }
+  if (R.some(o => o.mrnaHigh != null)) gps.push({ key: "mrna", label: `${gene} mRNA 表現（以中位數分高低）`, get: o => (o.mrnaHigh == null ? null : o.mrnaHigh ? "高表現" : "低表現"), order: ["低表現", "高表現"] });
+  if (R.some(o => o.mut != null)) gps.push({ key: "mut", label: `${gene} 突變`, get: o => (o.mut == null ? null : o.mut ? "有突變" : "無突變"), order: ["無突變", "有突變"] });
+  out.gps = gps;
+  const stLv = ["I", "II", "III", "IV"].filter(s => R.filter(o => o.stage === s).length >= 5);
+  const T = {
+    group: { name: "group", label: cfg.groupLabel, levels: G, get: o => o.group },
+    age: { name: "age", label: "年齡（每增加 1 歲）", get: o => o.age },
+    stage: { name: "stage", label: "分期", levels: stLv, get: o => (stLv.includes(o.stage) ? o.stage : null) },
+    amp: { name: "amp", label: `${gene} 擴增`, levels: ["未擴增", "擴增"], get: o => (o.amp == null ? null : o.amp ? "擴增" : "未擴增") },
+    mrna: { name: "mrna", label: `${gene} mRNA 高表現`, levels: ["低表現", "高表現"], get: o => (o.mrnaHigh == null ? null : o.mrnaHigh ? "高表現" : "低表現") },
+    mut: { name: "mut", label: `${gene} 突變`, levels: ["無突變", "有突變"], get: o => (o.mut == null ? null : o.mut ? "有突變" : "無突變") }
+  };
+  const avail = ["group", "age", "stage", "amp", "mrna", "mut"].filter(k => (k === "age" ? R.some(o => o.age != null) : k === "stage" ? stLv.length >= 2 : k === "group" ? G.length >= 2 : R.some(o => T[k].get(o) != null && T[k].get(o) !== T[k].levels[0]) && R.some(o => T[k].get(o) === T[k].levels[0])));
+  out.terms = T; out.avail = avail;
+  out.ep = cfg.endpoints.map(k => {
+    const E = cfg.det.endpoints[k], res = { key: k, label: E.label, km: [] };
+    gps.forEach(gp => {
+      const lv = gp.order.filter(l => R.some(o => gp.get(o) === l)); if (lv.length < 2) return;
+      const grs = lv.map(l => { const rr = R.filter(o => gp.get(o) === l); return { label: l, t: rr.map(o => o.ep[k].t), e: rr.map(o => o.ep[k].e) }; });
+      grs.forEach(g => g.km = svKM(g.t, g.e));
+      const lr = svLogrank(grs), cox = bioCoxFit(R.filter(o => gp.get(o) != null), [{ name: gp.key, label: gp.label, levels: lv, get: gp.get }], k);
+      const hr = lv.map((l, i) => { if (!i || !cox) return null; const j = cox.cols.findIndex(c => c.lab === l); return j < 0 ? null : cox.rows[j]; });
+      const pw = []; if (lv.length > 2) { const m = lv.length * (lv.length - 1) / 2; for (let a = 0; a < lv.length; a++) for (let b = a + 1; b < lv.length; b++) { const t = svLogrank([grs[a], grs[b]]); pw.push({ a, b, chi2: t.chi2, p: t.p, padj: Math.min(1, t.p * m) }); } }
+      const fig = figKM({ groups: grs, title: `${E.label}：依${gp.label}` });
+      res.km.push({ gp, lv, grs, lr, hr, pw, fig, cox });
+    });
+    // Cox models
+    const uni = avail.map(a => bioCoxFit(R, [T[a]], k)).map((f, i) => ({ term: T[avail[i]], fit: f })).filter(u => u.fit);
+    const mA = bioCoxFit(R, [T.group], k);
+    const adj = ["age", "stage"].filter(a => avail.includes(a) && !(a === "stage" && cfg.group === cfg.det.stage) && !(a === "age" && cfg.group === cfg.det.age));
+    const mB = adj.length ? bioCoxFit(R, [T.group, ...adj.map(a => T[a])], k) : null;
+    const mC = avail.includes("amp") && adj.length ? bioCoxFit(R, [T.group, T.amp, ...adj.map(a => T[a])], k) : null;
+    res.uni = uni; res.models = [{ id: "A", name: `模型一：只含${cfg.groupLabel}`, fit: mA }, ...(mB ? [{ id: "B", name: `模型二：${cfg.groupLabel}＋${adj.map(a => (a === "age" ? "年齡" : "分期")).join("＋")}`, fit: mB }] : []), ...(mC ? [{ id: "C", name: `模型三：${cfg.groupLabel}＋${gene} 擴增＋${adj.map(a => (a === "age" ? "年齡" : "分期")).join("＋")}`, fit: mC }] : [])].filter(m => m.fit);
+    // proportional hazards and time-split model for the fullest model
+    const full = res.models[res.models.length - 1]; res.full = full;
+    if (full && full.fit.ph) {
+      const bad = full.fit.cols.map((c, j) => ({ c, j, p: full.fit.ph.per[j].p })).filter(x => x.p < 0.05);
+      if (bad.length) {
+        const evT = full.fit.D.time.filter((t, i) => full.fit.D.event[i]).sort((a, b) => a - b), cut = Math.round(quant(evT, 0.5));
+        const D0 = full.fit.D, X = [], time = [], event = [], entry = [];
+        D0.time.forEach((t, i) => {
+          const base = D0.X[i]; const mkx = late => { const row = []; base.forEach((v, j) => { if (bad.some(b => b.j === j)) { row.push(late ? 0 : v, late ? v : 0); } else row.push(v); }); return row; };
+          if (t <= cut) { time.push(t); event.push(D0.event[i]); entry.push(0); X.push(mkx(false)); }
+          else { time.push(cut); event.push(0); entry.push(0); X.push(mkx(false)); time.push(t); event.push(D0.event[i]); entry.push(cut); X.push(mkx(true)); }
+        });
+        const fit = svCox({ time, event, X, entry }), labs = [];
+        full.fit.cols.forEach((c, j) => { const nm = c.lab ? `${c.term.label}：${c.lab}` : c.term.label; if (bad.some(b => b.j === j)) labs.push(`${nm}（${cut} 個月內）`, `${nm}（${cut} 個月後）`); else labs.push(nm); });
+        res.split = { cut, bad, fit, labs };
+      }
+    }
+    // forest plots
+    const fr = []; uni.forEach(u => { const f = u.fit; if (u.term.levels) { fr.push({ label: u.term.label, head: true }); fr.push({ label: `${u.term.levels[0]}（參照）`, hr: NaN, note: "參照組" }); f.cols.forEach((c, j) => fr.push({ label: c.lab, hr: f.rows[j].HR, lo: f.rows[j].lo, hi: f.rows[j].hi, p: f.rows[j].p })); } else fr.push({ label: u.term.label, top: 1, hr: f.rows[0].HR, lo: f.rows[0].lo, hi: f.rows[0].hi, p: f.rows[0].p }); });
+    res.figUni = fr.length ? figForest({ rows: fr, title: `${E.label}：單變項 Cox 迴歸` }) : null;
+    if (full && full.id !== "A") { const mr = []; let last = null; full.fit.cols.forEach((c, j) => { if (c.term !== last) { if (c.term.levels) { mr.push({ label: c.term.label, head: true }); mr.push({ label: `${c.term.levels[0]}（參照）`, hr: NaN, note: "參照組" }); } last = c.term; } const rw = full.fit.rows[j]; mr.push({ label: c.lab || c.term.label, top: !c.term.levels, hr: rw.HR, lo: rw.lo, hi: rw.hi, p: rw.p }); }); res.figMulti = figForest({ rows: mr, title: `${E.label}：多變項 Cox 迴歸（${full.name.replace(/^模型.：/, "")}）` }); }
+    const eff = avail.includes("amp") ? T.amp : avail.includes("mrna") ? T.mrna : avail.includes("mut") ? T.mut : null;
+    if (eff) {
+      const ageMed = R.some(o => o.age != null) ? Math.round(quant(R.filter(o => o.age != null).map(o => o.age), 0.5)) : null;
+      const subs = [{ head: cfg.groupLabel, items: G.map(g => ({ label: g, f: o => o.group === g })) }];
+      if (ageMed != null) subs.push({ head: "年齡", items: [{ label: `< ${ageMed} 歲`, f: o => o.age != null && o.age < ageMed }, { label: `≥ ${ageMed} 歲`, f: o => o.age != null && o.age >= ageMed }] });
+      if (stLv.length >= 2) subs.push({ head: "分期", items: [{ label: "I–II 期", f: o => o.stage === "I" || o.stage === "II" }, { label: "III–IV 期", f: o => o.stage === "III" || o.stage === "IV" }] });
+      const all = bioCoxFit(R, [eff], k), sr = [{ label: "全體", hr: all ? all.rows[0].HR : NaN, lo: all ? all.rows[0].lo : NaN, hi: all ? all.rows[0].hi : NaN, p: all ? all.rows[0].p : NaN }];
+      subs.forEach(sg => { sr.push({ label: sg.head, head: true }); sg.items.forEach(it => { const rr = R.filter(it.f), ev = l => rr.filter(o => eff.get(o) === l && o.ep[k].e).length; const ok = eff.levels.every(l => ev(l) >= 3); const f = ok ? bioCoxFit(rr, [eff], k) : null; sr.push(f ? { label: `${it.label}（n = ${f.n}）`, hr: f.rows[0].HR, lo: f.rows[0].lo, hi: f.rows[0].hi, p: f.rows[0].p } : { label: `${it.label}（n = ${rr.length}）`, hr: NaN, note: "事件數不足，未估計" }); }); });
+      res.sub = { eff, rows: sr }; res.figSub = figForest({ rows: sr, title: `${E.label}：${eff.label.replace(/ 高表現| 擴增| 突變/, m => m)}（${eff.levels[1]} vs ${eff.levels[0]}）的次族群分析` });
+    }
+    return res;
+  });
+  return out;
+}
+/* ---------- quality check: independent recomputation ---------- */
+function bioQC(C, T2) {
+  const rows = [], add = (what, a, b, tol = 1e-6, fmt = v => v) => { const ok = a == null && b == null ? true : Math.abs(a - b) <= tol * Math.max(1, Math.abs(a)); rows.push({ what, a: fmt(a), b: fmt(b), ok }); };
+  T2.ep.forEach(E => {
+    const nIndep = C.R.reduce((s, o) => s + (o.ep[E.key] && isFinite(o.ep[E.key].t) ? 1 : 0), 0), evIndep = C.R.reduce((s, o) => s + (o.ep[E.key] && o.ep[E.key].e === 1 ? 1 : 0), 0);
+    const kg = E.km[0]; if (!kg) return;
+    add(`${E.key} 樣本數`, kg.grs.reduce((s, g) => s + g.km.n0, 0), nIndep, 0, BR.n); add(`${E.key} 事件數`, kg.grs.reduce((s, g) => s + g.km.events, 0), evIndep, 0, BR.n);
+    E.km.forEach(k => { k.grs.forEach(g => add(`${E.key} 中位存活：${k.gp.label}＝${g.label}`, g.km.median, qcKMMedian(g.t, g.e), 1e-9, v => (v == null ? "未達" : BR.f(v, 2)))); if (k.grs.length >= 2) { const a = svLogrank([k.grs[0], k.grs[1]]), b = qcLogrank2(k.grs[0].t, k.grs[0].e, k.grs[1].t, k.grs[1].e); add(`${E.key} log-rank χ²：${k.grs[0].label} vs ${k.grs[1].label}`, a.chi2, b.chi2, 1e-6, v => BR.f(v, 4)); } });
+    E.models.forEach(m => { const qb = qcCox(m.fit.D); m.fit.beta.forEach((b, j) => add(`${E.key} ${m.name.split("：")[0]} HR：${m.fit.cols[j].lab || m.fit.cols[j].term.label}`, Math.exp(b), Math.exp(qb[j]), 1e-3, v => BR.f(v, 4))); });
+  });
+  return rows;
+}
+
+/* ---------- report document model ---------- */
+function bioBuildDoc(X) {
+  const { cfg, C, T1, T2, QC, gd } = X, gene = cfg.gene, GL = cfg.groupLabel, R = C.R, G = C.gOrder, doc = [], reg = [];
+  let tn = 0, fn = 0;
+  const H = (lv, t) => doc.push({ k: "h" + lv, t }), P = t => doc.push({ k: "p", t }), UL = items => doc.push({ k: "ul", items });
+  const TB = (cap, head, rows, note) => { tn++; doc.push({ k: "table", cap: `表 ${tn}　${cap}`, head, rows, note }); return tn; };
+  const FG = (svg, cap) => { if (!svg) return 0; fn++; doc.push({ k: "fig", svg, cap: `圖 ${fn}　${cap}` }); return fn; };
+  const TN = s => { reg.push(String(s)); return s; };
+  const c1 = t => ({ t }), hd = (...a) => [a.map(x => (typeof x === "string" ? { t: x } : x))];
+  const epNames = cfg.endpoints.map(k => cfg.det.endpoints[k].label).join("、");
+  doc.push({ k: "title", t: `${gene} 基因與${GL}之 copy number 及存活分析統計報告`, sub: [`資料：${cfg.studyName}${cfg.study ? `（${cfg.study}）` : ""}`, `目標基因：${gene}｜分組變數：${GL}｜存活終點：${epNames}`, `報告日期：${new Date().toISOString().slice(0, 10)}${cfg.author ? `｜撰寫：${cfg.author}` : ""}`] });
+  /* 1 overview */
+  H(1, "1　資料集概述");
+  const all = X.allPatients, ages = R.filter(o => o.age != null).map(o => o.age), agesAll = all.filter(o => o.age != null).map(o => o.age);
+  const cnt = (arr, f) => { const m = new Map(); arr.forEach(o => { const v = f(o); if (v) m.set(v, (m.get(v) || 0) + 1); }); return [...m.entries()].sort((a, b) => b[1] - a[1]); };
+  const centersAll = new Set(all.map(o => o.center).filter(Boolean)), centers = new Set(R.map(o => o.center).filter(Boolean));
+  P(`本報告分析 ${cfg.studyName} 的臨床與基因體資料。臨床資料共 ${TN(BR.n(all.length))} 位病人${centersAll.size ? `，來自 ${TN(BR.n(centersAll.size))} 個收案機構` : ""}；依第 3 章的篩選條件，最終納入 ${TN(BR.n(R.length))} 位病人進行分析。${gene} 的 copy number、mRNA 表現與突變資料${gd.fromApi ? `於 ${gd.date} 自 cBioPortal 公開 API 下載，並以樣本編號（Sample ID）與臨床資料合併` : "來自使用者提供的資料檔"}。`);
+  const sexAll = cnt(all, o => o.sex), sexR = cnt(R, o => o.sex), histR = cnt(R, o => o.hist).slice(0, 6), histAll = new Map(cnt(all, o => o.hist));
+  const rowsO = [["病人數", BR.n(all.length), BR.n(R.length)], ["收案機構數", centersAll.size ? BR.n(centersAll.size) : "—", centers.size ? BR.n(centers.size) : "—"]];
+  if (agesAll.length) rowsO.push(["年齡，平均數 ± 標準差（歲）", `${BR.f(mean(agesAll), 1)} ± ${BR.f(sd(agesAll), 1)}`, ages.length ? `${BR.f(mean(ages), 1)} ± ${BR.f(sd(ages), 1)}` : "—"], ["年齡，中位數（範圍）", `${BR.f(quant(agesAll, .5), 0)}（${Math.min(...agesAll)}–${Math.max(...agesAll)}）`, ages.length ? `${BR.f(quant(ages, .5), 0)}（${Math.min(...ages)}–${Math.max(...ages)}）` : "—"]);
+  sexAll.forEach(([s]) => { const a = sexAll.find(x => x[0] === s)[1], b = (sexR.find(x => x[0] === s) || [0, 0])[1]; rowsO.push([`性別：${s}`, `${a}（${BR.pct(a / all.length)}）`, `${b}（${BR.pct(b / R.length)}）`]); });
+  histR.forEach(([h, b]) => rowsO.push([`組織學類型：${h}`, `${histAll.get(h) || 0}（${BR.pct((histAll.get(h) || 0) / all.length)}）`, `${b}（${BR.pct(b / R.length)}）`]));
+  G.forEach(g => { const b = R.filter(o => o.group === g).length; rowsO.push([`${GL}：${g}`, "", `${b}（${BR.pct(b / R.length)}）`]); });
+  T2.ep.forEach(E => { const ts = R.map(o => o.ep[E.key].t), ev = R.filter(o => o.ep[E.key].e).length; rowsO.push([`${E.label}：追蹤時間中位數（最長），月`, "", `${BR.f(quant(ts, .5), 1)}（${BR.f(Math.max(...ts), 1)}）`], [`${E.label}：事件數`, "", `${ev}（${BR.pct(ev / R.length)}）`]); });
+  TB("資料集特徵", hd("特徵", "全部病人", "分析樣本"), rowsO, "百分比以各欄病人數為分母。");
+  TB("本報告對應的分析任務", hd("任務", "內容", "章節"), [["Task 1", `${gene} copy number 在不同${GL}的比較：交叉表與 χ² 檢定、獨立樣本 t 檢定、ANOVA／Welch ANOVA／Kruskal–Wallis 與 Dunn 事後檢定、盒形圖、copy number 與 mRNA 的線性迴歸`, "第 4 章"], ["Task 2", `存活分析（${epNames}）：Kaplan–Meier 曲線、log-rank 檢定、Cox 迴歸、forest plot、比例風險假設檢查`, "第 5 章"], ["交接檔", "資料來源、變項定義、排除條件、統計方法、軟體版本、SPSS 重現步驟、品質檢查", "第 7 章"]]);
+  /* 2 summary (filled after analyses are described) */
+  const sumIdx = doc.length; H(1, "2　重點摘要"); const summary = [];
+  /* 3 flow */
+  H(1, "3　病人篩選流程");
+  P(`分析樣本只納入同時具備分組變數、${gene} 基因資料與存活資料的病人；任一項缺失即排除。各步驟排除的人數如表 ${tn + 1}。`);
+  TB("病人篩選流程", hd("步驟", "排除條件", "排除人數", "剩餘人數"), C.flow.map((f, i) => [String(i), f.step, f.ex == null ? "—" : TN(BR.n(f.ex)), TN(BR.n(f.n))]));
+  summary.push(`臨床資料 ${BR.n(all.length)} 位病人中，${BR.n(R.length)} 位同時具備${GL}、${gene} 基因資料與${epNames}資料，構成分析樣本。`);
+  /* 4 Task 1 */
+  H(1, `4　Task 1：${gene} copy number 在不同${GL}的比較`);
+  H(2, "4.1　交叉表與 χ² 檢定");
+  const cr = T1.cross, t = cr.test;
+  const crossRows = (O, cats, tt) => [...O.map((r, i) => [G[i], ...r.map((v, j) => `${v}（${BR.pct(v / (tt.R[i] || 1))}）`), BR.n(tt.R[i])]), ["合計", ...tt.C.map(v => `${v}（${BR.pct(v / tt.n)}）`), BR.n(tt.n)]];
+  TB(`${GL} × ${gene} copy number 分類（GISTIC）交叉表`, hd(GL, ...cr.cats, "合計"), crossRows(cr.O, cr.cats, t), "儲存格為次數（列百分比）。GISTIC：−2 深度缺失、−1 淺層缺失、0 二倍體、1 增加、2 擴增。");
+  const testRows = tt => [["Pearson χ²", BR.f(tt.X, 3), String(tt.df), BR.p(tt.p)], ["概似比 χ²", BR.f(tt.G, 3), String(tt.df), BR.p(tt.pG)]];
+  TB("χ² 檢定", hd("檢定", "值", "df", "漸近顯著性（雙尾）"), [...testRows(t), ...(cr.mc != null ? [["Monte Carlo 精確檢定（10,000 次）", "—", "—", BR.p(cr.mc)]] : []), ["期望次數 < 5 的儲存格", `${t.small}（${BR.pct(t.smallPct, 0)}）`, "", ""], ["最小期望次數", BR.f(t.minE, 2), "", ""], ["Cramér's V", BR.f(t.V, 3), "", ""]]);
+  const ampAll = R.filter(o => o.amp === 1).length, ampBy = G.map(g => ({ g, r: R.filter(o => o.group === g && o.amp === 1).length / (R.filter(o => o.group === g).length || 1) })).sort((a, b) => b.r - a.r);
+  let crossText = `分析樣本中 ${gene} 擴增（GISTIC = 2）共 ${BR.n(ampAll)} 例（${BR.pct(ampAll / R.length)}），以 ${ampBy[0].g} 最高（${BR.pct(ampBy[0].r)}）。`;
+  if (t.smallPct > 0.2) {
+    const c2 = T1.cross2, t2 = c2.test;
+    crossText += `原始五分類交叉表有 ${BR.pct(t.smallPct, 0)} 的儲存格期望次數小於 5（最小期望次數 ${BR.f(t.minE, 2)}），超過 20% 的容許上限，漸近 χ² 檢定的前提不成立，因此以 Monte Carlo 精確檢定判斷（p ${cr.mc < 0.001 ? "< .001" : "= " + BR.p(cr.mc)}），並將 copy number 合併為 ${c2.cats.length} 類重新檢定（表 ${tn + 1}、表 ${tn + 2}）。`;
+    TB(`${GL} × ${gene} copy number（合併後）交叉表`, hd(GL, ...c2.cats, "合計"), crossRows(c2.O, c2.cats, t2));
+    TB("合併類別後的 χ² 檢定", hd("檢定", "值", "df", "漸近顯著性（雙尾）"), [...testRows(t2), ["期望次數 < 5 的儲存格", `${t2.small}（${BR.pct(t2.smallPct, 0)}）`, "", ""], ["最小期望次數", BR.f(t2.minE, 2), "", ""], ["Cramér's V", BR.f(t2.V, 3), "", ""]]);
+    crossText += t2.smallPct <= 0.2 ? `合併後期望次數符合前提，${GL}與 ${gene} copy number 分類${t2.p < 0.05 ? "有顯著關聯" : "沒有顯著關聯"}（χ²(${t2.df}) = ${TN(BR.f(t2.X, 3))}，${BR.pt(t2.p)}，Cramér's V = ${BR.f(t2.V, 3)}）。` : `合併後仍有 ${BR.pct(t2.smallPct, 0)} 的儲存格期望次數小於 5，結論以 Monte Carlo 精確檢定為準。`;
+    summary.push(`${gene} 擴增率為 ${BR.pct(ampAll / R.length)}，以 ${ampBy[0].g} 最高（${BR.pct(ampBy[0].r)}）；${GL}與 copy number 分類的關聯${(t2.smallPct <= 0.2 ? t2.p : cr.mc) < 0.05 ? "達統計顯著" : "未達統計顯著"}。`);
+  } else {
+    crossText += `所有儲存格的期望次數都符合前提（期望次數 < 5 的比例 ${BR.pct(t.smallPct, 0)}），${GL}與 ${gene} copy number 分類${t.p < 0.05 ? "有顯著關聯" : "沒有顯著關聯"}（χ²(${t.df}) = ${TN(BR.f(t.X, 3))}，${BR.pt(t.p)}，Cramér's V = ${BR.f(t.V, 3)}）。`;
+    summary.push(`${gene} 擴增率為 ${BR.pct(ampAll / R.length)}，以 ${ampBy[0].g} 最高（${BR.pct(ampBy[0].r)}）；${GL}與 copy number 分類的關聯${t.p < 0.05 ? "達統計顯著" : "未達統計顯著"}（${BR.pt(t.p)}）。`);
+  }
+  P(crossText); FG(T1.figStack, `${gene} copy number 分類在各${GL}的組成比例`);
+  H(2, "4.2　獨立樣本 t 檢定");
+  P(`以 ${T1.ylab} 為依變數，對 ${G.length} 個${GL}進行兩兩比較，共 ${T1.m} 組比較；Bonferroni 校正後的 p 值為原始 p 值乘以 ${T1.m}（上限為 1）。`);
+  TB("群組統計量", hd(GL, "N", "平均數", "標準差", "平均數的標準誤"), T1.gstats.map(g => [g.g, BR.n(g.n), BR.f(g.m, 4), BR.f(g.sd, 4), BR.f(g.se, 4)]));
+  const ttHead = [[{ t: "比較", rs: 2 }, { t: "", rs: 2 }, { t: "Levene 變異數相等檢定", cs: 2 }, { t: "平均數相等的 t 檢定", cs: 7 }, { t: "Bonferroni", rs: 2 }], ["F", "顯著性", "t", "df", "顯著性（雙尾）", "平均差異", "標準誤差異", "95% CI 下限", "95% CI 上限"].map(c1)];
+  const ttRows = []; T1.pairs.forEach(pr => { const r = pr.r, nm = `${G[pr.a]} vs ${G[pr.b]}`; ttRows.push([nm, "假設變異數相等", BR.f(r.lev.F, 3), BR.p(r.lev.p), BR.f(r.eq.t, 3), BR.n(r.eq.df), BR.p(r.eq.p), BR.f(r.diff, 4), BR.f(r.eq.se, 4), BR.f(r.eq.lo, 4), BR.f(r.eq.hi, 4), BR.p(pr.pEq)]); ttRows.push(["", "不假設變異數相等", "", "", BR.f(r.uneq.t, 3), BR.f(r.uneq.df, 3), BR.p(r.uneq.p), BR.f(r.diff, 4), BR.f(r.uneq.se, 4), BR.f(r.uneq.lo, 4), BR.f(r.uneq.hi, 4), BR.p(pr.pUn)]); });
+  TB("獨立樣本檢定", ttHead, ttRows, "平均差異為前者減後者。Levene 檢定以平均數為中心。");
+  TB("獨立樣本效應大小", hd("比較", "標準化量數", "分母", "點估計值", "95% CI 下限", "95% CI 上限"), T1.pairs.flatMap(pr => { const r = pr.r, nm = `${G[pr.a]} vs ${G[pr.b]}`; return [[nm, "Cohen's d", BR.f(r.sp, 4), BR.f(r.d, 3), BR.f(r.dlo, 3), BR.f(r.dhi, 3)], ["", "Hedges' g", BR.f(r.sp / (1 - 3 / (4 * (r.n1 + r.n2) - 9)), 4), BR.f(r.g, 3), BR.f(r.glo, 3), BR.f(r.ghi, 3)]]; }), "Cohen's d 以合併標準差為分母；Hedges' g 再乘上小樣本校正係數。");
+  const sigP = T1.pairs.filter(pr => (pr.r.lev.p < 0.05 ? pr.pUn : pr.pEq) < 0.05);
+  P(`依 Levene 檢定結果選擇對應的 t 檢定列（Levene p < .05 時採不假設變異數相等）。Bonferroni 校正後，${sigP.length ? `${sigP.length} 組比較達顯著：${sigP.slice(0, 6).map(pr => `${G[pr.a]} 與 ${G[pr.b]}（平均差異 ${BR.f(pr.r.diff, 3)}，校正後 ${BR.pt(pr.r.lev.p < 0.05 ? pr.pUn : pr.pEq)}，Hedges' g = ${BR.f(pr.r.g, 2)}）`).join("；")}${sigP.length > 6 ? " 等" : ""}` : "沒有任何一組比較達顯著"}。`);
+  H(2, "4.3　單因子 ANOVA、Welch ANOVA 與 Kruskal–Wallis 檢定");
+  if (T1.anova) {
+    const A = T1.anova, Wl = T1.welch, K = T1.kw;
+    TB("整體檢定", hd("檢定", "統計量", "df1", "df2", "顯著性", "效果量"), [["單因子 ANOVA", `F = ${BR.f(A.F, 3)}`, String(A.df1), String(A.df2), BR.p(A.p), `η² = ${BR.f(T1.eta2, 3)}`], ["Welch ANOVA", `F = ${BR.f(Wl.F, 3)}`, String(Wl.df1), BR.f(Wl.df2, 2), BR.p(Wl.p), "—"], ["Kruskal–Wallis", `H = ${BR.f(K.H, 3)}`, String(K.df), "—", BR.p(K.p), `ε² = ${BR.f(K.eps2, 3)}`], ["Levene（平均數）", `F = ${BR.f(T1.levene.F, 3)}`, String(T1.levene.df1), String(T1.levene.df2), BR.p(T1.levene.p), "—"]]);
+    TB("Dunn 事後檢定（Bonferroni 校正）", hd("比較", "z", "顯著性", "Bonferroni 校正顯著性"), T1.dunn.map(d => [`${G[d.a]} vs ${G[d.b]}`, BR.f(d.z, 3), BR.p(d.p), BR.p(d.padj)]));
+    const prim = T1.levene.p < 0.05 ? "Welch ANOVA" : "單因子 ANOVA", pp = T1.levene.p < 0.05 ? Wl.p : A.p, sigD = T1.dunn.filter(d => d.padj < 0.05);
+    P(`Levene 檢定${T1.levene.p < 0.05 ? "顯示各組變異數不相等" : "未顯示變異數不相等"}（${BR.pt(T1.levene.p)}），以 ${prim} 為主要參數結果：各${GL}的 ${gene} copy number ${pp < 0.05 ? "有顯著差異" : "沒有顯著差異"}（${BR.pt(pp)}，η² = ${BR.f(T1.eta2, 3)}）。不依賴常態假設的 Kruskal–Wallis 檢定結論${(K.p < 0.05) === (pp < 0.05) ? "相同" : "不同"}（H(${K.df}) = ${BR.f(K.H, 2)}，${BR.pt(K.p)}）；Dunn 事後檢定經 Bonferroni 校正後，${sigD.length ? `${sigD.map(d => `${G[d.a]} 與 ${G[d.b]}`).join("、")}的差異達顯著` : "沒有任何兩組差異達顯著"}。`);
+    summary.push(`各${GL}的 ${gene} copy number ${pp < 0.05 ? "有顯著差異" : "沒有顯著差異"}（${prim} ${BR.pt(pp)}；Kruskal–Wallis ${BR.pt(K.p)}）。`);
+  }
+  H(2, "4.4　盒形圖"); FG(T1.figBoxCN, `${gene} copy number 依${GL}的盒形圖`); if (T1.figBoxM) FG(T1.figBoxM, `${gene} mRNA 表現依${GL}的盒形圖`);
+  P("盒子為第 1 至第 3 四分位數，中線為中位數，鬚線延伸至 1.5 倍四分位距內的最遠觀察值；○ 為落在 1.5–3 倍四分位距之間的離群值，＊ 為超過 3 倍四分位距的極端值。");
+  if (T1.reg) {
+    H(2, "4.5　copy number 與 mRNA 的線性迴歸"); const g = T1.reg;
+    TB("線性迴歸係數", hd("項目", "B", "標準誤", "t", "顯著性"), [["常數（b）", BR.f(g.b, 4), BR.f(g.seB, 4), BR.f(g.b / g.seB, 3), BR.p(pT2(g.b / g.seB, g.df))], ["copy number（a）", BR.f(g.a, 4), BR.f(g.se, 4), BR.f(g.t, 3), BR.p(g.p)]], `R² = ${BR.f(g.r2, 3)}，n = ${g.n}。`);
+    FG(T1.figReg, `${gene} copy number 與 mRNA 表現的散佈圖與迴歸線`);
+    P(`迴歸方程式為 y = ${BR.f(g.a, 3)}x ${g.b < 0 ? "−" : "+"} ${BR.f(Math.abs(g.b), 3)}（R² = ${TN(BR.f(g.r2, 3))}，${BR.pt(g.p)}）。copy number 每增加 1 單位，${gene} mRNA（log2）平均${g.a >= 0 ? "增加" : "減少"} ${BR.f(Math.abs(g.a), 3)}；copy number 可解釋 mRNA 表現 ${BR.pct(g.r2)} 的變異。`);
+    summary.push(`${gene} copy number 與 mRNA 表現呈${g.a >= 0 ? "正" : "負"}向線性關係（R² = ${BR.f(g.r2, 3)}，${BR.pt(g.p)}）。`);
+  }
+  /* 5 Task 2 */
+  H(1, "5　Task 2：存活分析");
+  P(`存活時間單位為月。Kaplan–Meier 估計的 95% 信賴區間採 log(−log) 轉換；中位存活時間的信賴區間由存活曲線信賴帶與 0.5 的交點求得，曲線未降至 0.5 時記為「未達」。5 年存活率取 60 個月時的估計值。風險比（HR）以 Cox 迴歸估計，同分事件採 Breslow 法，參照組為表中第一列。`);
+  let sec = 0;
+  T2.ep.forEach(E => {
+    sec++; H(2, `5.${sec}　${E.label}：Kaplan–Meier 分析`);
+    E.km.forEach(k => {
+      H(3, `${E.label}依${k.gp.label}`);
+      FG(k.fig, `${E.label}依${k.gp.label}的 Kaplan–Meier 曲線（「+」為設限觀察值）`);
+      TB(`${E.label}依${k.gp.label}的存活摘要`, hd("組別", "N", "事件數", "中位存活（95% CI），月", "5 年存活率（95% CI）", "HR（95% CI）", "HR 顯著性"), k.grs.map((g, i) => { const a = g.km.at(60), h = k.hr[i]; return [g.label, TN(BR.n(g.km.n0)), TN(BR.n(g.km.events)), TN(BR.med(g.km.median, g.km.medLo, g.km.medHi)), g.km.maxT >= 60 ? `${BR.pct(a.S)}（${BR.pct(a.lo)}–${BR.pct(a.hi)}）` : "追蹤不足 5 年", i === 0 ? "1（參照）" : h ? TN(`${BR.f(h.HR)}（${BR.ci(h.lo, h.hi)}）`) : "—", i === 0 ? "—" : h ? BR.p(h.p) : "—"]; }), `整體 log-rank 檢定：χ²(${k.lr.df}) = ${TN(BR.f(k.lr.chi2, 3))}，${BR.pt(k.lr.p)}。`);
+      if (k.pw.length) TB(`${E.label}依${k.gp.label}的兩兩 log-rank 比較`, hd("比較", "χ²", "顯著性", "Bonferroni 校正顯著性"), k.pw.map(w => [`${k.lv[w.a]} vs ${k.lv[w.b]}`, BR.f(w.chi2, 3), BR.p(w.p), BR.p(w.padj)]));
+      const worst = k.hr.map((h, i) => ({ h, i })).filter(x => x.h).sort((a, b) => b.h.HR - a.h.HR)[0], small = k.grs.filter(g => g.km.events < 10).map(g => g.label), sigPw = k.pw.filter(w => w.padj < 0.05);
+      P(`${k.gp.label}各組的${E.label}${k.lr.p < 0.05 ? "有顯著差異" : "沒有顯著差異"}（log-rank χ²(${k.lr.df}) = ${BR.f(k.lr.chi2, 2)}，${BR.pt(k.lr.p)}）。${worst ? `相對於 ${k.lv[0]}，${k.lv[worst.i]} 的風險比為 ${BR.f(worst.h.HR)}（95% CI ${BR.ci(worst.h.lo, worst.h.hi)}，${BR.pt(worst.h.p)}）。` : ""}${k.pw.length ? (sigPw.length ? `兩兩比較經 Bonferroni 校正後，${sigPw.map(w => `${k.lv[w.a]} 與 ${k.lv[w.b]}`).join("、")}的差異達顯著。` : "兩兩比較經 Bonferroni 校正後皆未達顯著。") : ""}${small.length ? `${small.join("、")} 的事件數少於 10，相關估計的信賴區間寬，解讀時以方向為主。` : ""}`);
+      if (k.gp.key === "group") summary.push(`${E.label}在各${GL}間${k.lr.p < 0.05 ? "有顯著差異" : "沒有顯著差異"}（log-rank ${BR.pt(k.lr.p)}）。`);
+      if (k.gp.key === "amp" && k.hr[1]) summary.push(`${gene} 擴增病人的${E.label}風險比為 ${BR.f(k.hr[1].HR)}（95% CI ${BR.ci(k.hr[1].lo, k.hr[1].hi)}，${BR.pt(k.hr[1].p)}）。`);
+    });
+  });
+  // Cox
+  const coxHead = hd("變項", "B", "SE", "Wald", "df", "顯著性", "Exp(B)", "95% CI 下限", "95% CI 上限");
+  const coxRows = f => { const rows = []; let last = null; f.cols.forEach((c, j) => { if (c.term !== last && c.term.levels) { const tw = f.termWald.find(w => w.t === c.term); rows.push([c.term.label, "", "", tw ? BR.f(tw.wald, 3) : "", tw ? String(tw.df) : "", tw ? BR.p(tw.p) : "", "", "", ""]); } last = c.term; const r = f.rows[j]; rows.push([c.lab ? `　${c.lab}（相對於 ${c.term.levels[0]}）` : c.term.label, BR.f(r.B, 4), BR.f(r.SE, 4), BR.f(r.wald, 3), "1", BR.p(r.p), TN(BR.f(r.HR, 3)), BR.f(r.lo, 3), BR.f(r.hi, 3)]); }); return rows; };
+  T2.ep.forEach(E => {
+    sec++; H(2, `5.${sec}　${E.label}：Cox 迴歸`);
+    TB(`${E.label}單變項 Cox 迴歸`, coxHead, E.uni.flatMap(u => coxRows(u.fit)), "每個變項各自單獨進入模型；類別變項的第一列為該變項的整體 Wald 檢定。");
+    E.models.forEach(m => {
+      const f = m.fit; TB(`${E.label}　${m.name}（n = ${f.n}，事件 ${f.events}）`, coxHead, coxRows(f), f.dropped && f.dropped.length ? `${f.dropped.map(c => (c.lab ? `${c.term.label}：${c.lab}` : c.term.label)).join("、")}與模型中其他變項完全共線，無法分離估計，已自模型移除。` : (f.separated || !f.conv ? "部分係數未收斂（類別內事件數過少），對應的風險比不具解釋意義。" : undefined));
+      TB(`${E.label}　${m.name}：模型檢定`, hd("項目", "值", "df", "顯著性"), [["−2 對數概似（無變項）", BR.f(f.m2ll0, 3), "", ""], ["−2 對數概似（模型）", BR.f(f.m2ll, 3), "", ""], ["Omnibus 檢定（概似比 χ²）", BR.f(f.lr, 3), String(f.df), BR.p(f.lrp)], ["整體分數檢定（score χ²）", BR.f(f.score, 3), String(f.df), BR.p(f.scorep)], ["整體 Wald 檢定", BR.f(f.wald, 3), String(f.df), BR.p(f.waldp)], ["C-index（Harrell）", BR.f(f.cindex, 3), "", ""]]);
+    });
+    const full = E.full && E.full.fit, ampJ = full ? full.cols.findIndex(c => c.term.name === "amp") : -1;
+    let tx = E.models.map(m => `${m.name.split("：")[0]}的 Omnibus 檢定${m.fit.lrp < 0.05 ? "達顯著" : "未達顯著"}（χ²(${m.fit.df}) = ${BR.f(m.fit.lr, 2)}，${BR.pt(m.fit.lrp)}，C-index = ${BR.f(m.fit.cindex, 3)}）`).join("；") + "。";
+    if (full && E.full.id !== "A") { const gw = full.termWald.find(w => w.t.name === "group"); if (gw) tx += `在${E.full.name.split("：")[0]}中，校正其他變項後${GL}的整體效果${gw.p < 0.05 ? "仍達顯著" : "未達顯著"}（Wald χ²(${gw.df}) = ${BR.f(gw.wald, 2)}，${BR.pt(gw.p)}）。`; }
+    if (ampJ >= 0) { const r = full.rows[ampJ]; tx += `${gene} 擴增${r.p < 0.05 ? "是" : "不是"}${E.label}的獨立預後因子（校正後 HR = ${BR.f(r.HR)}，95% CI ${BR.ci(r.lo, r.hi)}，${BR.pt(r.p)}）。`; summary.push(`多變項 Cox 迴歸校正${GL}、年齡與分期後，${gene} 擴增${r.p < 0.05 ? "是" : "不是"}${E.label}的獨立預後因子（HR = ${BR.f(r.HR)}，95% CI ${BR.ci(r.lo, r.hi)}，${BR.pt(r.p)}）。`); }
+    P(tx);
+    sec++; H(2, `5.${sec}　${E.label}：Forest plot`);
+    if (E.figUni) FG(E.figUni, `${E.label}單變項 Cox 迴歸的 forest plot`);
+    if (E.figMulti) FG(E.figMulti, `${E.label}多變項 Cox 迴歸的 forest plot`);
+    if (E.figSub) { FG(E.figSub, `${E.label}：${E.sub.eff.label}在各次族群的風險比`); const vs = E.sub.rows.filter(r => !r.head && isFinite(r.hr)), dir = vs.filter(r => r.hr > 1).length; P(`次族群分析中，${E.sub.eff.levels[1]}相對於${E.sub.eff.levels[0]}的風險比在 ${vs.length} 個可估計的次族群中有 ${dir} 個大於 1；次族群的樣本與事件數較少，信賴區間較寬，結果用於檢視效果方向是否一致。`); }
+    sec++; H(2, `5.${sec}　${E.label}：比例風險假設檢查`);
+    if (full && full.ph) {
+      TB(`${E.label}　${E.full.name}：Schoenfeld 殘差檢定`, hd("變項", "χ²", "df", "顯著性"), [...full.cols.map((c, j) => [c.lab ? `${c.term.label}：${c.lab}` : c.term.label, BR.f(full.ph.per[j].chi2, 3), "1", BR.p(full.ph.per[j].p)]), ["整體", BR.f(full.ph.global.chi2, 3), String(full.ph.global.df), BR.p(full.ph.global.p)]], "以 Kaplan–Meier 轉換後的時間與 Schoenfeld 殘差的相關進行檢定（Grambsch–Therneau）。");
+      if (E.split) {
+        const sp = E.split, f = sp.fit; P(`${sp.bad.map(b => (b.c.lab ? `${b.c.term.label}：${b.c.lab}` : b.c.term.label)).join("、")}違反比例風險假設（p < .05），因此以事件時間中位數 ${sp.cut} 個月為切點進行時間分段 Cox 分析，分別估計切點前後的風險比（表 ${tn + 1}）。`);
+        TB(`${E.label}時間分段 Cox 迴歸（切點 ${sp.cut} 個月）`, coxHead, f.rows.map((r, j) => [sp.labs[j], BR.f(r.B, 4), BR.f(r.SE, 4), BR.f(r.wald, 3), "1", BR.p(r.p), BR.f(r.HR, 3), BR.f(r.lo, 3), BR.f(r.hi, 3)]), `−2 對數概似 = ${BR.f(f.m2ll, 3)}；Omnibus χ²(${f.df}) = ${BR.f(f.lr, 3)}，${BR.pt(f.lrp)}。`);
+        summary.push(`${E.label}的${sp.bad.map(b => (b.c.lab ? b.c.lab : b.c.term.label)).join("、")}違反比例風險假設，已以 ${sp.cut} 個月為切點分段估計風險比。`);
+      } else P(`各變項與整體檢定皆未顯示違反比例風險假設（整體 ${BR.pt(full.ph.global.p)}），Cox 模型的風險比可視為在追蹤期間大致恆定。`);
+    }
+  });
+  /* 6 conclusion */
+  H(1, "6　結論與研究限制");
+  P(summary.slice(1).join(""));
+  UL([`本研究為回溯性的公開資料分析，${GL}與基因資料來自原始研究的分類與定序流程，無法排除批次效應與分類誤差。`, `存活資料的追蹤時間在病人間差異大，${T2.ep.map(E => { const mx = Math.max(...R.map(o => o.ep[E.key].t)); return `${E.label}最長追蹤 ${BR.f(mx, 1)} 個月`; }).join("、")}；後期的風險人數少，曲線尾端的估計不穩定。`, `部分次組別（例如 ${gene} 深度缺失、樣本數少的${GL}）事件數少，風險比的信賴區間寬，結論以效果方向與一致性為主。`, `多變項模型只校正年齡與分期；治療方式、荷爾蒙受體狀態等未納入的變項可能造成殘餘干擾。`, `兩兩比較以 Bonferroni 校正控制型一錯誤，校正較保守，可能低估真實差異。`]);
+  /* 7 handoff */
+  H(1, "7　交接檔");
+  H(2, "7.1　資料來源");
+  UL([`臨床資料：${cfg.studyName}${cfg.study ? `（研究 ID：${cfg.study}）` : ""}，${X.source}。`, ...(gd.fromApi ? [`基因資料：${gd.date} 透過 cBioPortal 公開 API（${BIO.api}）下載，使用的資料集：${gd.src.map(s => `${s.id}（${s.n} 個樣本）`).join("、")}。`, `合併方式：以樣本編號（Sample ID）對應；同一病人有多個樣本時採原發腫瘤樣本（編號以 -01 結尾）。`] : [`基因資料：${gd.src.map(s => s.name || s.id).join("、")}。`])]);
+  H(2, "7.2　變項定義");
+  const vd = [["PatientID", "病人編號", "—"], ["Group／GroupCode", `${GL}（文字／數值代碼）`, G.map((g, i) => `${i + 1} = ${g}`).join("；")], ["Age", "診斷年齡（歲）", "連續"], ["Stage／StageCode", "AJCC 病理分期（合併亞分期）", "1 = I；2 = II；3 = III；4 = IV；其他為缺失"], ["CNA_GISTIC", `${gene} copy number（GISTIC 離散值）`, "−2 深度缺失；−1 淺層缺失；0 二倍體；1 增加；2 擴增"], ["Amp", `${gene} 擴增狀態`, "1 = 擴增（GISTIC = 2）；0 = 未擴增"], ["CN_log2", `${gene} copy number（log2 比值）`, "連續"], ["mRNA_log2", `${gene} mRNA 表現，log2(RSEM + 1)`, "連續"], ["mRNA_High", `${gene} mRNA 高表現`, `1 = 高於中位數 ${BR.f(C.mrnaMedian, 3)}；0 = 低於或等於中位數`], ["Mut", `${gene} 突變`, "1 = 有非同義突變；0 = 已定序且無突變"], ...cfg.endpoints.flatMap(k => [[`${k}_Months`, `${cfg.det.endpoints[k].label}時間（月）`, "連續"], [`${k}_Event`, `${cfg.det.endpoints[k].label}事件`, "1 = 事件；0 = 設限"]])];
+  TB("變項定義", hd("變項名稱", "定義", "編碼"), vd);
+  H(2, "7.3　排除條件"); UL(C.flow.slice(1).map(f => `${f.step}：排除 ${f.ex} 人。`));
+  H(2, "7.4　統計方法");
+  UL([`類別資料：Pearson χ² 與概似比 χ² 檢定；期望次數小於 5 的儲存格超過 20% 時，以 Monte Carlo 精確檢定（10,000 次重抽，固定亂數種子）判斷並合併類別重新檢定；效果量為 Cramér's V。`, `兩組比較：獨立樣本 t 檢定（假設與不假設變異數相等兩列），Levene 檢定以平均數為中心；效應大小為 Cohen's d（合併標準差）與 Hedges' g；多組兩兩比較以 Bonferroni 校正。`, `多組比較：單因子 ANOVA（η²）、Welch ANOVA、Kruskal–Wallis 檢定（ε²），事後以 Dunn 檢定（同分校正、Bonferroni 校正）。`, `線性迴歸：最小平方法，報告 y = ax + b、R² 與係數檢定。`, `存活分析：Kaplan–Meier 法，Greenwood 變異數與 log(−log) 信賴區間；log-rank 檢定（k 組），兩兩比較以 Bonferroni 校正。`, `Cox 比例風險迴歸：Newton–Raphson 最大化部分概似，同分事件採 Breslow 法；報告 B、SE、Wald、Exp(B) 與 95% CI，整體 Wald、Omnibus（概似比）與分數檢定、−2 對數概似、Harrell C-index。`, `比例風險假設：Schoenfeld 殘差與 Kaplan–Meier 轉換時間的相關檢定（Grambsch–Therneau），違反時以事件時間中位數為切點建立計數過程資料，估計切點前後的風險比。`]);
+  H(2, "7.5　軟體與版本");
+  UL([`明析統計工作台 ${typeof VERSION !== "undefined" ? VERSION : ""}（瀏覽器內 JavaScript 運算）；瀏覽器：${((navigator.userAgent.match(/(Edg|Firefox|Chrome|Safari)\/\d+/) || ["未知"])[0]).replace("/", " ").replace("Edg", "Edge")}。`, `圖檔：瀏覽器繪製 SVG，匯出 PNG（3 倍解析度）與 SVG；交付檔另附 Python 3（pandas、scipy、statsmodels、lifelines、scikit-posthocs、matplotlib）重現程式。`, `獨立重算：報告數字以第二套獨立撰寫的程式重算（見 7.7），並另附 Python 程式供外部驗證。`]);
+  H(2, "7.6　在 SPSS 中重現");
+  P(`將交付的「最終分析資料.xlsx」以「檔案 → 匯入資料 → Excel」讀入（工作表「分析資料」，第一列為變數名稱），再依下列步驟執行。完整語法另附於「SPSS語法.sps」。`);
+  bioSpssSteps(cfg, C).forEach(s => { H(3, s.title); P(`選單：${s.menu}`); doc.push({ k: "code", t: s.syntax }); });
+  H(2, "7.7　品質檢查");
+  const okN = QC.filter(q => q.ok).length;
+  P(`以獨立撰寫的程式（樣本數與事件數逐筆計數、Kaplan–Meier 中位數以分組計數重算、log-rank 以超幾何分配逐點加總、Cox 迴歸以數值微分的牛頓法重新估計）重算關鍵數字，共 ${QC.length} 項，${okN} 項一致。`);
+  TB("關鍵數字獨立重算", hd("項目", "主程式", "獨立程式", "一致"), QC.map(q => [q.what, String(q.a), String(q.b), q.ok ? "是" : "否"]));
+  doc._qcSlot = doc.length; // text-number and figure checks are appended after rendering
+  doc.splice(sumIdx + 1, 0, { k: "ul", items: summary });
+  doc._reg = reg; return doc;
+}
+function bioSpssSteps(cfg, C) {
+  const eps = cfg.endpoints, G = C.gOrder, cn = C.cnUse === "log2" ? "CN_log2" : "CNA_GISTIC", hasStage = C.R.some(o => o.stage), hasAge = C.R.some(o => o.age != null);
+  const vl = `VALUE LABELS GroupCode ${G.map((g, i) => `${i + 1} '${g.replace(/'/g, "")}'`).join(" ")}\n  /CNA_GISTIC -2 '深度缺失' -1 '淺層缺失' 0 '二倍體' 1 '增加' 2 '擴增'\n  /Amp 0 '未擴增' 1 '擴增' /mRNA_High 0 '低表現' 1 '高表現' /Mut 0 '無突變' 1 '有突變'\n  /StageCode 1 'I' 2 'II' 3 'III' 4 'IV'.`;
+  const pairs = []; for (let a = 1; a <= G.length; a++) for (let b = a + 1; b <= G.length; b++) pairs.push([a, b]);
+  const s = [
+    { title: "讀入資料", menu: "檔案 → 匯入資料 → Excel", syntax: `GET DATA /TYPE=XLSX /FILE='最終分析資料.xlsx' /SHEET=NAME '分析資料' /CELLRANGE=FULL /READNAMES=ON.\n${vl}` },
+    { title: "交叉表與 χ² 檢定", menu: "分析 → 敘述統計 → 交叉表；列：GroupCode，欄：CNA_GISTIC；統計量勾選卡方；儲存格勾選觀察值、期望值、列百分比；精確 → Monte Carlo（樣本數 10000）", syntax: "CROSSTABS /TABLES=GroupCode BY CNA_GISTIC\n  /STATISTICS=CHISQ PHI /CELLS=COUNT EXPECTED ROW\n  /METHOD=MC CIN(99) SAMPLES(10000)." },
+    { title: "獨立樣本 t 檢定（兩兩比較）", menu: `分析 → 比較平均數 → 獨立樣本 T 檢定；檢定變數：${cn}；分組變數：GroupCode，定義兩組代碼；勾選「估計效果大小」。每組比較各執行一次，顯著性乘以 ${pairs.length} 即為 Bonferroni 校正值`, syntax: pairs.map(([a, b]) => `T-TEST GROUPS=GroupCode(${a} ${b}) /VARIABLES=${cn} /ES DISPLAY(TRUE) /CRITERIA=CI(.95).`).join("\n") },
+    { title: "單因子 ANOVA 與 Welch ANOVA", menu: `分析 → 比較平均數 → 單因子變異數分析；依變數：${cn}；因子：GroupCode；選項勾選描述性統計量、變異數同質性檢定、Welch`, syntax: `ONEWAY ${cn} BY GroupCode /ES=OVERALL /STATISTICS DESCRIPTIVES HOMOGENEITY WELCH.` },
+    { title: "Kruskal–Wallis 與 Dunn 事後檢定", menu: `分析 → 無母數檢定 → 獨立樣本；欄位：${cn}，群組：GroupCode；設定 → 自訂檢定 → Kruskal-Wallis，多重比較選「全部成對」`, syntax: `NPTESTS /INDEPENDENT TEST (${cn}) GROUP (GroupCode) KRUSKAL_WALLIS(COMPARE=PAIRWISE).` },
+    { title: "盒形圖", menu: `分析 → 敘述統計 → 預檢資料；依變數：${cn}、mRNA_log2；因子：GroupCode；圖形勾選盒形圖`, syntax: `EXAMINE VARIABLES=${cn} mRNA_log2 BY GroupCode /PLOT=BOXPLOT /STATISTICS=NONE /NOTOTAL.` },
+    { title: "copy number 與 mRNA 的線性迴歸", menu: `分析 → 迴歸 → 線性；依變數：mRNA_log2；自變數：${cn}`, syntax: `REGRESSION /STATISTICS COEFF R ANOVA /DEPENDENT mRNA_log2 /METHOD=ENTER ${cn}.` }
+  ];
+  eps.forEach(k => {
+    const t = `${k}_Months`, e = `${k}_Event`;
+    ["GroupCode", "Amp", "CNA_GISTIC", "mRNA_High", "Mut"].forEach(f => s.push({ title: `${k} Kaplan–Meier：依 ${f}`, menu: `分析 → 存活 → Kaplan-Meier；時間：${t}；狀態：${e}（定義事件 = 1）；因子：${f}；比較因子 → Log rank、整體與成對比較；選項勾選存活圖`, syntax: `KM ${t} BY ${f} /STATUS=${e}(1)\n  /PRINT TABLE MEAN /PLOT SURVIVAL\n  /TEST LOGRANK /COMPARE OVERALL POOLED.\nKM ${t} BY ${f} /STATUS=${e}(1) /TEST LOGRANK /COMPARE PAIRWISE POOLED.` }));
+    const adj = `${hasAge ? " Age" : ""}${hasStage ? " StageCode" : ""}`, cat = `GroupCode${hasStage ? " StageCode" : ""}`;
+    s.push({ title: `${k} Cox 迴歸（模型一至三）`, menu: `分析 → 存活 → Cox 迴歸；時間：${t}；狀態：${e}（事件 = 1）；共變數：依模型放入；類別 → GroupCode${hasStage ? "、StageCode" : ""} 設為指標、參照類別為第一個；選項勾選 Exp(B) 的信賴區間`, syntax: [`COXREG ${t} /STATUS=${e}(1) /METHOD=ENTER GroupCode\n  /CATEGORICAL=GroupCode /CONTRAST (GroupCode)=Indicator(1)\n  /PRINT=CI(95) SUMMARY BASELINE /CRITERIA=PIN(.05) POUT(.10) ITERATE(20).`, adj ? `COXREG ${t} /STATUS=${e}(1) /METHOD=ENTER GroupCode${adj}\n  /CATEGORICAL=${cat} /CONTRAST (GroupCode)=Indicator(1)${hasStage ? " /CONTRAST (StageCode)=Indicator(1)" : ""}\n  /PRINT=CI(95) SUMMARY.` : "", adj ? `COXREG ${t} /STATUS=${e}(1) /METHOD=ENTER GroupCode Amp${adj}\n  /CATEGORICAL=${cat} /CONTRAST (GroupCode)=Indicator(1)${hasStage ? " /CONTRAST (StageCode)=Indicator(1)" : ""}\n  /PRINT=CI(95) SUMMARY /SAVE=PRESID.` : ""].filter(Boolean).join("\n") });
+    s.push({ title: `${k} 比例風險假設與時間分段 Cox`, menu: `Cox 迴歸對話框中「儲存」勾選偏殘差（PR_ 變數，即 Schoenfeld 殘差），再以「分析 → 相關 → 雙變數」計算偏殘差與存活時間等級的相關；時間分段：分析 → 存活 → 含時間相依共變數的 Cox，以 T_ 建立「變數 ×（T_ > 切點）」`, syntax: `* 偏殘差與時間等級的相關（僅事件者）.\nTEMPORARY.\nSELECT IF (${e} = 1).\nRANK VARIABLES=${t} /RANK INTO rank_t.\nCORRELATIONS /VARIABLES=rank_t PR1_1 TO PR1_${Math.max(1, C.gOrder.length - 1 + (hasAge ? 1 : 0) + (hasStage ? 3 : 0) + 1)}.\n* 時間分段（以擴增為例，切點依報告表格）.\nTIME PROGRAM.\nCOMPUTE Amp_late = Amp * (T_ > 60).\nCOXREG ${t} /STATUS=${e}(1) /METHOD=ENTER Amp Amp_late GroupCode${adj}\n  /CATEGORICAL=${cat} /PRINT=CI(95).` });
+  });
+  return s;
+}
+/* ---------- renderers ---------- */
+function bioCellHTML(c) { const o = typeof c === "object" && c ? c : { t: c }; return { t: o.t ?? "", cs: o.cs, rs: o.rs }; }
+function bioDocHTML(doc) {
+  return doc.map(b => {
+    switch (b.k) {
+      case "title": return `<header class="rp-title"><h1>${esc(b.t)}</h1>${b.sub.map(s => `<p>${esc(s)}</p>`).join("")}</header>`;
+      case "h1": return `<h2 class="rp-h1">${esc(b.t)}</h2>`; case "h2": return `<h3 class="rp-h2">${esc(b.t)}</h3>`; case "h3": return `<h4 class="rp-h3">${esc(b.t)}</h4>`;
+      case "p": return `<p>${esc(b.t)}</p>`; case "ul": return `<ul>${b.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>`;
+      case "code": return `<pre class="rp-code">${esc(b.t)}</pre>`;
+      case "fig": return `<figure class="rp-fig">${b.svg}<figcaption>${esc(b.cap)}</figcaption></figure>`;
+      case "table": return `<div class="rp-tbl"><div class="rp-cap">${esc(b.cap)}</div><table><thead>${b.head.map(r => `<tr>${r.map(c => { const x = bioCellHTML(c); return `<th${x.cs ? ` colspan="${x.cs}"` : ""}${x.rs ? ` rowspan="${x.rs}"` : ""}>${esc(x.t)}</th>`; }).join("")}</tr>`).join("")}</thead><tbody>${b.rows.map(r => `<tr>${r.map(c => `<td>${esc(bioCellHTML(c).t)}</td>`).join("")}</tr>`).join("")}</tbody></table>${b.note ? `<div class="rp-note">${esc(b.note)}</div>` : ""}</div>`;
+      default: return "";
+    }
+  }).join("");
+}
+const BIO_CSS = `.rp{background:#fff;color:#111;font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;font-size:14px;line-height:1.75;padding:48px 56px;max-width:900px;margin:0 auto}
+.rp-title{text-align:center;border-bottom:2px solid #111;padding-bottom:18px;margin-bottom:24px}.rp-title h1{font-size:24px;margin:0 0 10px;line-height:1.35;color:#111;background:none;-webkit-text-fill-color:#111}.rp-title p{margin:2px 0;color:#333}
+.rp-h1{font-size:19px;margin:30px 0 10px;padding-bottom:4px;border-bottom:1px solid #999;color:#111}.rp-h2{font-size:16px;margin:22px 0 8px;color:#111}.rp-h3{font-size:14.5px;margin:16px 0 6px;color:#222}
+.rp p{margin:6px 0 10px;text-align:justify}.rp ul{margin:6px 0 12px;padding-left:22px}.rp li{margin:3px 0}
+.rp-tbl{margin:12px 0 16px;overflow-x:auto}.rp-cap{font-weight:700;font-size:13px;margin-bottom:4px}.rp-tbl table{border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:tabular-nums}
+.rp-tbl th{border-top:1.5px solid #111;border-bottom:1px solid #111;padding:4px 6px;text-align:center;font-weight:700;background:#fff}.rp-tbl thead tr+tr th{border-top:0}.rp-tbl td{padding:3px 6px;border-bottom:1px solid #e3e3e3;text-align:right;white-space:nowrap}.rp-tbl td:first-child,.rp-tbl td:nth-child(2):not(:last-child){text-align:left}.rp-tbl tbody tr:last-child td{border-bottom:1.5px solid #111}
+.rp-note{font-size:11.5px;color:#444;margin-top:4px}.rp-fig{margin:14px 0 18px;text-align:center}.rp-fig svg{max-width:100%;height:auto}.rp-fig figcaption{font-size:12.5px;font-weight:700;margin-top:4px}
+.rp-code{background:#f6f6f6;border:1px solid #ddd;padding:8px 10px;font-size:11.5px;white-space:pre-wrap;font-family:"JetBrains Mono",Consolas,monospace}`;
+
+/* ---------- exporters ---------- */
+const BIO_LIBS = { jszip: "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js", h2c: "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js", jspdf: "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" };
+const bioLoad = (() => { const done = {}; return k => done[k] || (done[k] = new Promise((res, rej) => { const s = document.createElement("script"); s.src = BIO_LIBS[k]; s.onload = res; s.onerror = () => rej(new Error("無法載入元件，請確認網路連線")); document.head.appendChild(s); })); })();
+const xe = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+async function bioFigPng(svg, scale = 2.5) { const m = svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/), w = +m[1], h = +m[2]; const blob = await svgToPng(svg, w, h, scale); return { bytes: new Uint8Array(await blob.arrayBuffer()), w, h, blob }; }
+/* Word: WordprocessingML written directly */
+async function bioDocx(doc, title) {
+  await bioLoad("jszip"); const zip = new JSZip(), imgs = []; let rid = 10, body = "";
+  const run = (t, o = {}) => `<w:r><w:rPr>${o.b ? "<w:b/>" : ""}${o.sz ? `<w:sz w:val="${o.sz}"/><w:szCs w:val="${o.sz}"/>` : ""}${o.color ? `<w:color w:val="${o.color}"/>` : ""}${o.mono ? '<w:rFonts w:ascii="Consolas" w:hAnsi="Consolas" w:eastAsia="Microsoft JhengHei"/>' : ""}</w:rPr><w:t xml:space="preserve">${xe(t)}</w:t></w:r>`;
+  const para = (t, style, o = {}) => `<w:p><w:pPr>${style ? `<w:pStyle w:val="${style}"/>` : ""}${o.jc ? `<w:jc w:val="${o.jc}"/>` : ""}${o.keep ? "<w:keepNext/>" : ""}${o.ind ? `<w:ind w:left="${o.ind}" w:hanging="${o.hang || 0}"/>` : ""}${o.sp ? `<w:spacing w:before="${o.sp[0]}" w:after="${o.sp[1]}"/>` : ""}</w:pPr>${run(t, o)}</w:p>`;
+  const pageBreak = '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+  const CW = 5940000;
+  let firstH1 = true;
+  for (let bi = 0; bi < doc.length; bi++) {
+    const b = doc[bi], nxt = doc[bi + 1];
+    if (b.k === "title") { body += `<w:p><w:pPr><w:spacing w:before="2400" w:after="400"/><w:jc w:val="center"/></w:pPr>${run(b.t, { b: 1, sz: 40 })}</w:p>` + b.sub.map(s => para(s, null, { jc: "center", sz: 24, sp: [60, 60] })).join("") + pageBreak; }
+    else if (b.k === "h1") { body += firstH1 ? para(b.t, "Heading1", { keep: 1 }) : `<w:p><w:pPr><w:pStyle w:val="Heading1"/><w:pageBreakBefore/></w:pPr>${run(b.t)}</w:p>`; firstH1 = false; }
+    else if (b.k === "h2") body += para(b.t, "Heading2", { keep: 1 }); else if (b.k === "h3") body += para(b.t, "Heading3", { keep: 1 });
+    else if (b.k === "p") body += para(b.t, null);
+    else if (b.k === "ul") body += b.items.map(i => para("•\t" + i, null, { ind: 360, hang: 360 })).join("");
+    else if (b.k === "code") body += `<w:p><w:pPr><w:pStyle w:val="Code"/></w:pPr>${b.t.split("\n").map((l, i) => (i ? "<w:r><w:br/></w:r>" : "") + run(l, { mono: 1, sz: 16 })).join("")}</w:p>`;
+    else if (b.k === "fig") {
+      const im = await bioFigPng(b.svg); const id = "rId" + rid++, n = imgs.length + 1; imgs.push({ id, n, bytes: im.bytes });
+      const cx = Math.min(CW, Math.round(im.w * 9525 * 0.78)), cy = Math.round(cx * im.h / im.w);
+      body += `<w:p><w:pPr><w:jc w:val="center"/><w:keepNext/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${n}" name="圖 ${n}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${n}" name="fig${n}.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${id}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>` + para(b.cap, "Caption", { jc: "center" });
+    } else if (b.k === "table") {
+      const ncol = Math.max(...b.rows.map(r => r.length), b.head[0].reduce((s, c) => s + ((bioCellHTML(c).cs) || 1), 0)), sz = ncol > 8 ? 15 : 17, w0 = ncol >= 4 ? 1.9 : 1, cw = Math.floor(9412 / (ncol - 1 + w0)), cwi = i => Math.round(i === 0 ? cw * w0 : cw);
+      const cell = (t, o = {}) => `<w:tc><w:tcPr><w:tcW w:w="${Array.from({ length: o.cs || 1 }, (_, k) => cwi((o.ci || 0) + k)).reduce((x, y) => x + y, 0)}" w:type="dxa"/>${o.cs > 1 ? `<w:gridSpan w:val="${o.cs}"/>` : ""}${o.vm ? `<w:vMerge${o.vm === "r" ? ' w:val="restart"' : ""}/>` : ""}${o.border ? `<w:tcBorders>${o.border}</w:tcBorders>` : ""}<w:vAlign w:val="center"/></w:tcPr><w:p><w:pPr><w:spacing w:before="20" w:after="20" w:line="240" w:lineRule="auto"/><w:jc w:val="${o.jc || "left"}"/></w:pPr>${t !== "" ? run(t, { b: o.b, sz }) : ""}</w:p></w:tc>`;
+      const hb = '<w:top w:val="single" w:sz="12" w:color="000000"/><w:bottom w:val="single" w:sz="6" w:color="000000"/>';
+      // header rows with col/row spans
+      const occ = Array.from({ length: b.head.length }, () => Array(ncol).fill(null)); let hx = "";
+      b.head.forEach((row, ri) => { let ci = 0; row.forEach(c0 => { const c = bioCellHTML(c0); while (occ[ri][ci]) ci++; const cs = c.cs || 1, rs = c.rs || 1; for (let r = ri; r < ri + rs; r++) for (let k = ci; k < ci + cs; k++) occ[r][k] = { t: r === ri && k === ci ? c.t : "", cs, rs, start: r === ri, head: k === ci, ri0: ri }; ci += cs; }); });
+      occ.forEach((row, ri) => { let tr = ""; for (let ci = 0; ci < ncol;) { const o = occ[ri][ci] || { t: "", cs: 1, rs: 1, start: true, head: true }; tr += cell(o.start ? o.t : "", { ci, cs: o.cs, vm: o.rs > 1 ? (o.start ? "r" : "c") : null, b: 1, jc: "center", border: hb }); ci += o.cs; } hx += `<w:tr><w:trPr><w:tblHeader/><w:cantSplit/></w:trPr>${tr}</w:tr>`; });
+      const bx2 = b.rows.map((r, ri) => `<w:tr><w:trPr><w:cantSplit/></w:trPr>${r.map((c, ci) => cell(bioCellHTML(c).t, { ci, jc: ci === 0 || (ci === 1 && ncol > 2 && isNaN(parseFloat(bioCellHTML(c).t))) ? "left" : "right", border: ri === b.rows.length - 1 ? '<w:bottom w:val="single" w:sz="12" w:color="000000"/>' : "" })).join("")}${r.length < ncol ? cell("", { ci: r.length, cs: ncol - r.length }) : ""}</w:tr>`).join("");
+      body += para(b.cap, "Caption", { keep: 1 }) + `<w:tbl><w:tblPr><w:tblW w:w="9638" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders><w:insideH w:val="single" w:sz="2" w:color="D9D9D9"/></w:tblBorders><w:tblCellMar><w:left w:w="60" w:type="dxa"/><w:right w:w="60" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${Array.from({ length: ncol }, (_, i) => `<w:gridCol w:w="${cwi(i)}"/>`).join("")}</w:tblGrid>${hx}${bx2}</w:tbl>` + (b.note ? para(b.note, "Note") : nxt && nxt.k === "table" ? para("", null, { sp: [0, 60] }) : "");
+    }
+  }
+  const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"';
+  zip.file("[Content_Types].xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>`);
+  zip.file("_rels/.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>`);
+  zip.file("docProps/core.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${xe(title)}</dc:title><dc:creator>明析統計工作台</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${new Date().toISOString().slice(0, 19)}Z</dcterms:created></cp:coreProperties>`);
+  zip.file("word/_rels/document.xml.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>${imgs.map(i => `<Relationship Id="${i.id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image${i.n}.png"/>`).join("")}</Relationships>`);
+  imgs.forEach(i => zip.file(`word/media/image${i.n}.png`, i.bytes));
+  const font = '<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Microsoft JhengHei" w:cs="Calibri"/>';
+  const st = (id, name, ppr, rpr, based = "Normal") => `<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${name}"/><w:basedOn w:val="${based}"/><w:qFormat/><w:pPr>${ppr}</w:pPr><w:rPr>${rpr}</w:rPr></w:style>`;
+  zip.file("word/styles.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr>${font}<w:sz w:val="21"/><w:szCs w:val="21"/><w:lang w:val="en-US" w:eastAsia="zh-TW"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="100" w:line="312" w:lineRule="auto"/><w:jc w:val="both"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>${st("Heading1", "heading 1", '<w:keepNext/><w:spacing w:before="240" w:after="160"/><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="2" w:color="808080"/></w:pBdr><w:outlineLvl w:val="0"/>', "<w:b/><w:sz w:val='32'/><w:szCs w:val='32'/>")}${st("Heading2", "heading 2", '<w:keepNext/><w:spacing w:before="220" w:after="100"/><w:outlineLvl w:val="1"/>', "<w:b/><w:sz w:val='26'/><w:szCs w:val='26'/>")}${st("Heading3", "heading 3", '<w:keepNext/><w:spacing w:before="160" w:after="80"/><w:outlineLvl w:val="2"/>', "<w:b/><w:sz w:val='23'/><w:szCs w:val='23'/>")}${st("Caption", "caption", '<w:spacing w:before="120" w:after="60"/><w:jc w:val="left"/>', "<w:b/><w:sz w:val='19'/><w:szCs w:val='19'/>")}${st("Note", "Table Note", '<w:spacing w:before="40" w:after="160"/>', "<w:sz w:val='17'/><w:szCs w:val='17'/><w:color w:val='404040'/>")}${st("Code", "Code", '<w:shd w:val="clear" w:color="auto" w:fill="F2F2F2"/><w:spacing w:before="60" w:after="120" w:line="240" w:lineRule="auto"/><w:jc w:val="left"/>', "<w:sz w:val='16'/>")}</w:styles>`);
+  zip.file("word/footer1.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr ${NS}><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:sz w:val="18"/></w:rPr><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:rPr><w:sz w:val="18"/></w:rPr><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r><w:rPr><w:sz w:val="18"/></w:rPr><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:rPr><w:sz w:val="18"/></w:rPr><w:t>1</w:t></w:r><w:r><w:rPr><w:sz w:val="18"/></w:rPr><w:fldChar w:fldCharType="end"/></w:r></w:p></w:ftr>`);
+  zip.file("word/document.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${NS}><w:body>${body}${body.endsWith("</w:tbl>") ? "<w:p/>" : ""}<w:sectPr><w:footerReference w:type="default" r:id="rId2"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1247" w:right="1134" w:bottom="1247" w:left="1134" w:header="708" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`);
+  return zip.generateAsync({ type: "blob", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+}
+/* PDF: paginate the report into A4 pages and rasterise each page */
+async function bioPdf(doc, onProg) {
+  await bioLoad("h2c"); await bioLoad("jspdf");
+  const host = document.createElement("div"); host.style.cssText = "position:fixed;left:-12000px;top:0;width:794px;z-index:-5"; document.body.appendChild(host);
+  host.innerHTML = `<style>${BIO_CSS} .pg{width:794px;height:1123px;background:#fff;position:relative;overflow:hidden;box-sizing:border-box;padding:56px 58px 64px} .pg .rp{padding:0;max-width:none;font-size:12.5px;line-height:1.65} .pg .ft{position:absolute;bottom:24px;left:0;right:0;text-align:center;font:11px "Noto Sans TC",sans-serif;color:#555} .pg .rp-fig svg{max-height:860px;width:auto;max-width:100%}</style>`;
+  const pages = []; let cur = null, box = null; const LIM = 1123 - 56 - 64;
+  const newPage = () => { cur = document.createElement("div"); cur.className = "pg"; box = document.createElement("div"); box.className = "rp"; cur.appendChild(box); host.appendChild(cur); pages.push(cur); };
+  newPage();
+  const fits = () => box.scrollHeight <= LIM;
+  for (const b of doc) {
+    if (b.k === "h1" && box.childElementCount) newPage();
+    if (b.k === "table" && b.rows.length > 6) { // split long tables, repeating the header
+      let start = 0; while (start < b.rows.length) { let n = b.rows.length - start, el; const tmp = document.createElement("div");
+        for (; n > 0; n = n > 12 ? Math.floor(n * 0.8) : n - 1) { tmp.innerHTML = bioDocHTML([{ ...b, cap: start ? b.cap + "（續）" : b.cap, rows: b.rows.slice(start, start + n), note: start + n >= b.rows.length ? b.note : "" }]); el = tmp.firstElementChild; box.appendChild(el); if (fits()) break; el.remove(); }
+        if (n <= 0) { if (box.childElementCount) { newPage(); continue; } n = 1; tmp.innerHTML = bioDocHTML([{ ...b, rows: b.rows.slice(start, start + 1) }]); box.appendChild(tmp.firstElementChild); }
+        start += n; if (start < b.rows.length) newPage(); }
+      continue;
+    }
+    const tmp = document.createElement("div"); tmp.innerHTML = bioDocHTML([b]); const els = [...tmp.children]; els.forEach(e => box.appendChild(e));
+    if (!fits() && box.childElementCount > els.length) { els.forEach(e => e.remove()); newPage(); els.forEach(e => box.appendChild(e)); }
+    if (b.k === "title") newPage();
+  }
+  pages.forEach((p, i) => { const f = document.createElement("div"); f.className = "ft"; f.textContent = `${i + 1} / ${pages.length}`; p.appendChild(f); });
+  const pdf = new window.jspdf.jsPDF({ unit: "mm", format: "a4", compress: true });
+  for (let i = 0; i < pages.length; i++) { onProg && onProg(i + 1, pages.length); const cv = await html2canvas(pages[i], { scale: 1.7, backgroundColor: "#fff", logging: false }); if (i) pdf.addPage(); pdf.addImage(cv.toDataURL("image/jpeg", 0.9), "JPEG", 0, 0, 210, 297); }
+  host.remove(); return pdf.output("blob");
+}
+function bioPrint(doc, title) {
+  const w = window.open("", "_blank"); if (!w) { toast("瀏覽器擋住了新視窗，請改用「下載 PDF」"); return; }
+  w.document.write(`<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>${esc(title)}</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap"><style>${BIO_CSS} @page{size:A4;margin:16mm 15mm} body{margin:0} .rp{padding:0;max-width:none} .rp-h1{break-before:page} .rp-title+.rp-h1{break-before:page} .rp-fig,.rp-tbl tr{break-inside:avoid} .rp-cap,.rp-h1,.rp-h2,.rp-h3{break-after:avoid}</style></head><body><div class="rp">${bioDocHTML(doc)}</div><script>document.fonts.ready.then(()=>setTimeout(()=>print(),300))<\/script></body></html>`); w.document.close();
+}
+/* final analysis data for SPSS / Excel */
+function bioDataAoa(X) {
+  const { cfg, C } = X, G = C.gOrder, H = ["PatientID", "SampleID", "Group", "GroupCode", "Age", "Stage", "StageCode", "Sex", "Histology", "Center", "CNA_GISTIC", "CNA_Category", "Amp", "CN_log2", "mRNA", "mRNA_log2", "mRNA_High", "Mut", "MutDetail", ...cfg.endpoints.flatMap(k => [`${k}_Months`, `${k}_Event`])];
+  const sc = { I: 1, II: 2, III: 3, IV: 4 };
+  return [H, ...C.R.map(o => [o.pid, o.sid, o.group, G.indexOf(o.group) + 1, o.age, o.stage || "", o.stage ? sc[o.stage] : null, o.sex, o.hist, o.center, o.cna, o.cnaCat, o.amp, o.log2cn, o.mrna, o.mrnaLog2 == null ? null : +o.mrnaLog2.toFixed(6), o.mrnaHigh, o.mut, o.mutDetail, ...cfg.endpoints.flatMap(k => [o.ep[k].t, o.ep[k].e])])];
+}
+function bioXlsx(X) {
+  const wb = XLSX.utils.book_new(), { cfg, C, T2, QC } = X;
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(bioDataAoa(X)), "分析資料");
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([["變項", "說明", "編碼"], ["Group / GroupCode", cfg.groupLabel, C.gOrder.map((g, i) => `${i + 1}=${g}`).join("; ")], ["CNA_GISTIC", `${cfg.gene} GISTIC`, "-2 深度缺失; -1 淺層缺失; 0 二倍體; 1 增加; 2 擴增"], ["Amp", `${cfg.gene} 擴增`, "1=擴增; 0=未擴增"], ["mRNA_log2", "log2(RSEM+1)", ""], ["mRNA_High", "高於中位數", `中位數=${C.mrnaMedian}`], ["Mut", `${cfg.gene} 突變`, "1=有; 0=無"], ["StageCode", "AJCC 分期", "1=I; 2=II; 3=III; 4=IV"], ...cfg.endpoints.map(k => [`${k}_Months / ${k}_Event`, cfg.det.endpoints[k].label, "時間單位：月；1=事件; 0=設限"])]), "變項說明");
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([["步驟", "條件", "排除人數", "剩餘人數"], ...C.flow.map((f, i) => [i, f.step, f.ex, f.n])]), "病人篩選流程");
+  const km = [["終點", "分組", "組別", "N", "事件數", "中位存活", "中位 95% CI 下限", "中位 95% CI 上限", "5年存活率", "5年 CI 下限", "5年 CI 上限", "HR", "HR CI 下限", "HR CI 上限", "HR p", "log-rank χ²", "df", "log-rank p"]];
+  T2.ep.forEach(E => E.km.forEach(k => k.grs.forEach((g, i) => { const a = g.km.at(60), h = k.hr[i]; km.push([E.key, k.gp.label, g.label, g.km.n0, g.km.events, g.km.median, g.km.medLo, g.km.medHi, g.km.maxT >= 60 ? a.S : null, g.km.maxT >= 60 ? a.lo : null, g.km.maxT >= 60 ? a.hi : null, h ? h.HR : i ? null : 1, h ? h.lo : null, h ? h.hi : null, h ? h.p : null, k.lr.chi2, k.lr.df, k.lr.p]); })));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(km), "存活摘要");
+  const cx = [["終點", "模型", "變項", "B", "SE", "Wald", "df", "p", "Exp(B)", "CI 下限", "CI 上限"]];
+  T2.ep.forEach(E => [...E.uni.map(u => ({ name: "單變項", fit: u.fit })), ...E.models].forEach(m => m.fit.cols.forEach((c, j) => { const r = m.fit.rows[j]; cx.push([E.key, m.name, c.lab ? `${c.term.label}: ${c.lab}` : c.term.label, r.B, r.SE, r.wald, 1, r.p, r.HR, r.lo, r.hi]); })));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(cx), "Cox迴歸");
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([["項目", "主程式", "獨立程式", "一致"], ...QC.map(q => [q.what, q.a, q.b, q.ok ? "是" : "否"])]), "品質檢查");
+  return new Uint8Array(XLSX.write(wb, { bookType: "xlsx", type: "array" }));
+}
+function bioPython(X) {
+  const { cfg, C } = X, eps = JSON.stringify(cfg.endpoints), groups = JSON.stringify(C.gOrder), cn = C.cnUse === "log2" ? "CN_log2" : "CNA_GISTIC";
+  return `# -*- coding: utf-8 -*-
+"""${cfg.gene} × ${cfg.groupLabel}：copy number 與存活分析（重現程式）
+資料：${cfg.studyName}　讀取「最終分析資料.xlsx」的「分析資料」工作表。
+需要套件：pandas openpyxl numpy scipy statsmodels lifelines scikit-posthocs pingouin matplotlib
+"""
+import json, itertools, numpy as np, pandas as pd, matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from scipy import stats
+import statsmodels.api as sm
+import scikit_posthocs as sp, pingouin as pg
+import warnings; warnings.filterwarnings("ignore")
+from lifelines import KaplanMeierFitter
+from lifelines.statistics import multivariate_logrank_test, logrank_test
+from lifelines.plotting import add_at_risk_counts
+from lifelines.utils import median_survival_times
+
+plt.rcParams.update({"font.family": ["Microsoft JhengHei", "Noto Sans CJK TC", "PingFang TC", "Arial Unicode MS", "sans-serif"], "axes.grid": False,
+                     "axes.edgecolor": "black", "axes.linewidth": 1.0, "figure.facecolor": "white", "axes.facecolor": "white", "axes.unicode_minus": False})
+PAL = ["#3E58AC", "#2EB848", "#7C287D", "#EF3338", "#D99A00", "#2AA5B8", "#8C564B", "#7F7F7F"]
+GROUPS, ENDPOINTS, CN = ${groups}, ${eps}, "${cn}"
+d = pd.read_excel("最終分析資料.xlsx", sheet_name="分析資料")
+out = {"N": int(len(d))}
+import os; os.makedirs("figures_python", exist_ok=True)
+
+def phreg(t, X, e):
+    """Breslow Cox; Newton from zero can overshoot when a covariate has a large effect, so fall back to BFGS then Newton."""
+    mod = sm.PHReg(t, np.asarray(X, float), status=e, ties="breslow")
+    m = mod.fit()
+    if not np.all(np.isfinite(m.params)):
+        b0 = mod.fit(method="bfgs", maxiter=1000).params
+        m = mod.fit(start_params=b0, method="newton")
+    return m
+
+# ---------- Task 1 ----------
+ct = pd.crosstab(d["Group"], d["CNA_GISTIC"]).reindex(GROUPS)
+chi2, p, dof, exp = stats.chi2_contingency(ct, correction=False)
+out["crosstab"] = {"chi2": chi2, "df": int(dof), "p": p, "pct_expected_lt5": float((exp < 5).mean())}
+pairs = list(itertools.combinations(GROUPS, 2)); m = len(pairs); tt = []
+for a, b in pairs:
+    x, y = d.loc[d.Group == a, CN].dropna(), d.loc[d.Group == b, CN].dropna()
+    lev = stats.levene(x, y, center="mean"); eq = stats.ttest_ind(x, y); un = stats.ttest_ind(x, y, equal_var=False)
+    tt.append({"pair": f"{a} vs {b}", "levene_F": lev.statistic, "levene_p": lev.pvalue, "t_eq": eq.statistic, "p_eq_bonf": min(1, eq.pvalue * m), "t_uneq": un.statistic, "p_uneq_bonf": min(1, un.pvalue * m),
+               "cohen_d": pg.compute_effsize(x, y, eftype="cohen"), "hedges_g": pg.compute_effsize(x, y, eftype="hedges")})
+out["ttests"] = tt
+gs = [d.loc[d.Group == g, CN].dropna() for g in GROUPS]
+out["anova"] = stats.f_oneway(*gs)._asdict(); out["welch"] = pg.welch_anova(d, dv=CN, between="Group").iloc[0].to_dict(); out["kruskal"] = stats.kruskal(*gs)._asdict()
+out["dunn_bonferroni"] = sp.posthoc_dunn(d, val_col=CN, group_col="Group", p_adjust="bonferroni").to_dict()
+fig, ax = plt.subplots(figsize=(8.4, 4.6))
+for i, g in enumerate(gs):
+    q1, q2, q3 = np.percentile(g, [25, 50, 75]); iq = q3 - q1; inn = g[(g >= q1 - 1.5 * iq) & (g <= q3 + 1.5 * iq)]
+    ax.add_patch(plt.Rectangle((i + 0.775, q1), 0.45, q3 - q1, facecolor=PAL[i % 8], alpha=.35, edgecolor="black")); ax.plot([i + .775, i + 1.225], [q2, q2], color="black", lw=2)
+    ax.plot([i + 1, i + 1], [inn.min(), q1], color="black", lw=1); ax.plot([i + 1, i + 1], [q3, inn.max()], color="black", lw=1)
+    o = g[((g < q1 - 1.5 * iq) & (g >= q1 - 3 * iq)) | ((g > q3 + 1.5 * iq) & (g <= q3 + 3 * iq))]; e = g[(g < q1 - 3 * iq) | (g > q3 + 3 * iq)]
+    ax.scatter(np.full(len(o), i + 1), o, marker="o", facecolors="none", edgecolors="black", s=18); ax.scatter(np.full(len(e), i + 1), e, marker="*", color="black", s=36)
+ax.set_xticks(range(1, len(GROUPS) + 1)); ax.set_xticklabels(GROUPS); ax.set_xlim(.4, len(GROUPS) + .6); ax.set_ylabel(CN); ax.set_title("${cfg.gene} copy number")
+fig.tight_layout(); fig.savefig("figures_python/boxplot_cn.png", dpi=200); plt.close(fig)
+r = d[[CN, "mRNA_log2"]].dropna(); lr = stats.linregress(r[CN], r["mRNA_log2"]); out["regression"] = {"a": lr.slope, "b": lr.intercept, "r2": lr.rvalue ** 2, "p": lr.pvalue, "n": int(len(r))}
+
+# ---------- Task 2 ----------
+def km_plot(tcol, ecol, factor, order, title, fname):
+    fig, ax = plt.subplots(figsize=(8.4, 5.2)); fits = []
+    for i, lv in enumerate(order):
+        s = d[d[factor] == lv]
+        if len(s) == 0: continue
+        k = KaplanMeierFitter(label=str(lv)).fit(s[tcol], s[ecol]); k.plot_survival_function(ax=ax, ci_show=False, show_censors=True, censor_styles={"marker": "+", "ms": 7}, color=PAL[i % 8]); fits.append(k)
+    ax.set_xlabel("時間（月）"); ax.set_ylabel("累積存活率"); ax.set_ylim(0, 1.02); ax.set_title(title); add_at_risk_counts(*fits, ax=ax, rows_to_show=["At risk"])
+    fig.tight_layout(); fig.savefig(f"figures_python/{fname}.png", dpi=200); plt.close(fig); return fits
+factors = {"Group": GROUPS, "Amp": [0, 1], "CNA_GISTIC": sorted(d["CNA_GISTIC"].dropna().unique()), "mRNA_High": [0, 1], "Mut": [0, 1]}
+for ep in ENDPOINTS:
+    t, e = f"{ep}_Months", f"{ep}_Event"; out[ep] = {"N": int(d[t].notna().sum()), "events": int(d[e].sum())}
+    for f, order in factors.items():
+        if f not in d or d[f].nunique() < 2: continue
+        fits = km_plot(t, e, f, order, f"{ep} by {f}", f"km_{ep}_{f}")
+        lr = multivariate_logrank_test(d[t], d[f], d[e])
+        out[ep][f] = {"logrank_chi2": lr.test_statistic, "p": lr.p_value, "median": {k.label: (None if np.isinf(k.median_survival_time_) else k.median_survival_time_) for k in fits}}
+    X = pd.get_dummies(d["Group"])[GROUPS[1:]].astype(float)
+    cox = phreg(d[t].values, X.values, d[e].values)
+    out[ep]["cox_group_only_HR"] = dict(zip(GROUPS[1:], np.exp(cox.params).tolist()))
+    cols = [c for c in ["Age", "StageCode"] if c in d and d[c].notna().any()]
+    if cols:
+        dd = d.dropna(subset=cols); Z = pd.get_dummies(dd["Group"])[GROUPS[1:]].astype(float)
+        if "Age" in cols: Z["Age"] = dd["Age"]
+        if "StageCode" in cols: Z = Z.join(pd.get_dummies(dd["StageCode"].astype(int), prefix="Stage", drop_first=True).astype(float))
+        Z["Amp"] = dd["Amp"]; cm = phreg(dd[t].values, Z.values, dd[e].values)
+        out[ep]["cox_multivariable_HR"] = dict(zip(Z.columns, np.exp(cm.params).tolist()))
+
+with open("python_results.json", "w", encoding="utf-8") as fh: json.dump(out, fh, ensure_ascii=False, indent=1, default=float)
+print(json.dumps({k: out[k] for k in ["N"] + ENDPOINTS}, ensure_ascii=False, indent=1, default=float))
+`;
+}
+async function bioZip(X, onProg) {
+  await bioLoad("jszip"); const zip = new JSZip(), base = `${X.cfg.gene}_${X.cfg.groupLabel}`.replace(/[\\/:*?"<>|\s]/g, "_");
+  onProg && onProg("Word"); zip.file(`${base}_統計報告.docx`, await bioDocx(X.doc, X.title));
+  zip.file("最終分析資料.xlsx", bioXlsx(X));
+  const figs = X.doc.filter(b => b.k === "fig"); let i = 0;
+  for (const f of figs) { i++; onProg && onProg(`圖 ${i}/${figs.length}`); const nm = `figures/${String(i).padStart(2, "0")}_${f.cap.replace(/^圖 \d+\s*/, "").replace(/[\\/:*?"<>|\s（）()]/g, "_").slice(0, 50)}`; zip.file(nm + ".svg", f.svg); zip.file(nm + ".png", (await bioFigPng(f.svg, 3)).bytes); }
+  zip.file("code/analysis.py", bioPython(X)); zip.file("code/SPSS語法.sps", bioSpssSteps(X.cfg, X.C).map(s => `* ${s.title}.\n${s.syntax}`).join("\n\n"));
+  zip.file("品質檢查.csv", "﻿項目,主程式,獨立程式,一致\n" + X.QC.map(q => [q.what, q.a, q.b, q.ok ? "是" : "否"].map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n"));
+  zip.file("README.txt", `${X.title}\n\n內容：\n- ${base}_統計報告.docx：完整報告（Word）\n- 最終分析資料.xlsx：分析資料（可匯入 SPSS）、變項說明、篩選流程、存活摘要、Cox 迴歸、品質檢查\n- figures/：所有圖檔（PNG 與 SVG）\n- code/analysis.py：Python 重現程式；code/SPSS語法.sps：SPSS 語法\n- 品質檢查.csv：關鍵數字的獨立重算結果\n\n產生日期：${new Date().toISOString().slice(0, 10)}｜明析統計工作台\n`);
+  return zip.generateAsync({ type: "blob" });
+}
+
+/* ---------- report page ---------- */
+function bioOpts(list, sel, empty) { return (empty != null ? `<option value="">${empty}</option>` : "") + list.map(n => `<option value="${esc(n)}"${n === sel ? " selected" : ""}>${esc(n)}</option>`).join(""); }
+(function () { const st = document.createElement("style"); st.textContent = BIO_CSS; document.head.appendChild(st); })();
+function renderBio() {
+  const box = $("#bio-form"); if (!box) return;
+  const has = S.vars.length > 0, det = has ? bioDetect() : { endpoints: {} }, ls2 = k => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } };
+  const study = (has && bioStudyId(det)) || ls2("mx-bio-study"), cats = S.vars.filter(v => v.type === "cat" && levels(v.name).length >= 2 && levels(v.name).length <= 12).map(v => v.name), nums = S.vars.filter(v => v.type === "num").map(v => v.name);
+  const eps = Object.values(det.endpoints), src = has ? "loaded" : "api";
+  const gSel = cats.includes(det.group) ? det.group : cats.find(n => !/stage|grade|ajcc|tnm|sex|gender|race|ethnic|status|id$/i.test(n)) || cats[0] || "";
+  box.innerHTML = `
+  <div class="bio-grid">
+    <fieldset class="bio-fs"><legend>1．資料</legend>
+      <label class="bio-radio"><input type="radio" name="bio-src" value="loaded"${src === "loaded" ? " checked" : ""}${has ? "" : " disabled"}> 使用目前載入的資料${has ? `（${esc(S.source)}，${S.rows.length} 列）` : "（尚未載入）"}</label>
+      <label class="bio-radio"><input type="radio" name="bio-src" value="api"${src === "api" ? " checked" : ""}> 直接從 cBioPortal 下載臨床資料</label>
+      <label class="f">cBioPortal 研究 ID<input type="text" id="bio-study" value="${esc(study)}" placeholder="例如 brca_tcga_pan_can_atlas_2018" spellcheck="false"></label>
+      <p class="hint">研究 ID 在 cBioPortal 研究頁面的網址中（…/study/summary?id=<b>研究ID</b>）。資料內有「Study ID」欄時會自動帶入。</p>
+    </fieldset>
+    <fieldset class="bio-fs"><legend>2．分析設定</legend>
+      <label class="f">目標基因<input type="text" id="bio-gene" value="${esc(ls2("mx-bio-gene"))}" placeholder="例如 ERBB2、EGFR、TP53" spellcheck="false" autocapitalize="characters"></label>
+      <div class="bio-2"><label class="f">分組變數<select id="bio-group">${bioOpts(cats, gSel, has ? null : "（載入資料後選擇）")}</select></label>
+      <label class="f">分組名稱（報告用）<input type="text" id="bio-glabel" value="${esc(ls2("mx-bio-glabel:" + gSel) || gSel)}" placeholder="例如 PAM50 分子亞型"></label></div>
+      <div class="f"><span>存活終點</span><div class="bio-eps">${eps.length ? eps.map(e => `<label><input type="checkbox" value="${e.key}"${["OS", "PFS"].includes(e.key) || eps.length <= 2 ? " checked" : ""}> ${esc(e.label)}<span class="muted small">（${esc(e.time)}）</span></label>`).join("") : `<span class="hint">${has ? "這份資料沒有可辨識的存活時間與狀態欄位（例如 OS_MONTHS／OS_STATUS）。" : "載入資料後自動偵測 OS、PFS、DSS、DFS。"}</span>`}</div></div>
+      <div class="bio-2"><label class="f">校正變數：年齡<select id="bio-age">${bioOpts(nums, det.age, "（不使用）")}</select></label>
+      <label class="f">校正變數：分期<select id="bio-stage">${bioOpts(S.vars.map(v => v.name), det.stage, "（不使用）")}</select></label></div>
+    </fieldset>
+    <fieldset class="bio-fs"><legend>3．基因資料</legend>
+      <label class="bio-radio"><input type="radio" name="bio-gsrc" value="auto" checked> 自動：資料內有就用；沒有就從 cBioPortal 下載同一研究的 copy number、mRNA 與突變資料</label>
+      <label class="bio-radio"><input type="radio" name="bio-gsrc" value="files"> 上傳 cBioPortal 基因資料檔（data_cna.txt、data_log2_cna.txt、data_mrna_seq_v2_rsem.txt、data_mutations.txt）</label>
+      <input type="file" id="bio-files" multiple accept=".txt,.tsv,.csv">
+      <p class="hint" id="bio-files-note">${BIO.files.length ? `已選擇 ${BIO.files.length} 個檔案。` : ""}</p>
+      <label class="f">撰寫者或單位（封面，可留空）<input type="text" id="bio-author" value="${esc(ls2("mx-bio-author"))}"></label>
+    </fieldset>
+  </div>
+  <div class="row"><button class="btn" id="bio-run" type="button">產出完整報告</button><span class="hint">約需 10–60 秒，視病人數與網路速度而定。</span></div>`;
+}
+function bioReadCfg() {
+  const det = bioDetect(), q = s => $(s), val = s => (q(s) ? q(s).value.trim() : "");
+  const cfg = { det, src: (document.querySelector('input[name="bio-src"]:checked') || {}).value || "loaded", gsrc: (document.querySelector('input[name="bio-gsrc"]:checked') || {}).value || "auto",
+    study: val("#bio-study"), gene: val("#bio-gene").toUpperCase(), group: val("#bio-group"), groupLabel: val("#bio-glabel") || val("#bio-group"),
+    endpoints: [...$$(".bio-eps input:checked")].map(i => i.value), author: val("#bio-author") };
+  if (val("#bio-age") !== undefined) det.age = val("#bio-age"); det.stage = val("#bio-stage");
+  return cfg;
+}
+function bioStep(list, i, state, msg) { const li = list.children[i]; if (!li) return; li.className = state; if (msg) li.querySelector(".m").textContent = msg; }
+async function bioRunAll() {
+  const prog = $("#bio-progress"), out = $("#bio-out"), btn = $("#bio-run");
+  const steps = ["讀取臨床資料", "取得基因資料並合併", "病人篩選", "Task 1：copy number 比較", "Task 2：存活分析與 Cox 迴歸", "品質檢查（獨立重算）", "撰寫報告與檢查圖表"];
+  prog.hidden = false; prog.innerHTML = steps.map(s => `<li><span class="d"></span><b>${s}</b><span class="m"></span></li>`).join(""); out.hidden = true;
+  const tick = () => new Promise(r => setTimeout(r, 30)); let i = 0; btn.disabled = true;
+  try {
+    let cfg = bioReadCfg();
+    if (!cfg.gene) throw new Error("請輸入目標基因。");
+    try { localStorage.setItem("mx-bio-gene", cfg.gene); localStorage.setItem("mx-bio-study", cfg.study); localStorage.setItem("mx-bio-author", cfg.author); } catch (e) { }
+    bioStep(prog, i, "run");
+    let source = `使用者上傳的檔案（${S.source}）`, studyName = "";
+    if (cfg.src === "api") { if (!cfg.study) throw new Error("請輸入 cBioPortal 研究 ID。"); studyName = await bioFetchClinical(cfg.study, m => bioStep(prog, 0, "run", m)); source = `${new Date().toISOString().slice(0, 10)} 自 cBioPortal API 下載`; const g = cfg.gene, gl = cfg.groupLabel; renderBio(); $("#bio-gene").value = g; $("#bio-run").disabled = true; cfg = bioReadCfg(); if (gl && gl !== cfg.group) cfg.groupLabel = gl; }
+    if (!cfg.group) throw new Error("請選擇分組變數。"); if (!cfg.endpoints.length) throw new Error("請至少勾選一個存活終點。");
+    try { localStorage.setItem("mx-bio-glabel:" + cfg.group, cfg.groupLabel); } catch (e) { }
+    bioStep(prog, i++, "ok", `${S.rows.length} 列`); bioStep(prog, i, "run"); await tick();
+    // gene data
+    let gd = { src: [], fromApi: false };
+    const colsG = bioGeneFromColumns(cfg.gene), d = cfg.det, key = r => String(d.sample ? r[d.sample] : r[d.patient] || r.__id).trim(), pk = r => (d.patient ? String(r[d.patient]).trim() : "");
+    if (cfg.gsrc === "auto" && colsG.cna) {
+      const mk = c => (c ? S.rows.map(r => ({ sampleId: key(r), patientId: pk(r), v: String(r[c]).trim() === "" ? null : +r[c] })) : null);
+      gd = { cna: mk(colsG.cna), log2: mk(colsG.log2), mrna: mk(colsG.mrna), mut: colsG.mut ? S.rows.filter(r => { const v = String(r[colsG.mut] || "").trim(); return v && !/^(wt|wild|no|0|none|nan)$/i.test(v); }).map(r => ({ sampleId: key(r), patientId: pk(r), change: String(r[colsG.mut]) })) : null, mutProfiled: colsG.mut ? new Set(S.rows.map(key)) : null, src: Object.entries(colsG).filter(([, v]) => v).map(([k, v]) => ({ kind: k, id: v, name: `資料欄位「${v}」` })), fromApi: false };
+      bioStep(prog, i, "run", "使用資料內的基因欄位");
+    } else if (cfg.gsrc === "files") {
+      if (!BIO.files.length) throw new Error("請選擇 cBioPortal 基因資料檔。");
+      for (const f of BIO.files) { const p = bioParseFile(f.name, f.text, cfg.gene); if (!p || p.kind === "none") continue; if (p.kind === "mut") { gd.mut = p.muts; gd.mutProfiled = gd.mutProfiled || null; } else gd[p.kind] = p.vals; gd.src.push({ kind: p.kind, id: f.name, name: f.name }); }
+      if (!gd.cna) throw new Error(`上傳的檔案中找不到 ${cfg.gene} 的 copy number（GISTIC）資料。`);
+      if (gd.mut && !gd.mutProfiled) gd.mutProfiled = null;
+    } else {
+      if (!cfg.study) throw new Error("資料內沒有基因欄位，需要 cBioPortal 研究 ID 才能下載基因資料。");
+      const g = await bioFetchGene(cfg.study, cfg.gene, m => bioStep(prog, 1, "run", m)); gd = { ...g, fromApi: true }; studyName = studyName || g.studyName;
+      if (!gd.cna) throw new Error(`這個研究沒有 ${cfg.gene} 的 copy number 資料。`);
+    }
+    cfg.studyName = studyName || cfg.study || S.source; cfg.study = cfg.study || "";
+    bioStep(prog, i++, "ok", gd.src.map(s => s.kind === "COPY_NUMBER_ALTERATION" ? (/log2/i.test(s.id) ? "log2 copy number" : "GISTIC copy number") : s.kind === "MRNA_EXPRESSION" ? "mRNA" : s.kind === "MUTATION_EXTENDED" ? "突變" : s.kind).join("、")); bioStep(prog, i, "run"); await tick();
+    const C = bioCohort(cfg, gd); if (C.R.length < 20) throw new Error(`篩選後只剩 ${C.R.length} 位病人，不足以進行分析。請確認分組變數、基因資料與存活欄位。`);
+    bioStep(prog, i++, "ok", `納入 ${C.R.length} 位`); bioStep(prog, i, "run"); await tick();
+    const T1 = bioTask1(C, cfg); bioStep(prog, i++, "ok"); bioStep(prog, i, "run"); await tick();
+    const T2 = bioTask2(C, cfg); bioStep(prog, i++, "ok", `${T2.ep.length} 個終點`); bioStep(prog, i, "run"); await tick();
+    const QC = bioQC(C, T2); bioStep(prog, i++, QC.every(q => q.ok) ? "ok" : "warn", `${QC.filter(q => q.ok).length}／${QC.length} 項一致`); bioStep(prog, i, "run"); await tick();
+    const X = { cfg, C, T1, T2, QC, gd, allPatients: C.all, source };
+    const doc = bioBuildDoc(X); X.title = doc[0].t;
+    // text vs table consistency and figure layout checks, appended to the QC section
+    const tableNums = []; doc.forEach(b => { if (b.k === "table") [...b.rows.flat(), b.note || ""].forEach(c => (String(bioCellHTML(c).t).match(/-?\d+\.\d+/g) || []).forEach(v => tableNums.push(+v))); });
+    if (typeof VERSION !== "undefined") tableNums.push(parseFloat(VERSION));
+    const bad = []; let checked = 0;
+    doc.forEach(b => { if (b.k !== "p" && b.k !== "ul") return; const txt = b.k === "p" ? b.t : b.items.join(" "); (txt.match(/-?\d+\.\d+/g) || []).forEach(s => { const k = (s.split(".")[1] || "").length, v = +s; checked++; if (!tableNums.some(t => Math.abs(+t.toFixed(k) - v) < 1e-9 || Math.abs(+(t * 100).toFixed(k) - v) < 1e-9)) bad.push(s); }); });
+    const figs = doc.filter(b => b.k === "fig"), ov = figs.map(f => ({ cap: f.cap, ...figOverlaps(f.svg) })), ovN = ov.reduce((s, o) => s + o.n, 0);
+    const qcAdd = [{ k: "p", t: `報告文字中的 ${checked} 個小數數值逐一與表格比對，${bad.length ? `${bad.length} 個在表格中找不到相同數值（${bad.slice(0, 8).join("、")}）` : "全部可在表格中找到相同數值"}。${figs.length} 張圖逐一以瀏覽器排版後的文字外框檢查重疊，${ovN ? `共 ${ovN} 處重疊：${ov.filter(o => o.n).map(o => `${o.cap.split("　")[0]}（${o.list.join("；")}）`).join("、")}` : "沒有任何文字或數字重疊"}。` }];
+    doc.splice(doc._qcSlot + 1, 0, ...qcAdd); X.doc = doc; X.textCheck = { checked, bad }; X.figCheck = { n: ovN, ov };
+    BIO.run = X; bioStep(prog, i++, bad.length || ovN ? "warn" : "ok", `${figs.length} 張圖、${doc.filter(b => b.k === "table").length} 個表`);
+    out.hidden = false; $("#bio-preview").innerHTML = `<div class="rp">${bioDocHTML(doc)}</div>`;
+    $("#bio-sum").innerHTML = `<b>${esc(X.title)}</b><br>${C.R.length} 位病人｜${figs.length} 張圖｜${doc.filter(b => b.k === "table").length} 個表｜品質檢查 ${QC.filter(q => q.ok).length}／${QC.length} 項一致｜文字與表格${bad.length ? `有 ${bad.length} 處不符` : "一致"}｜圖表文字${ovN ? `有 ${ovN} 處重疊` : "無重疊"}`;
+    out.scrollIntoView({ behavior: "smooth", block: "start" }); toast("報告完成");
+  } catch (e) { bioStep(prog, i, "bad", e.message || String(e)); toast(e.message || "產出報告時發生錯誤"); console.error(e); }
+  finally { const b2 = $("#bio-run"); if (b2) b2.disabled = false; }
+}
+document.addEventListener("click", async e => {
+  if (e.target.id === "bio-run") return bioRunAll();
+  const b = e.target.closest("[data-bio]"); if (!b || !BIO.run) return; const X = BIO.run, base = `${X.cfg.gene}_${X.cfg.groupLabel}`.replace(/[\\/:*?"<>|\s]/g, "_");
+  b.disabled = true; const label = b.textContent;
+  try {
+    if (b.dataset.bio === "docx") { b.textContent = "產生中…"; saveFile(`${base}_統計報告.docx`, await bioDocx(X.doc, X.title)); }
+    if (b.dataset.bio === "pdf") { const blob = await bioPdf(X.doc, (k, n) => { b.textContent = `PDF ${k}/${n}…`; }); saveFile(`${base}_統計報告.pdf`, blob); }
+    if (b.dataset.bio === "print") bioPrint(X.doc, X.title);
+    if (b.dataset.bio === "xlsx") saveFile("最終分析資料.xlsx", bioXlsx(X));
+    if (b.dataset.bio === "py") saveFile("analysis.py", bioPython(X));
+    if (b.dataset.bio === "sps") saveFile("SPSS語法.sps", bioSpssSteps(X.cfg, X.C).map(s => `* ${s.title}.\n${s.syntax}`).join("\n\n"));
+    if (b.dataset.bio === "zip") saveFile(`${base}_完整交付檔.zip`, await bioZip(X, m => { b.textContent = `打包 ${m}…`; }));
+  } catch (x) { toast(x.message || "匯出失敗"); console.error(x); }
+  finally { b.disabled = false; b.textContent = label; }
+});
+document.addEventListener("change", async e => {
+  if (e.target.id === "bio-files") { BIO.files = await Promise.all([...e.target.files].map(f => f.text().then(text => ({ name: f.name, text })))); const n = $("#bio-files-note"); if (n) n.textContent = `已選擇 ${BIO.files.length} 個檔案：${BIO.files.map(f => f.name).join("、")}`; const r = document.querySelector('input[name="bio-gsrc"][value="files"]'); if (r) r.checked = true; }
+  if (e.target.id === "bio-group") { const l = $("#bio-glabel"); if (l) { let v = ""; try { v = localStorage.getItem("mx-bio-glabel:" + e.target.value) || ""; } catch (x) { } l.value = v || e.target.value; } }
+});
+
 /* ------------------------------------------------------------------ data health check */
 const FW_RE = /[！-～　]/g;
 const toHalf = s => String(s ?? "").replace(FW_RE, c => (c === "　" ? " " : String.fromCharCode(c.charCodeAt(0) - 0xFEE0)));
@@ -3007,11 +4172,45 @@ dz.addEventListener("drop", e => readFile(e.dataTransfer.files[0]));
 $("#copy-csv").addEventListener("click", e => copyText(toCSV(), e.currentTarget));
 
 /* ------------------------------------------------------------------ advisor */
-const QS = [["describe", "描述資料", "先了解每個變數的分布"], ["reliab", "量表信度", "題項是否測量同一件事"], ["cfa", "量表效度", "題目是否符合預期的因素結構"], ["compare", "比較組別差異", "例如三種教學法的成績"], ["paired", "同一群人前後比較", "兩次測量、不分組"], ["repeated", "多個時間點或分組追蹤", "前測、後測、追蹤，可加分組"], ["relate", "兩個變數是否有關", "例如讀書時數與成績"], ["predict", "預測或解釋結果", "多個因素同時考慮"]];
-let adv = { q: "compare", sel: { y: "後測", g: "教學法", x1: "前測", x2: "後測", a: "", b: "", preds: ["每週讀書時數", "教學法"], vars: [], covs: [], items: ["動機1", "動機2", "動機3", "動機4"], times: ["前測", "後測", "追蹤"], rg: "教學法", rid: "學號", citems: ["效能1", "效能2", "效能3"] } };
-function renderAdvisor() {
-  $("#q-cards").innerHTML = QS.map(([k, t, d]) => `<label class="q-card"><input type="radio" name="advq" id="advq-${k}" value="${k}"${adv.q === k ? " checked" : ""}><b>${t}</b><span>${d}</span></label>`).join("");
-  const s = adv.sel, F = {
+const QS = [["describe", "描述資料", "先了解每個變數的分布"], ["reliab", "量表信度", "題項是否測量同一件事"], ["cfa", "量表效度", "題目是否符合預期的因素結構"], ["compare", "比較組別差異", "例如三種教學法的成績"], ["paired", "同一群人前後比較", "兩次測量、不分組"], ["repeated", "多個時間點或分組追蹤", "前測、後測、追蹤，可加分組"], ["relate", "兩個變數是否有關", "例如讀書時數與成績"], ["predict", "預測或解釋結果", "多個因素同時考慮"], ["surv", "存活分析", "Kaplan–Meier、log-rank、Cox 迴歸與完整報告"]];
+const ADV_DEF = { y: "後測", g: "教學法", x1: "前測", x2: "後測", a: "", b: "", preds: ["每週讀書時數", "教學法"], vars: [], covs: [], items: ["動機1", "動機2", "動機3", "動機4"], times: ["前測", "後測", "追蹤"], rg: "教學法", rid: "學號", citems: ["效能1", "效能2", "效能3"] };
+let adv = { qs: ["compare"], sels: {} };
+const likert = n => { const xs = S.rows.map(r => r[n]).filter(v => !isMiss(v)).map(Number).filter(Number.isFinite); return xs.length > 5 && xs.every(x => Number.isInteger(x)) && Math.min(...xs) >= 0 && Math.max(...xs) <= 10 && new Set(xs).size <= 11; };
+function advPool() {
+  const num = S.vars.filter(v => v.type === "num").map(v => v.name), cat = S.vars.filter(v => v.type === "cat").map(v => v.name);
+  const grp = cat.filter(n => { const k = levels(n).length; return k >= 2 && k <= 12; }), lik = num.filter(likert);
+  const idv = S.vars.map(v => v.name).find(n => { const xs = S.rows.map(r => r[n]).filter(v => !isMiss(v)); return xs.length === S.rows.length && new Set(xs).size === xs.length; }) || "";
+  const idLike = new Set(S.vars.map(v => v.name).filter(n => { const xs = S.rows.map(r => r[n]).filter(v => !isMiss(v)); const u = new Set(xs).size; return u <= 1 || (u === xs.length && xs.length > 10) || (S.vars.find(v => v.name === n).type === "cat" && u > 50); }));
+  const numNoId = num.filter(n => n !== idv && !idLike.has(n)); let det = { endpoints: {} }; try { det = bioDetect(); } catch (e) { }
+  if (det.group && grp.includes(det.group)) { grp.splice(grp.indexOf(det.group), 1); grp.unshift(det.group); }
+  return { num: numNoId, cat, grp, lik, idv, idLike, all: S.vars.map(v => v.name), det };
+}
+function advFit(k, P) {
+  const n = P.num.length;
+  switch (k) {
+    case "describe": return P.all.length ? null : "尚未載入資料";
+    case "reliab": return P.lik.length >= 2 ? null : "沒有找到量表題項（整數、範圍 0–10 的題目至少 2 題）";
+    case "cfa": return P.lik.length >= 3 ? null : "量表題項不足 3 題";
+    case "compare": return P.grp.length && P.all.length >= 2 ? null : "沒有 2–12 類的分組變數";
+    case "paired": return n >= 2 ? null : "數值變數少於 2 個";
+    case "repeated": return n >= 2 ? null : "數值變數少於 2 個";
+    case "relate": return P.all.length >= 2 ? null : "變數少於 2 個";
+    case "predict": return P.all.length >= 2 ? null : "變數少於 2 個";
+    case "surv": return Object.keys(P.det.endpoints || {}).length ? null : "沒有偵測到存活時間與事件欄位";
+  }
+}
+function advSel(k) {
+  if (adv.sels[k]) return adv.sels[k];
+  const s = JSON.parse(JSON.stringify(ADV_DEF)), P = advPool(), has = n => P.all.includes(n), pick = (cur, list, i = 0) => (has(cur) && list.includes(cur) ? cur : list[i] || "");
+  const yList = P.num.length ? P.num : P.all;
+  s.y = pick(s.y, yList); s.g = pick(s.g, P.grp); s.x1 = pick(s.x1, P.num, 0); s.x2 = pick(s.x2, P.num.filter(n => n !== s.x1), 0);
+  const rl = P.num.length >= 2 ? P.num : P.all.filter(n => n !== P.idv); s.a = pick(s.a, rl, 0); s.b = pick(s.b, rl.filter(n => n !== s.a), 0);
+  const keep = (arr, list, fb) => { const k2 = (arr || []).filter(n => list.includes(n)); return k2.length ? k2 : fb; };
+  s.preds = keep(s.preds, P.all, P.all.filter(n => n !== s.y && n !== P.idv).slice(0, 2)); s.items = keep(s.items, P.lik, P.lik.slice(0, 6)); s.citems = keep(s.citems, P.lik, P.lik.slice(0, 6));
+  s.times = keep(s.times, P.num, P.num.slice(0, 3)); s.rg = pick(s.rg, P.grp); s.rid = has(s.rid) ? s.rid : P.idv; s.covs = keep(s.covs, P.num, []); s.vars = keep(s.vars, P.all, [...P.grp.slice(0, 2), ...P.num.slice(0, 3)].slice(0, 5));
+  return (adv.sels[k] = s);
+}
+function advForms(s) { return {
     describe: () => `<div class="f" style="display:flex;flex-direction:column;gap:5px"><span class="hint" style="font-weight:500">要摘要的變數</span>${multiList("adv-vars", s.vars.length ? s.vars : S.vars.slice(0, 4).map(v => v.name))}</div>`,
     reliab: () => `<div class="f" style="display:flex;flex-direction:column;gap:5px"><span class="hint" style="font-weight:500">同一量表的題項</span>${multiList("adv-items", s.items, "num")}</div>`,
     cfa: () => `<div class="f" style="display:flex;flex-direction:column;gap:5px"><span class="hint" style="font-weight:500">要驗證的題項（先視為單一因素；多個分量表可在分析頁分開設定）</span>${multiList("adv-citems", s.citems, "num")}</div>`,
@@ -3019,27 +4218,37 @@ function renderAdvisor() {
     compare: () => `<div class="stack"><div class="power-grid"><label class="f" for="adv-y">要比較的結果<select id="adv-y">${varOptions("any", s.y)}</select></label><label class="f" for="adv-g">分組依據<select id="adv-g">${varOptions("cat", s.g)}</select></label></div><div class="f" style="display:flex;flex-direction:column;gap:5px"><span class="hint" style="font-weight:500">要控制的變數（可不選，例如前測）</span>${multiList("adv-covs", s.covs, "num")}</div></div>`,
     paired: () => `<div class="power-grid"><label class="f" for="adv-x1">第一次測量<select id="adv-x1">${varOptions("num", s.x1)}</select></label><label class="f" for="adv-x2">第二次測量<select id="adv-x2">${varOptions("num", s.x2)}</select></label></div>`,
     relate: () => `<div class="power-grid"><label class="f" for="adv-a">變數 A<select id="adv-a">${varOptions("any", s.a || "每週讀書時數")}</select></label><label class="f" for="adv-b">變數 B<select id="adv-b">${varOptions("any", s.b || "後測")}</select></label></div>`,
-    predict: () => `<div class="stack"><label class="f" for="adv-y">要預測的結果<select id="adv-y">${varOptions("any", s.y)}</select></label><div class="f" style="display:flex;flex-direction:column;gap:5px"><span class="hint" style="font-weight:500">預測變數</span>${multiList("adv-preds", s.preds)}</div></div>`
-  };
-  $("#adv-fields").innerHTML = F[adv.q]();
-  renderRec();
+    predict: () => `<div class="stack"><label class="f" for="adv-y">要預測的結果<select id="adv-y">${varOptions("any", s.y)}</select></label><div class="f" style="display:flex;flex-direction:column;gap:5px"><span class="hint" style="font-weight:500">預測變數</span>${multiList("adv-preds", s.preds)}</div></div>`,
+    surv: () => { const E = Object.values(advPool().det.endpoints || {}); return `<div class="stack"><p style="margin:0">偵測到的存活終點：${E.map(e => `<b>${esc(e.label)}</b>（${esc(e.time)}／${esc(e.status)}）`).join("、")}。</p><p class="hint" style="margin:0">在「生統報告」頁選擇目標基因與分組變數後，一鍵完成 Kaplan–Meier、log-rank、Cox 迴歸、比例風險檢查與完整報告（Word／PDF）。</p></div>`; }
+  }; }
+function renderAdvisor() {
+  const P = advPool(), fit = Object.fromEntries(QS.map(([k]) => [k, advFit(k, P)]));
+  const sig = S.vars.map(v => v.name + v.type).join("|"); if (sig !== adv.sig) { adv.sig = sig; adv.sels = {}; }
+  if (!P.all.length) { $("#q-cards").innerHTML = QS.filter(q => q[0] !== "surv").map(([k, t, d]) => `<label class="q-card off"><input type="checkbox" disabled><span class="q-tick" aria-hidden="true"></span><b>${t}</b><span>${d}</span></label>`).join(""); $("#adv-fields").innerHTML = `<p class="hint">先在「資料」頁載入資料，這裡會依資料內容開放適用的問題。</p>`; $("#adv-rec").innerHTML = ""; return; }
+  let act = adv.qs.filter(k => !fit[k]); if (!act.length) { const f = QS.find(([k]) => !fit[k] && k !== "describe") || QS[0]; act = [f[0]]; } adv.qs = act;
+  const vis = QS.filter(([k]) => k !== "surv" || !fit.surv);
+  $("#q-cards").innerHTML = vis.map(([k, t, d]) => `<label class="q-card${fit[k] ? " off" : ""}"${fit[k] ? ` title="${esc(fit[k])}"` : ""}><input type="checkbox" name="advq" value="${k}"${adv.qs.includes(k) ? " checked" : ""}${fit[k] ? " disabled" : ""}><span class="q-tick" aria-hidden="true"></span><b>${t}</b><span>${fit[k] ? `不適用：${esc(fit[k])}` : d}</span></label>`).join("");
+  const order = QS.map(q => q[0]).filter(k => adv.qs.includes(k));
+  $("#adv-fields").innerHTML = (order.length > 1 ? `<div class="row" style="justify-content:space-between"><span class="hint">已選 ${order.length} 個問題，各自設定變數；下方會分別列出建議方法。</span><button class="btn" id="adv-all" type="button">依序執行全部</button></div>` : "") + order.map(k => { const t = QS.find(q => q[0] === k)[1]; return `<div class="adv-blk" id="advb-${k}" data-q="${k}">${order.length > 1 ? `<h3>${t}</h3>` : ""}${advForms(advSel(k))[k]().replace(/(id|for)="adv-/g, `$1="${k}-adv-`).replace(/"#adv-/g, `"#${k}-adv-`)}<div class="adv-rec" id="advr-${k}"></div></div>`; }).join("");
+  $("#adv-rec").innerHTML = ""; order.forEach(renderRec);
 }
-function readAdv() {
-  const s = adv.sel, v = id => ($(id) ? $(id).value : "");
-  if (adv.q === "describe") s.vars = $$("#adv-vars input:checked").map(i => i.value);
-  if (adv.q === "compare") { s.y = v("#adv-y"); s.g = v("#adv-g"); s.covs = $$("#adv-covs input:checked").map(i => i.value); }
-  if (adv.q === "reliab") s.items = $$("#adv-items input:checked").map(i => i.value);
-  if (adv.q === "cfa") s.citems = $$("#adv-citems input:checked").map(i => i.value);
-  if (adv.q === "repeated") { s.times = $$("#adv-times input:checked").map(i => i.value); s.rg = v("#adv-rg"); s.rid = v("#adv-rid"); }
-  if (adv.q === "paired") { s.x1 = v("#adv-x1"); s.x2 = v("#adv-x2"); }
-  if (adv.q === "relate") { s.a = v("#adv-a"); s.b = v("#adv-b"); }
-  if (adv.q === "predict") { s.y = v("#adv-y"); s.preds = $$("#adv-preds input:checked").map(i => i.value); }
+function readAdvQ(k) {
+  const root = $(`#advb-${k}`); if (!root) return; const s = advSel(k), q$ = id => root.querySelector(id), q$$ = id => [...root.querySelectorAll(id)], v = id => (q$(id) ? q$(id).value : "");
+  if (k === "describe") s.vars = q$$(`#${k}-adv-vars input:checked`).map(i => i.value);
+  if (k === "compare") { s.y = v(`#${k}-adv-y`); s.g = v(`#${k}-adv-g`); s.covs = q$$(`#${k}-adv-covs input:checked`).map(i => i.value); }
+  if (k === "reliab") s.items = q$$(`#${k}-adv-items input:checked`).map(i => i.value);
+  if (k === "cfa") s.citems = q$$(`#${k}-adv-citems input:checked`).map(i => i.value);
+  if (k === "repeated") { s.times = q$$(`#${k}-adv-times input:checked`).map(i => i.value); s.rg = v(`#${k}-adv-rg`); s.rid = v(`#${k}-adv-rid`); }
+  if (k === "paired") { s.x1 = v(`#${k}-adv-x1`); s.x2 = v(`#${k}-adv-x2`); }
+  if (k === "relate") { s.a = v(`#${k}-adv-a`); s.b = v(`#${k}-adv-b`); }
+  if (k === "predict") { s.y = v(`#${k}-adv-y`); s.preds = q$$(`#${k}-adv-preds input:checked`).map(i => i.value); }
 }
-function recommend() {
-  const s = adv.sel, T = varType, L = n => levels(n).length;
+function readAdv() { adv.qs.forEach(readAdvQ); }
+function recommend(k) {
+  const s = advSel(k), T = varType, L = n => levels(n).length;
   const tt = (y, g) => { const k = L(g); return k === 2 ? { m: "ttest", p: { y, g }, why: [`「${y}」是數值變數`, `「${g}」有 2 組`, "兩組是不同的人（獨立樣本）"], as: ["各組近似常態（每組 n ≥ 30 時可放寬）", "變異數同質（預設用 Welch 校正，不需要成立）", "觀察值彼此獨立"], alt: "Mann-Whitney U 檢定（自動一併計算，常態不成立時改為主要結果）" } : { m: "anova", p: { y, g }, why: [`「${y}」是數值變數`, `「${g}」有 ${k} 組`, "多組兩兩做 t 檢定會使型一錯誤膨脹"], as: ["各組近似常態", "變異數同質（不成立時改看 Welch ANOVA）", "觀察值彼此獨立"], alt: "Kruskal-Wallis 檢定；事後比較採 Holm 校正" }; };
   const cx = (a, b) => ({ m: "chisq", p: { a, b }, why: [`「${a}」與「${b}」都是類別變數`, "比較的是各類別的比例，而不是平均數"], as: ["期望次數小於 5 的格子不超過 20%", "每個人只出現在一個格子"], alt: "Fisher 精確檢定（2×2 表自動計算）" });
-  switch (adv.q) {
+  switch (k) {
     case "describe": return s.vars.length ? { m: "desc", p: { vars: s.vars }, why: ["任何推論分析前都應先了解資料分布", "可及早發現輸入錯誤、極端值與缺失"], as: ["自動檢查常態性、極端值與缺失比例"], alt: "—" } : { err: "請至少勾選一個變數。" };
     case "cfa": { const it = (s.citems || []).filter(n => T(n) === "num"); return it.length >= 3 ? { m: "cfa", p: { factors: [{ name: "因素1", items: it }] }, why: ["要確認題目是否測量同一個構念，並估計每一題的代表性", "同時得到 McDonald's ω 與 AVE"], as: ["題目數值計分、近似常態", "樣本最好 200 人以上", "反向題已反向計分"], alt: "樣本小或結構不明時，先做探索性因素分析（R：psych::fa）" } : { err: "請至少勾選三個數值題項。" }; }
     case "repeated": { const ts = (s.times || []).filter(n => T(n) === "num"); if (ts.length < 2) return { err: "請至少勾選兩個時間點。" }; return { m: "rm", p: { times: ts, g: s.rg || "", id: s.rid || "" }, why: [`${ts.length} 個時間點來自同一批受試者`, s.rg ? `加上「${s.rg}」分組，可檢定各組變化是否不同（交互作用）` : "比較分數隨時間的變化", "混合模型可保留缺了部分時間點的受試者"], as: ["球形假設（三個以上時間點，自動 Greenhouse-Geisser 校正）", "殘差近似常態"], alt: "同時報告重複測量 ANOVA 與混合模型；有缺漏時以混合模型為主" }; }
@@ -3050,15 +4259,22 @@ function recommend() {
     case "predict": { const { y, preds } = s; if (!y) return { err: "請選擇要預測的結果。" }; const ps = preds.filter(v => v !== y); if (!ps.length) return { err: "請至少勾選一個預測變數。" }; if (T(y) === "num") return { m: "linreg", p: { y, preds: ps }, why: [`「${y}」是數值變數`, `同時考慮 ${ps.length} 個預測變數，估計各自的獨立效果`], as: ["殘差近似常態", "殘差變異數一致", "預測變數沒有嚴重共線性（VIF）", "每個係數至少約 10 筆資料"], alt: "殘差變異不一致時改用穩健標準誤；極端值多時考慮穩健迴歸" }; const k = L(y); if (k === 2) return { m: "logreg", p: { y, preds: ps }, why: [`「${y}」只有兩類`, "預測事件發生的機率，以勝算比解讀"], as: ["每個預測變數至少 10 個事件（EPV）", "沒有完全分離", "預測變數沒有嚴重共線性"], alt: "事件很少時改用 Firth 邏輯斯迴歸（R：logistf）" }; return { err: `「${y}」有 ${k} 類，需要多項邏輯斯迴歸，本站尚未提供。可在 R 執行：nnet::multinom(${rq(y)} ~ ${ps.map(rq).join(" + ")}, data = d)` }; }
   }
 }
-function renderRec() {
-  const r = recommend(), box = $("#adv-rec");
+function advGo(k, r) { formState = { method: r.m, p: r.p }; renderForm(); try { runAnalysis(r.m, r.p); $("#m-err").hidden = true; return true; } catch (x) { $("#m-err").textContent = `${METHODS[r.m].name}：${x.message}`; $("#m-err").hidden = false; return false; } }
+function renderRec(k) {
+  const box = $(`#advr-${k}`); if (!box) return;
+  if (k === "surv") { box.innerHTML = `<div class="rec"><div class="rec-top"><div><div class="hint">建議方法</div><div class="name">Kaplan–Meier＋log-rank＋Cox 迴歸</div></div><a class="btn" href="#bio">前往一鍵生統報告</a></div></div>`; return; }
+  const r = recommend(k);
   if (r.err) { box.innerHTML = `<p class="err">${esc(r.err)}</p>`; return; }
-  box.innerHTML = `<div class="rec"><div class="rec-top"><div><div class="hint">建議方法</div><div class="name">${METHODS[r.m].name}</div></div><button class="btn" id="adv-go">用這個方法分析</button></div>
+  box.innerHTML = `<div class="rec"><div class="rec-top"><div><div class="hint">建議方法</div><div class="name">${METHODS[r.m].name}</div></div><button class="btn" data-advgo="${k}" type="button">用這個方法分析</button></div>
     <div class="rec-body"><div><b>判斷依據</b><ul>${r.why.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div><div><b>會自動檢查的假設</b><ul>${r.as.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div><div><b>假設不成立時</b><ul><li>${esc(r.alt)}</li></ul></div></div></div>`;
-  $("#adv-go").onclick = () => { formState = { method: r.m, p: r.p }; renderForm(); try { runAnalysis(r.m, r.p); $("#m-err").hidden = true; } catch (x) { $("#m-err").textContent = x.message; $("#m-err").hidden = false; } location.hash = "analyze"; };
 }
-$("#q-cards").addEventListener("change", e => { readAdv(); adv.q = e.target.value; renderAdvisor(); });
-$("#adv-fields").addEventListener("change", () => { readAdv(); renderRec(); });
+$("#q-cards").addEventListener("change", e => { readAdv(); const k = e.target.value; if (e.target.checked) { if (!adv.qs.includes(k)) adv.qs.push(k); } else adv.qs = adv.qs.filter(x => x !== k); if (!adv.qs.length) { adv.qs = [k]; e.target.checked = true; toast("至少保留一個問題"); } renderAdvisor(); });
+$("#adv-fields").addEventListener("change", e => { const b = e.target.closest(".adv-blk"); if (!b) return; readAdvQ(b.dataset.q); renderRec(b.dataset.q); });
+$("#adv-fields").addEventListener("click", e => {
+  const g = e.target.closest("[data-advgo]");
+  if (g) { const k = g.dataset.advgo, r = recommend(k); if (!r.err && advGo(k, r)) location.hash = "analyze"; return; }
+  if (e.target.id === "adv-all") { readAdv(); let n = 0; const bad = []; adv.qs.filter(k => k !== "surv").forEach(k => { const r = recommend(k); if (r.err) { bad.push(QS.find(q => q[0] === k)[1]); return; } if (advGo(k, r)) n++; }); toast(`已執行 ${n} 個分析${bad.length ? `；${bad.join("、")}的變數尚未設定完成` : ""}`); if (n) location.hash = "analyze"; }
+});
 
 /* ------------------------------------------------------------------ power */
 let pw = { type: "two", d: 0.5, r: 0.3, p1: 0.5, p2: 0.65 };
@@ -3787,7 +5003,7 @@ function copyText(text, btn) {
   const fallback = () => { let ta = btn.parentElement.querySelector(".copy-fallback"); if (!ta) { ta = document.createElement("textarea"); ta.className = "copy-fallback"; ta.readOnly = true; btn.closest(".row, .stack, .apa-box, .fold-body, .view-head")?.appendChild(ta) || btn.after(ta); } ta.value = text; ta.focus(); ta.select(); toast("已選取文字，請按 Ctrl+C（⌘C）複製"); };
   try { navigator.clipboard.writeText(text).then(() => toast("已複製"), fallback); } catch (e) { fallback(); }
 }
-const VIEWS = ["data", "advisor", "analyze", "power", "guide", "log", "team"];
+const VIEWS = ["data", "advisor", "analyze", "bio", "power", "guide", "log", "team"];
 const currentView = () => { const h = location.hash.slice(1); return VIEWS.includes(h) ? h : (S.vars.length ? "analyze" : "data"); };
 function route() {
   const v = currentView();
@@ -3796,6 +5012,7 @@ function route() {
   $$("nav.tabs a").forEach(a => a.toggleAttribute("aria-current", false));
   const cur = $(`nav.tabs a[href="#${v}"]`); if (cur) { cur.setAttribute("aria-current", "page"); cur.scrollIntoView({ block: "nearest", inline: "nearest" }); }
   if (v === "log") renderLog();
+  if (v === "bio" && !BIO.run) renderBio();
   window.scrollTo(0, 0);
   moveNavInd(); enterView(v);
 }
