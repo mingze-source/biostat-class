@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>生律統計｜BIORULE Stat Studio</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='4' fill='%23181817'/%3E%3Cg stroke='%23F7F5EF' stroke-width='2' stroke-linecap='round'%3E%3Cline x1='9' y1='21' x2='9' y2='27' opacity='.55'/%3E%3Cline x1='14' y1='17' x2='14' y2='31' opacity='.75'/%3E%3Cline x1='19' y1='12' x2='19' y2='36'/%3E%3Cline x1='24' y1='8' x2='24' y2='40' stroke='%23B83B24' stroke-width='2.4'/%3E%3Cline x1='29' y1='12' x2='29' y2='36'/%3E%3Cline x1='34' y1='17' x2='34' y2='31' opacity='.75'/%3E%3Cline x1='39' y1='21' x2='39' y2='27' opacity='.55'/%3E%3C/g%3E%3Ccircle cx='24' cy='8' r='2.4' fill='%23B83B24'/%3E%3C/svg%3E">
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https://cdn.sheetjs.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https: http://localhost:* http://127.0.0.1:* http://[::1]:*; object-src 'none'; base-uri 'none'"><title>生律統計｜BIORULE Stat Studio</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='4' fill='%23181817'/%3E%3Cg stroke='%23F7F5EF' stroke-width='2' stroke-linecap='round'%3E%3Cline x1='9' y1='21' x2='9' y2='27' opacity='.55'/%3E%3Cline x1='14' y1='17' x2='14' y2='31' opacity='.75'/%3E%3Cline x1='19' y1='12' x2='19' y2='36'/%3E%3Cline x1='24' y1='8' x2='24' y2='40' stroke='%23B83B24' stroke-width='2.4'/%3E%3Cline x1='29' y1='12' x2='29' y2='36'/%3E%3Cline x1='34' y1='17' x2='34' y2='31' opacity='.75'/%3E%3Cline x1='39' y1='21' x2='39' y2='27' opacity='.55'/%3E%3C/g%3E%3Ccircle cx='24' cy='8' r='2.4' fill='%23B83B24'/%3E%3C/svg%3E">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -6,7 +6,7 @@
 <style>
 /* Layout: architectural 1px hairline top bar; centered editorial workspace (max 1180px); Tokyo Porcelain (Day) / Obsidian Champagne Gold (Night) */
 :root{
-  --bg:#ECE9E1; --surface:#F7F5EF; --sunk:#E4E0D6; --ink:#181817; --muted:#6E6A63; --line:rgba(24,24,23,.14); --rule:#181817;
+  --bg:#ECE9E1; --surface:#F7F5EF; --sunk:#E4E0D6; --ink:#181817; --muted:#5D5952; --line:rgba(24,24,23,.14); --rule:#181817;
   --glass:rgba(247,245,239,.82); --glass-hi:rgba(255,254,250,.94); --glass-edge:rgba(24,24,23,.14); --hair:rgba(24,24,23,.14);
   --spec:inset 0 1px 0 rgba(255,255,255,.72); --shadow:0 1px 2px rgba(24,24,23,.04),0 10px 28px rgba(24,24,23,.06);
   --shadow-sm:0 1px 2px rgba(24,24,23,.05),0 4px 12px rgba(24,24,23,.04); --glow:rgba(184,59,36,.07);
@@ -84,7 +84,7 @@ main{padding-block:26px 64px}
 .cols{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;align-items:start}
 .cols > *{min-width:0}
 @media (max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
-.sticky-side{position:sticky;top:calc(env(safe-area-inset-top,0px) + 74px);max-height:calc(100vh - 96px);overflow:auto}
+.sticky-side{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--header-h, 74px) + 12px);max-height:calc(100vh - var(--header-h, 74px) - 24px);overflow:auto}
 @media (max-width:900px){.sticky-side{position:static;max-height:none;overflow:visible}}
 
 label.f{display:flex;flex-direction:column;gap:5px;font-size:13.5px;color:var(--muted);font-weight:500}
@@ -333,8 +333,8 @@ body{background:transparent;font-size:15px;-webkit-font-smoothing:antialiased;-m
 .film-grain{position:fixed;inset:0;z-index:45;pointer-events:none;opacity:.034;background-image:radial-gradient(currentColor .55px,transparent .55px);background-size:3px 3px}
 
 /* Full-screen intro -> settles into unobstructed 3D Genomic Helix Hero Stage above workbench */
-.helix-hero{position:relative;width:100%;height:clamp(260px,36vh,360px);border-bottom:1px solid var(--hair);background:var(--bg);overflow:hidden;user-select:none;touch-action:none;transition:height .55s var(--ease),background .4s}
-.helix-hero::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,color-mix(in srgb,var(--bg) 82%,transparent) 0%,color-mix(in srgb,var(--bg) 42%,transparent) 30%,transparent 58%);transition:opacity .45s var(--ease)}
+.helix-hero{position:relative;width:100%;height:clamp(260px,36vh,360px);border-bottom:1px solid var(--hair);background:var(--bg);overflow:hidden;user-select:none;touch-action:pan-y pinch-zoom;transition:height .55s var(--ease),background .4s}
+.helix-hero::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,color-mix(in srgb,var(--bg) 92%,transparent) 0%,color-mix(in srgb,var(--bg) 62%,transparent) 34%,transparent 62%);transition:opacity .45s var(--ease)}
 html.intro-on .helix-hero::after,.helix-hero.collapsed::after{opacity:0}
 .helix-hero.collapsed{height:42px}
 .helix-hero.collapsed canvas.scene3d,.helix-hero.collapsed .hx-copy,.helix-hero.collapsed .hx-hint{opacity:0;pointer-events:none}
@@ -369,7 +369,7 @@ h3{font-family:var(--f-display);font-weight:600;letter-spacing:.03em}
 .view-head p{font-size:14.5px;line-height:1.75;color:var(--muted)}
 
 /* ---------- architectural 1px bento surfaces ---------- */
-.gl,.panel,.result,.rec,.soft,.rblock,.q-card,.qcell,.source-chip,.peer,dialog.mx-dlg,.toast,.hdr-btn,.btn.ghost,.seg,.need-list label{
+.gl,.panel,.result,.rec,.soft,.rblock,dialog.mx-dlg,.toast{
   -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .panel,.result,.rec,.soft,.rblock{background:var(--glass);border:1px solid var(--hair);border-radius:var(--r-lg);box-shadow:var(--spec),var(--depth)}
 .panel{padding:22px}
@@ -620,11 +620,24 @@ dialog.mx-dlg::backdrop{background:rgba(10,10,12,.38);-webkit-backdrop-filter:bl
 ::view-transition-new(root){clip-path:circle(0 at var(--vx,50%) var(--vy,0));animation:reveal .85s var(--ease) forwards}
 @keyframes reveal{to{clip-path:circle(150vmax at var(--vx,50%) var(--vy,0))}}
 
+html{scroll-padding-top:calc(var(--header-h, 74px) + 12px)}
+@media (hover:none){.delrow{opacity:.82}}
 @media (prefers-reduced-transparency:reduce){
   .panel,.result,.rec,.soft,.rblock,.q-card,.qcell,header.top,dialog.mx-dlg,.toast{background:var(--surface)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 }
 @media (max-width:760px){.hdr-tools{margin-left:auto}nav.tabs{margin-inline:0}.panel{padding:18px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+@media print{
+  @page{size:A4;margin:15mm}
+  body{background:#fff!important;color:#111!important}
+  .helix-hero,.hdr-tools,nav.tabs,#toast,.film-grain,.ambient,.intro,.dl-only,button{display:none!important}
+  header.top{position:static!important;border-bottom:1px solid #111!important}
+  .cols{display:block!important}
+  .sticky-side{position:static!important;max-height:none!important;overflow:visible!important}
+  .tblwrap,.preview-wrap,#bio-preview{overflow:visible!important;max-height:none!important}
+  thead{display:table-header-group}
+  tr,figure,.result,.panel{break-inside:avoid}
+}
 </style></head><body>
 <div class="film-grain" aria-hidden="true"></div>
 <div class="ambient" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -654,7 +667,7 @@ dialog.mx-dlg::backdrop{background:rgba(10,10,12,.38);-webkit-backdrop-filter:bl
   </div>
   <div class="intro-foot"><span class="intro-skip">點一下或按任意鍵略過</span><span class="intro-pct" id="intro-pct">00</span></div>
 </div>
-<script>(function(){var i=document.getElementById("intro");if(i)window.__mxIntroHTML=i.outerHTML;try{if(matchMedia("(prefers-reduced-motion: reduce)").matches){i.remove();return;}}catch(e){}document.documentElement.classList.add("intro-on");window.__introT0=performance.now();})();</script>
+<script>(function(){var i=document.getElementById("intro");if(i)window.__mxIntroHTML=i.outerHTML;try{if(matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.getItem("mx-intro-seen")==="1"){if(i)i.remove();return;}}catch(e){}document.documentElement.classList.add("intro-on");window.__introT0=performance.now();})();</script>
 
 <header class="top">
   <div class="wrap top-inner">
@@ -742,7 +755,7 @@ dialog.mx-dlg::backdrop{background:rgba(10,10,12,.38);-webkit-backdrop-filter:bl
         <h2>匯入資料</h2>
         <div class="dropzone" id="dropzone">
           拖放 Excel（.xlsx、.xls）、ODS 或 CSV 檔到這裡，或
-          <label class="btn ghost sm" style="margin-top:8px">選擇檔案<input type="file" id="file-in" accept=".xlsx,.xlsm,.xls,.ods,.csv,.tsv,.txt" hidden></label>
+          <button type="button" class="btn ghost sm" id="pick-file" style="margin-top:8px">選擇檔案</button><input type="file" id="file-in" accept=".xlsx,.xlsm,.xls,.ods,.csv,.tsv,.txt" hidden>
         </div>
         <div class="sheet-pick" id="sheet-pick" hidden>
           <label class="f" for="sheet-sel">這個活頁簿有多個工作表，要分析哪一個？<select id="sheet-sel"></select></label>
@@ -774,7 +787,7 @@ dialog.mx-dlg::backdrop{background:rgba(10,10,12,.38);-webkit-backdrop-filter:bl
         <h3>合併另一個檔案</h3>
         <p class="hint">例如依學號把後測檔、家長問卷併入目前資料，或把另一批受試者接在下面。</p>
         <div class="row">
-          <label class="btn ghost sm">選擇第二個檔案<input type="file" id="merge-file" accept=".xlsx,.xlsm,.xls,.ods,.csv,.tsv,.txt" hidden></label>
+          <button type="button" class="btn ghost sm" id="pick-merge">選擇第二個檔案</button><input type="file" id="merge-file" accept=".xlsx,.xlsm,.xls,.ods,.csv,.tsv,.txt" hidden>
           <button class="btn quiet sm" id="merge-sample" style="color:var(--accent)">用範例檔試試</button>
         </div>
         <div id="merge-ui" class="stack"></div>
@@ -1023,13 +1036,13 @@ dialog.mx-dlg::backdrop{background:rgba(10,10,12,.38);-webkit-backdrop-filter:bl
 <footer class="foot"><div class="wrap">生律統計 BIORULE · 所有計算在你的瀏覽器中進行，不上傳資料；只有你按下 AI 功能時，才會送出變數名稱或統計摘要。分析結果應由研究者判斷其適當性；正式發表前建議以 R、SPSS 等軟體交叉驗證。</div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
 <script>
 "use strict";
 const VERSION = "1.0";
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const I = s => `<i>${s}</i>`;
 
 /* ------------------------------------------------------------------ math */
@@ -1073,10 +1086,11 @@ function gammp(a, x) {
   }
   return 1 - lead * h;
 }
-const pT2 = (t, df) => (!isFinite(t) ? 0 : ibeta(df / (df + t * t), df / 2, 0.5));
-const tcdf = (t, df) => { const p = 0.5 * ibeta(df / (df + t * t), df / 2, 0.5); return t > 0 ? 1 - p : p; };
-const pF = (f, d1, d2) => (!isFinite(f) ? 0 : f <= 0 ? 1 : ibeta(d2 / (d2 + d1 * f), d2 / 2, d1 / 2));
-const pChi = (x, k) => (!isFinite(x) ? 0 : x <= 0 ? 1 : 1 - gammp(k / 2, x / 2));
+const validDf = d => Number.isFinite(d) && d > 0;
+const pT2 = (t, df) => (typeof t !== "number" || Number.isNaN(t) || !validDf(df) ? NaN : !Number.isFinite(t) ? 0 : ibeta(df / (df + t * t), df / 2, 0.5));
+const tcdf = (t, df) => { if (typeof t !== "number" || Number.isNaN(t) || !validDf(df)) return NaN; if (t === Infinity) return 1; if (t === -Infinity) return 0; const p = 0.5 * ibeta(df / (df + t * t), df / 2, 0.5); return t > 0 ? 1 - p : p; };
+const pF = (f, d1, d2) => (!(f >= 0) || !validDf(d1) || !validDf(d2) ? NaN : f === Infinity ? 0 : f === 0 ? 1 : ibeta(d2 / (d2 + d1 * f), d2 / 2, d1 / 2));
+const pChi = (x, k) => (!(x >= 0) || !validDf(k) ? NaN : x === Infinity ? 0 : x === 0 ? 1 : 1 - gammp(k / 2, x / 2));
 const erf = x => (x >= 0 ? gammp(0.5, x * x) : -gammp(0.5, x * x));
 const ncdf = z => 0.5 * (1 + erf(z / Math.SQRT2));
 
@@ -1129,7 +1143,7 @@ function ptukey(q, cc, df, rr = 1) {
   }
   return ans > 1 ? 1 : ans;
 }
-function qtukey(p, cc, df) { let lo = 0, hi = 100; for (let k = 0; k < 80; k++) { const m = (lo + hi) / 2; if (ptukey(m, cc, df) < p) lo = m; else hi = m; } return (lo + hi) / 2; }
+function qtukey(p, cc, df) { if (!(p > 0 && p < 1) || !validDf(df)) return NaN; let lo = 0, hi = 1; while (hi < 1e8 && ptukey(hi, cc, df) < p) hi *= 2; for (let k = 0; k < 90; k++) { const m = lo + (hi - lo) / 2; if (ptukey(m, cc, df) < p) lo = m; else hi = m; } return lo + (hi - lo) / 2; }
 /* Tukey HSD (pooled MSW) and Games-Howell (unequal variances) for all pairs */
 function tukeyPairs(G) {
   const k = G.length, N = G.reduce((s, x) => s + x.length, 0), dfw = N - k;
@@ -1162,8 +1176,8 @@ function qnorm(p) {
   q = p - 0.5; r = q * q;
   return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
 }
-function qt(p, df) { let lo = -200, hi = 200; for (let i = 0; i < 90; i++) { const m = (lo + hi) / 2; if (tcdf(m, df) < p) lo = m; else hi = m; } return (lo + hi) / 2; }
-function qF(p, d1, d2) { let lo = 0, hi = 1000; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (1 - pF(m, d1, d2) < p) lo = m; else hi = m; } return (lo + hi) / 2; }
+function qt(p, df) { if (!(p > 0 && p < 1) || !validDf(df)) return NaN; if (p === 0.5) return 0; const sign = p < 0.5 ? -1 : 1, tp = p < 0.5 ? 1 - p : p; let lo = 0, hi = 1; while (hi < 1e12 && tcdf(hi, df) < tp) hi *= 2; for (let i = 0; i < 100; i++) { const m = lo + (hi - lo) / 2; if (tcdf(m, df) < tp) lo = m; else hi = m; } return sign * (lo + (hi - lo) / 2); }
+function qF(p, d1, d2) { if (!(p > 0 && p < 1) || !validDf(d1) || !validDf(d2)) return NaN; let lo = 0, hi = 1; while (hi < 1e12 && 1 - pF(hi, d1, d2) < p) hi *= 2; for (let i = 0; i < 110; i++) { const m = lo + (hi - lo) / 2; if (1 - pF(m, d1, d2) < p) lo = m; else hi = m; } return lo + (hi - lo) / 2; }
 function nT(d, paired, a = 0.05, pw = 0.8) { d = Math.abs(d); if (!(d >= 0.05)) return null; let n = (paired ? 1 : 2) * ((qnorm(1 - a / 2) + qnorm(pw)) / d) ** 2; for (let i = 0; i < 25; i++) { const df = Math.max(1, paired ? n - 1 : 2 * n - 2); n = (paired ? 1 : 2) * ((qt(1 - a / 2, df) + qt(pw, df)) / d) ** 2; } return Math.max(2, Math.ceil(n)); }
 function nR(r, a = 0.05, pw = 0.8) { r = Math.abs(r); if (!(r >= 0.05 && r < 1)) return null; return Math.ceil(((qnorm(1 - a / 2) + qnorm(pw)) / Math.atanh(r)) ** 2 + 3); }
 
@@ -1213,10 +1227,13 @@ function anovaCore(groups) {
 }
 function levene(groups) { return anovaCore(groups.map(g => { const md = quant(g, .5); return g.map(x => Math.abs(x - md)); })); }
 function welchAnova(groups) {
-  const k = groups.length; const w = groups.map(g => g.length / vari(g)); const W = sum(w);
+  const k = groups.length;
+  if (k < 2 || groups.some(g => g.length < 2 || !(vari(g) > 0))) return { F: NaN, df1: Math.max(1, k - 1), df2: NaN, p: NaN, reason: "至少一組組內無變異" };
+  const w = groups.map(g => g.length / vari(g)); const W = sum(w);
   const ms = groups.map(mean); const xw = sum(ms.map((m, i) => w[i] * m)) / W;
   const A = sum(ms.map((m, i) => w[i] * (m - xw) ** 2)) / (k - 1);
   const tmp = sum(groups.map((g, i) => (1 - w[i] / W) ** 2 / (g.length - 1)));
+  if (!(tmp > 0)) return { F: NaN, df1: k - 1, df2: NaN, p: NaN };
   const B = 1 + 2 * (k - 2) / (k * k - 1) * tmp; const F = A / B, df1 = k - 1, df2 = (k * k - 1) / (3 * tmp);
   return { F, df1, df2, p: pF(F, df1, df2) };
 }
@@ -1429,15 +1446,19 @@ const magEta = e => (e < 0.01 ? "微小" : e < 0.06 ? "小" : e < 0.14 ? "中等
 const nowTime = () => { const d = new Date(); return d.toTimeString().slice(0, 5); };
 
 /* ------------------------------------------------------------------ state & data */
-const S = { rows: [], vars: [], source: "", log: [], results: [], seq: 0, teach: true, missCodes: new Set(), ranges: {}, hdrNotes: [] };
+const ROW_ID = Symbol("rowId");
+const mkRow = id => { const o = Object.create(null); o[ROW_ID] = id; return o; };
+const ridOf = r => (r && r[ROW_ID]) || "";
+const S = { rows: [], vars: [], source: "", log: [], results: [], seq: 0, teach: true, missCodes: new Set(), colMiss: new Map(), ranges: Object.create(null), hdrNotes: [], datasetRev: 0 };
 const isMiss = v => v == null || /^(|na|n\/a|nan|null|\.)$/i.test(String(v).trim()) || S.missCodes.has(String(v).trim());
+const isMissAt = (col, v) => isMiss(v) || !!(S.colMiss.get(col) && S.colMiss.get(col).has(String(v).trim()));
 const varType = n => (S.vars.find(v => v.name === n) || {}).type;
 const numVars = () => S.vars.filter(v => v.type === "num").map(v => v.name);
 const catVars = () => S.vars.filter(v => v.type === "cat").map(v => v.name);
-function okVal(n, v) { if (isMiss(v)) return false; return varType(n) === "num" ? isFinite(+v) : true; }
+function okVal(n, v) { if (isMissAt(n, v)) return false; return varType(n) === "num" ? isFinite(+v) : true; }
 const cases = names => S.rows.filter(r => names.every(n => okVal(n, r[n])));
 function levels(n, rows = S.rows) {
-  const u = [...new Set(rows.map(r => r[n]).filter(v => !isMiss(v)))];
+  const u = [...new Set(rows.map(r => r[n]).filter(v => !isMissAt(n, v)))];
   const allNum = u.every(v => isFinite(+v));
   return u.sort((a, b) => (allNum ? a - b : a.localeCompare(b, "zh-Hant")));
 }
@@ -1472,13 +1493,13 @@ function loadArray(arr, source, decComma = false) {
   arr = arr.filter(r => r.some(x => String(x ?? "").trim() !== ""));
   if (arr.length < 2) throw new Error("找不到資料。請確認第一列是變數名稱，下面至少有一列資料。");
   const width = Math.max(...arr.map(r => r.length));
-  const seen = {}, hdr = []; const names = Array.from({ length: width }, (_, i) => { const orig = String(arr[0][i] ?? "").trim(), base = orig || "V" + (i + 1); let n = base, k = 2; while (seen[n]) n = base + "_" + k++; seen[n] = 1;
+  const seen = new Set(), hdr = []; const names = Array.from({ length: width }, (_, i) => { const orig = String(arr[0][i] ?? "").trim(), base = orig || "V" + (i + 1); let n = base, k = 2; while (seen.has(n)) n = base + "_" + k++; seen.add(n);
     if (!orig) hdr.push({ sev: "info", v: n, title: "欄位沒有名稱", text: `第 ${i + 1} 欄的第一列是空白，已自動命名為「${esc(n)}」。若這欄有資料，請在原始檔補上變數名稱。` });
     else if (n !== base) hdr.push({ sev: "warn", v: n, title: "變數名稱重複", text: `有兩欄都叫「${esc(base)}」，第二個已改名為「${esc(n)}」。請確認不是重複貼上的欄位。` });
     return n; });
   if (arr[0].filter(x => String(x ?? "").trim() !== "").length >= 2 && arr[0].every(x => { const t = String(x ?? "").trim(); return t === "" || isFinite(+t); })) hdr.push({ sev: "bad", v: "", title: "第一列看起來是資料", text: "第一列全部是數字，看起來不是變數名稱。網站把第一列當成變數名稱，所以第一筆資料不見了。請在原始檔最上面加一列變數名稱後重新匯入。" });
-  S.rows = arr.slice(1).map((r, k) => { const o = { __id: "b" + k }; names.forEach((n, i) => o[n] = String(r[i] ?? "").trim()); return o; });
-  S.missCodes = new Set(); S.previewLimit = 100; S.ranges = {}; S.hdrNotes = hdr; S.healthAll = false; const mc = $("#miss-codes"); if (mc) mc.value = "";
+  S.rows = arr.slice(1).map((r, k) => { const o = mkRow("b" + k); names.forEach((n, i) => o[n] = String(r[i] ?? "").trim()); return o; });
+  S.missCodes = new Set(); S.colMiss = new Map(); S.previewLimit = 100; S.ranges = Object.create(null); S.hdrNotes = hdr; S.healthAll = false; S.datasetRev++; if (typeof BIO !== "undefined") { BIO.formRev = -1; } const mc = $("#miss-codes"); if (mc) mc.value = "";
   if (TEAM.pid && !TEAM.loading) { TEAM.dirty = true; setTimeout(renderTeam, 0); }
   S.vars = names.map(n => ({ name: n, type: inferType(n) }));
   S.source = source;
@@ -1486,9 +1507,20 @@ function loadArray(arr, source, decComma = false) {
   refreshAll();
 }
 function toCSV() {
-  const q = v => (/[",\n]/.test(v) ? '"' + String(v).replace(/"/g, '""') + '"' : v);
+  const q = v => (/[",\n\r]/.test(v) ? '"' + String(v).replace(/"/g, '""') + '"' : v);
   const names = S.vars.map(v => v.name);
-  return [names.map(q).join(","), ...S.rows.map(r => names.map(n => (isMiss(r[n]) ? "" : q(r[n] ?? ""))).join(","))].join("\n");
+  return [names.map(q).join(","), ...S.rows.map(r => names.map(n => (isMissAt(n, r[n]) ? "" : q(r[n] ?? ""))).join(","))].join("\n");
+}
+function csvSafeCell(v, isNum = false) {
+  const s = String(v ?? "");
+  const numeric = isNum && /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(s.trim()) && Number.isFinite(Number(s));
+  const lead = s.normalize("NFKC").replace(/^[\s\u0000-\u0020\u007f\u200b-\u200f\u202a-\u202e\u2060-\u206f]*/, "");
+  const out = !numeric && (/^[=+@-]/.test(lead) || /^[\t\r\n]/.test(s)) ? "'" + s : s;
+  return /[",\n\r]/.test(out) ? '"' + out.replace(/"/g, '""') + '"' : out;
+}
+function toSpreadsheetCSV() {
+  const names = S.vars.map(v => v.name);
+  return [names.map(n => csvSafeCell(n, false)).join(","), ...S.rows.map(r => names.map(n => (isMissAt(n, r[n]) ? "" : csvSafeCell(r[n] ?? "", varType(n) === "num"))).join(","))].join("\n");
 }
 function fingerprint() { const s = toCSV(); let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return h.toString(16).padStart(8, "0"); }
 function sampleCSV() {
@@ -1512,10 +1544,15 @@ function sampleCSV() {
 }
 
 /* ------------------------------------------------------------------ code generation helpers */
-const rq = n => "`" + n + "`";
-const pq = n => JSON.stringify(n);
-const QQ = n => `Q(${JSON.stringify(n)})`;
-const sn = n => `'${n}'n`;
+const stripCtrl = s => String(s ?? "").replace(/[\u0000-\u001f\u007f]/g, " ");
+const cmtLines = (s, pre) => String(s ?? "").split(/\r\n|[\r\n\u2028\u2029]/).map(l => pre + l.replace(/[\u0000-\u001f\u007f]/g, " ")).join("\n");
+const rq = n => "`" + stripCtrl(n).replace(/[\\`]/g, "\\$&") + "`";
+const pq = n => JSON.stringify(String(n ?? ""));
+const QQ = n => `Q(${JSON.stringify(String(n ?? ""))})`;
+const sn = n => `'${stripCtrl(n).replace(/'/g, "''").replace(/[%&]/g, "_")}'n`;
+const spssStr = s => `'${stripCtrl(s).replace(/'/g, "''")}'`;
+const spssId = n => { const s = stripCtrl(n).trim(); return /^[\p{L}_][\p{L}\p{N}_.$@#]*$/u.test(s) ? s : "v_" + s.replace(/[^\p{L}\p{N}_]/gu, "_"); };
+const stataStr = s => JSON.stringify(stripCtrl(s).replace(/[$`]/g, "_"));
 const R0 = 'd <- read.csv("data.csv", fileEncoding = "UTF-8", check.names = FALSE)';
 const P0 = 'import pandas as pd\nfrom scipy import stats\nd = pd.read_csv("data.csv")';
 const SAS0 = 'options validvarname=any;\nproc import datafile="data.csv" out=d dbms=csv replace; getnames=yes; run;';
@@ -1525,7 +1562,7 @@ const TEACH = {
   desc: { what: "用少數數字摘要資料的中心、分散與形狀。任何推論分析之前都應先做。", when: "剛拿到資料、檢查輸入錯誤、撰寫樣本特性表時。", read: ["平均數與中位數差很多，代表分布偏斜或有極端值，此時中位數與四分位距較能代表資料。", "偏態絕對值大於 1、峰度絕對值大於 2，表示明顯偏離常態。", "缺失值超過 5% 時，應說明原因並考慮多重插補。"], traps: ["只報平均數，不報標準差與樣本數。", "沒先看圖就直接檢定，漏掉輸入錯誤，例如年齡 999。"] },
   ttest: { what: "比較兩組不同受試者的平均數，差異是否大於抽樣誤差能解釋的範圍。", when: "依變數為數值、分組剛好兩組，且兩組是不同的人。", read: ["本站預設 Welch t 檢定，不假設兩組變異數相等。變異數相等時它與 Student t 幾乎相同，不等時更可靠。", "p 值只回答差異是否可能來自抽樣誤差；差異大小請看 Hedges' g 與信賴區間。", "g 約 0.2 為小、0.5 為中、0.8 為大效果，但應以領域標準為準。"], traps: ["把 p > .05 解讀為「兩組相同」。未達顯著只代表證據不足。", "同一群人的前後測誤用獨立樣本，應改用成對樣本 t 檢定。", "多組資料兩兩做 t 檢定，型一錯誤會膨脹。"] },
   paired: { what: "比較同一批受試者兩次測量的平均差異，例如前測與後測。", when: "兩個數值欄位來自同一個人或配對的對象。", read: ["檢定的是差異分數的平均是否為 0，因此常態假設針對差異分數，而不是原始分數。", "效果量 d_z = 平均差異 ÷ 差異分數的標準差。", "差異分數明顯不常態且樣本小時，改看 Wilcoxon 符號等級檢定。"], traps: ["把兩次測量當成獨立樣本，會高估誤差、降低檢定力。", "忽略練習效果或趨中迴歸，誤把前後差異歸因於介入。"] },
-  anova: { what: "一次比較三組以上的平均數，避免兩兩 t 檢定造成型一錯誤膨脹。", when: "依變數為數值、分組變數有三組以上。", read: ["F 顯著只表示至少有一組不同；哪幾組不同要看事後比較。", "本站事後比較採 Holm 校正的兩兩 Welch t 檢定；R 的 TukeyHSD 結果會略有不同。", "ω² 比 η² 偏誤小，約 .01 小、.06 中、.14 大。", "變異數不相等時，請以 Welch ANOVA 為準。"], traps: ["F 不顯著卻仍去找兩兩差異。", "事後比較沒有做多重比較校正。"] },
+  anova: { what: "一次比較三組以上的平均數，避免兩兩 t 檢定造成型一錯誤膨脹。", when: "依變數為數值、分組變數有三組以上。", read: ["F 顯著只表示至少有一組不同；哪幾組不同要看事後比較。", "本站依變異數同質性自動選用 Tukey HSD（等變異）或 Games-Howell（不等變異），並附 Holm 校正兩兩 Welch t 供對照；資料不常態則採 Holm 校正 Mann-Whitney。", "ω² 比 η² 偏誤小，約 .01 小、.06 中、.14 大。", "變異數不相等時，請以 Welch ANOVA 為準。"], traps: ["F 不顯著卻仍去找兩兩差異。", "事後比較沒有做多重比較校正。"] },
   chisq: { what: "檢定兩個類別變數是否有關聯：比較觀察次數與「兩者無關」時的期望次數。", when: "兩個變數都是類別，例如性別與是否通過。", read: ["期望次數小於 5 的格子超過 20% 時，卡方近似不準；2×2 表改看 Fisher 精確檢定。", "Cramér's V 表示關聯強度；調整後殘差絕對值大於 1.96 的格子是關聯的主要來源。", "R 的 chisq.test 在 2×2 表預設做 Yates 校正，與本站未校正的值不同。"], traps: ["輸入百分比而不是次數。", "同一個人被算進多個格子，違反獨立性。"] },
   corr: { what: "衡量兩個數值變數一起變動的方向與強度。", when: "想知道兩個連續變數是否有關，不區分誰影響誰。", read: ["Pearson r 只衡量線性關係；Spearman ρ 以等級計算，對極端值較穩健。", "|r| 約 .1 弱、.3 中、.5 強。", "一定要看散佈圖：相同的 r 可能來自完全不同形狀的資料。"], traps: ["相關不等於因果，可能有第三變數同時影響兩者。", "一個極端值就能製造或掩蓋相關。"] },
   linreg: { what: "用一個或多個預測變數解釋數值結果，估計每個變數在其他變數固定時的效果。", when: "想同時考慮多個因素，或需要預測。", read: ["B 是原始單位的效果；β 是標準化係數，可比較數值預測變數的相對重要性。", "類別預測變數會自動轉成虛擬變數，係數代表相對於參照組的差異。", "VIF 大於 5 要留意，大於 10 表示嚴重共線性。", "殘差應近似常態、變異數一致（Breusch-Pagan 檢定）。"], traps: ["R² 高不代表模型正確或具因果意義。", "用逐步迴歸挑變數後仍照常解讀 p 值。", "樣本太少：每個預測變數至少約 10 到 20 筆資料。"] },
@@ -1569,7 +1606,7 @@ function svgHist(a, name) {
   cnt.forEach((c, i) => { const x0 = xs(lo + i * w), x1 = xs(lo + (i + 1) * w); o += `<rect x="${(x0 + 0.5).toFixed(1)}" y="${ys(c).toFixed(1)}" width="${Math.max(0.5, x1 - x0 - 1).toFixed(1)}" height="${(ys(0) - ys(c)).toFixed(1)}" fill="var(--c1)" fill-opacity=".28" stroke="var(--c1)" stroke-opacity=".6"/>`; });
   let d = ""; for (let i = 0; i <= 80; i++) { const x = lo + (hi - lo) * i / 80; d += (i ? "L" : "M") + xs(x).toFixed(1) + " " + ys(pdf(x)).toFixed(1); }
   o += `<path d="${d}" fill="none" stroke="var(--c2)" stroke-width="2"/>`;
-  o += `<text class="ttl" x="${(m.l + W - m.r) / 2}" y="${H - 6}" text-anchor="middle">${esc(name)}（橘線為對應的常態曲線）</text></svg>`;
+  o += `<text class="ttl" x="${(m.l + W - m.r) / 2}" y="${H - 6}" text-anchor="middle">${esc(name)}（強調色曲線為對應的常態分布）</text></svg>`;
   return o;
 }
 function svgQQ(a, name) {
@@ -1629,15 +1666,31 @@ function svgStack(O, la, lb, an, bn) {
 }
 function svgForest(items, xlabel) {
   const W = 560, rowH = 28, m = { l: 150, r: 18, t: 10, b: 40 }, H = m.t + m.b + items.length * rowH;
-  const vals = items.flatMap(it => [it.lo, it.hi]).filter(isFinite).map(Math.log);
-  let lo = Math.min(...vals, 0), hi = Math.max(...vals, 0); if (hi - lo < 0.5) { lo -= 0.25; hi += 0.25; }
-  const xs = v => m.l + (Math.log(v) - lo) / (hi - lo) * (W - m.l - m.r);
-  const tks = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20].filter(v => Math.log(v) >= lo - 1e-9 && Math.log(v) <= hi + 1e-9);
+  const safeLog = (v, fb) => (Number.isFinite(v) && v > 0 ? Math.log(v) : fb);
+  const norm = items.map(it => {
+    const est = Number.isFinite(it.logEst) ? it.logEst : safeLog(it.est, NaN);
+    const llo = Number.isFinite(it.logLo) ? it.logLo : safeLog(it.lo, Number.isFinite(est) ? Math.max(-8, est - 4) : NaN);
+    const lhi = Number.isFinite(it.logHi) ? it.logHi : safeLog(it.hi, Number.isFinite(est) ? Math.min(8, est + 4) : NaN);
+    return { ...it, _est: est, _lo: llo, _hi: lhi };
+  });
+  const vals = norm.flatMap(it => [it._lo, it._hi, it._est]).filter(v => Number.isFinite(v) && Math.abs(v) <= 8);
+  let lo = Math.min(...vals, -0.5, 0), hi = Math.max(...vals, 0.5, 0); if (hi - lo < 0.5) { lo -= 0.25; hi += 0.25; }
+  const xsLog = lv => m.l + (Math.min(hi, Math.max(lo, lv)) - lo) / (hi - lo) * (W - m.l - m.r);
+  const xs = v => xsLog(Math.log(v));
+  const tks = [0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50].filter(v => Math.log(v) >= lo - 1e-9 && Math.log(v) <= hi + 1e-9);
   let o = svgOpen(W, H, "勝算比森林圖");
-  tks.forEach(v => o += `<line class="grid" x1="${xs(v)}" x2="${xs(v)}" y1="${m.t}" y2="${H - m.b}"/><text class="tk" x="${xs(v)}" y="${H - m.b + 15}" text-anchor="middle">${v}</text>`);
-  o += `<line x1="${xs(1)}" x2="${xs(1)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--muted)" stroke-dasharray="3 3"/>`;
-  items.forEach((it, i) => { const y = m.t + i * rowH + rowH / 2, sig = it.lo > 1 || it.hi < 1, c = sig ? "var(--c1)" : "var(--muted)"; o += `<text class="lbl" x="${m.l - 8}" y="${y + 4}" text-anchor="end">${esc(it.name.slice(0, 14))}</text><line x1="${xs(Math.max(it.lo, Math.exp(lo)))}" x2="${xs(Math.min(it.hi, Math.exp(hi)))}" y1="${y}" y2="${y}" stroke="${c}" stroke-width="2"/><circle cx="${xs(it.est)}" cy="${y}" r="5" fill="${c}"/>`; });
-  return o + `<text class="ttl" x="${(m.l + W - m.r) / 2}" y="${H - 6}" text-anchor="middle">${xlabel}</text></svg>`;
+  tks.forEach(v => o += `<line class="grid" x1="${xs(v).toFixed(1)}" x2="${xs(v).toFixed(1)}" y1="${m.t}" y2="${H - m.b}"/><text class="tk" x="${xs(v).toFixed(1)}" y="${H - m.b + 15}" text-anchor="middle">${v}</text>`);
+  o += `<line x1="${xs(1).toFixed(1)}" x2="${xs(1).toFixed(1)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--muted)" stroke-dasharray="3 3"/>`;
+  norm.forEach((it, i) => {
+    const y = m.t + i * rowH + rowH / 2, ok = Number.isFinite(it._est) && Number.isFinite(it._lo) && Number.isFinite(it._hi);
+    const sig = ok && (it._lo > 0 || it._hi < 0), c = sig ? "var(--c1)" : "var(--muted)";
+    o += `<text class="lbl" x="${m.l - 8}" y="${y + 4}" text-anchor="end">${esc(it.name.slice(0, 14))}</text>`;
+    if (!ok) { o += `<text class="tk" x="${xs(1).toFixed(1)}" y="${y + 4}" text-anchor="middle">無法估計</text>`; return; }
+    o += `<line x1="${xsLog(it._lo).toFixed(1)}" x2="${xsLog(it._hi).toFixed(1)}" y1="${y}" y2="${y}" stroke="${c}" stroke-width="2"/>`;
+    if (it._est >= lo && it._est <= hi) o += `<circle cx="${xsLog(it._est).toFixed(1)}" cy="${y}" r="5" fill="${c}"/>`;
+    else o += `<text class="tk" x="${xsLog(it._est).toFixed(1)}" y="${y + 4}" text-anchor="${it._est > hi ? "end" : "start"}">${it._est > hi ? "▶" : "◀"}</text>`;
+  });
+  return o + `<text class="ttl" x="${(m.l + W - m.r) / 2}" y="${H - 6}" text-anchor="middle">${esc(xlabel)}</text></svg>`;
 }
 function svgMeans(labels, est, lo, hi, raw, yname) {
   const W = 560, H = 270, m = { l: 48, r: 14, t: 30, b: 40 };
@@ -1830,15 +1883,15 @@ const RUN = {
     const relT = tbl(["因素", "題數", "McDonald's " + I("ω"), "AVE", "√AVE"], fstat.map(f => [esc(f.name), f.k, fr(f.omega), fr(f.ave), fr(Math.sqrt(f.ave))]), { cap: "組成信度與收斂效度" });
     const tables = [fitT, loadT, relT]; if (corrRows.length) tables.push(tbl(["因素", "因素相關 " + I("φ"), "HTMT", "Fornell–Larcker"], corrRows, { cap: "區辨效度", note: "HTMT < .85，且 √AVE 大於因素相關時，視為具區辨效度。" }));
     const apa = `以最大概似法進行驗證性因素分析（${I("N")} = ${N}），${M} 因素模型的適配${levelTxt}${df > 0 ? `，${I("χ")}²(${df}) = ${fx(chi)}, ${pEq(pchi)}, CFI = ${fr(cfi)}, TLI = ${fr(tli)}, RMSEA = ${fr(rmsea)}, 90% CI [${fr(rmLo)}, ${fr(rmHi)}], SRMR = ${fr(srmr)}` : ""}。標準化因素負荷量介於 ${fr(Math.min(...std))} 至 ${fr(Math.max(...std))}；${fstat.map(f => `${esc(f.name)}的 McDonald's ${I("ω")} = ${fr(f.omega)}、AVE = ${fr(f.ave)}`).join("；")}。`;
-    const lav = facs.map((f, k) => `  F${k + 1} =~ ${f.items.join(" + ")}   # ${f.name}`).join("\n");
+    const lav = facs.map((f, k) => `  F${k + 1} =~ ${f.items.map(spssId).join(" + ")}   # ${stripCtrl(f.name)}`).join("\n");
     return {
       title: `驗證性因素分析：${facs.map(f => f.name).join("、")}`, vars: all, headline: `${M} 因素模型的適配${levelTxt}${df > 0 ? `（CFI = ${fr(cfi)}、RMSEA = ${fr(rmsea)}、SRMR = ${fr(srmr)}）` : ""}。${neg.length ? `「${neg.map(esc).join("、")}」負荷量為負，疑似反向題。` : ""}`,
-      n: N, checks, tables, charts: [fig(svgItemR(all, std, 0.5, "標準化因素負荷量"), "虛線為 .50 參考線；紅色為負值（疑似反向題），橘色為低於 .50。")], apa, teach: "cfa",
+      n: N, checks, tables, charts: [fig(svgItemR(all, std, 0.5, "標準化因素負荷量"), "虛線為 .50 參考線；警告色為負值（疑似反向題），次強調色為低於 .50。")], apa, teach: "cfa",
       code: {
-        R: `library(lavaan)\nmodel <- '\n${lav}\n'\nfit <- cfa(model, data = d, std.lv = TRUE, missing = "listwise")\nsummary(fit, fit.measures = TRUE, standardized = TRUE)\nfitMeasures(fit, c("chisq", "df", "cfi", "tli", "rmsea", "rmsea.ci.lower", "rmsea.ci.upper", "srmr"))\nsemTools::compRelSEM(fit)   # McDonald's ω\nsemTools::AVE(fit)\nsemTools::htmt(model, data = d)`,
-        Python: `import semopy\ndesc = """\n${facs.map((f, k) => `F${k + 1} =~ ${f.items.join(" + ")}`).join("\n")}\n"""\nm = semopy.Model(desc)\nm.fit(d[[${all.map(pq).join(", ")}]].dropna())\nprint(semopy.calc_stats(m).T)\nprint(m.inspect(std_est=True))`,
+        R: `library(lavaan)\nmodel <- ${pq(lav)}\nfit <- cfa(model, data = d, std.lv = TRUE, missing = "listwise")\nsummary(fit, fit.measures = TRUE, standardized = TRUE)\nfitMeasures(fit, c("chisq", "df", "cfi", "tli", "rmsea", "rmsea.ci.lower", "rmsea.ci.upper", "srmr"))\nsemTools::compRelSEM(fit)   # McDonald's ω\nsemTools::AVE(fit)\nsemTools::htmt(model, data = d)`,
+        Python: `import semopy\ndesc = ${pq(facs.map((f, k) => `F${k + 1} =~ ${f.items.map(spssId).join(" + ")}`).join("\n"))}\nm = semopy.Model(desc)\nm.fit(d[[${all.map(pq).join(", ")}]].dropna())\nprint(semopy.calc_stats(m).T)\nprint(m.inspect(std_est=True))`,
         SPSS: `* SPSS Statistics 本身沒有驗證性因素分析。\n* 請使用 IBM SPSS AMOS（圖形介面），或改用 R lavaan、Stata sem。`,
-        Stata: `sem ${facs.map((f, k) => `(F${k + 1} -> ${f.items.join(" ")})`).join(" ")}, latent(${facs.map((_, k) => `F${k + 1}`).join(" ")}) standardized\nestat gof, stats(all)\n* F1 = ${facs.map((f, k) => `F${k + 1}：${f.name}`).join("，")}`,
+        Stata: `sem ${facs.map((f, k) => `(F${k + 1} -> ${f.items.map(spssId).join(" ")})`).join(" ")}, latent(${facs.map((_, k) => `F${k + 1}`).join(" ")}) standardized\nestat gof, stats(all)\n${cmtLines(facs.map((f, k) => `F${k + 1}：${f.name}`).join("，"), "* ")}`,
         SAS: `proc calis data=d method=ml;\n  factor\n${facs.map((f, k) => `    F${k + 1} ===> ${f.items.map(sn).join(" ")}`).join(",\n")};\n  pvar ${facs.map((_, k) => `F${k + 1} = 1.`).join(", ")};\n  fitindex on(only)=[chisq df probchi cfi rmsea srmr];\nrun;`
       }
     };
@@ -1988,11 +2041,11 @@ const RUN = {
       headline = `資料偏離常態，以 Mann-Whitney U 為主要結果：兩組${sig ? "有" : "沒有"}顯著差異。`;
     }
     return {
-      title: `獨立樣本 t 檢定：${y} × ${g}`, vars: [y, g], headline, n: rows.length, checks, tables: [desc, tests], charts: [fig(svgGroups([a, b], lv, y), "箱形圖顯示中位數與四分位距；黑色菱形與線段為平均數及 95% 信賴區間；紅點為極端值。")], apa, teach: "ttest", plan: planLine(nT(es.g, false), `g = ${fx(es.g)}`, "每組"),
+      title: `獨立樣本 t 檢定：${y} × ${g}`, vars: [y, g], headline, n: rows.length, checks, tables: [desc, tests], charts: [fig(svgGroups([a, b], lv, y), "箱形圖顯示中位數與四分位距；實心菱形與誤差線為平均數及 95% 信賴區間；紅點為極端值。")], apa, teach: "ttest", plan: planLine(nT(es.g, false), `g = ${fx(es.g)}`, "每組"),
       code: {
         R: `t.test(${rq(y)} ~ ${rq(g)}, data = d, var.equal = FALSE)  # Welch（本站預設）\nwilcox.test(${rq(y)} ~ ${rq(g)}, data = d, exact = FALSE, correct = TRUE)\ncar::leveneTest(${rq(y)} ~ factor(${rq(g)}), data = d, center = median)\neffectsize::hedges_g(${rq(y)} ~ ${rq(g)}, data = d)`,
         Python: `a = d.loc[d[${pq(g)}] == ${pq(lv[0])}, ${pq(y)}].dropna()\nb = d.loc[d[${pq(g)}] == ${pq(lv[1])}, ${pq(y)}].dropna()\nprint(stats.ttest_ind(a, b, equal_var=False))  # Welch\nprint(stats.mannwhitneyu(a, b, alternative="two-sided"))\nprint(stats.levene(a, b, center="median"))\nimport pingouin as pg\nprint(pg.compute_effsize(a, b, eftype="hedges"))`,
-        SPSS: `T-TEST GROUPS=${g}('${lv[0]}' '${lv[1]}')\n  /VARIABLES=${y}\n  /ES DISPLAY(TRUE)\n  /CRITERIA=CI(.95).\nNPAR TESTS /M-W=${y} BY ${g}('${lv[0]}' '${lv[1]}').\n* SPSS 的 Levene 以平均數為中心，數值會與本站（中位數）略有不同.`,
+        SPSS: `T-TEST GROUPS=${spssId(g)}(${spssStr(lv[0])} ${spssStr(lv[1])})\n  /VARIABLES=${spssId(y)}\n  /ES DISPLAY(TRUE)\n  /CRITERIA=CI(.95).\nNPAR TESTS /M-W=${spssId(y)} BY ${spssId(g)}(${spssStr(lv[0])} ${spssStr(lv[1])}).\n* SPSS 的 Levene 以平均數為中心，數值會與本站（中位數）略有不同.`,
         Stata: `encode ${g}, generate(${g}_n)\nttest ${y}, by(${g}_n) unequal\nranksum ${y}, by(${g}_n)\nesize twosample ${y}, by(${g}_n) hedgesg\nrobvar ${y}, by(${g}_n)  // W50 即中位數版 Levene`,
         SAS: `proc ttest data=d cochran;\n  class ${sn(g)}; var ${sn(y)};\nrun;\nproc npar1way data=d wilcoxon;\n  class ${sn(g)}; var ${sn(y)};\nrun;`
       }
@@ -2045,11 +2098,11 @@ const RUN = {
       outlierCheck(G.flat(), y)];
     const ns = G.map(x => x.length); if (Math.max(...ns) / Math.min(...ns) > 1.5) checks.push({ s: "info", name: "各組人數", text: `各組人數不平衡（${ns.join("、")}），對變異數不相等更敏感，建議看 Welch ANOVA。` });
     const desc = tbl(["組別", I("n"), I("M"), I("SD"), I("Mdn"), "95% CI"], G.map((x, i) => { const c = meanCI(x); return [esc(lv[i]), x.length, fx(mean(x)), fx(sd(x)), fx(quant(x, .5)), `[${fx(c[0])}, ${fx(c[1])}]`]; }), { cap: `各組${esc(y)}描述統計` });
-    const primary = nonpar ? "kw" : uneq ? "welch" : "f";
+    const primary = nonpar ? "kw" : (uneq && isFinite(Wl.p)) ? "welch" : "f";
     const tag = k => (primary === k ? ' <span class="pill main">主要結果</span>' : "");
     const tests = tbl(["檢定", "統計量", I("df"), I("p"), "效果量"], [
       { cells: [`傳統 ANOVA${tag("f")}`, `${I("F")} = ${fx(A.F)}`, `${A.df1}, ${A.df2}`, fp(A.p), `${I("ω")}² = ${fr(om2)}，${I("η")}² = ${fr(eta2)}`], cls: primary === "f" ? "hl" : "" },
-      { cells: [`Welch ANOVA${tag("welch")}`, `${I("F")} = ${fx(Wl.F)}`, `${Wl.df1}, ${fx(Wl.df2, 1)}`, fp(Wl.p), "—"], cls: primary === "welch" ? "hl" : "" },
+      { cells: [`Welch ANOVA${tag("welch")}`, isFinite(Wl.F) ? `${I("F")} = ${fx(Wl.F)}` : (Wl.reason || "無法估計"), isFinite(Wl.df2) ? `${Wl.df1}, ${fx(Wl.df2, 1)}` : "—", fp(Wl.p), "—"], cls: primary === "welch" ? "hl" : "" },
       { cells: [`Kruskal-Wallis${tag("kw")}`, `${I("H")} = ${fx(kw.H)}`, kw.df, fp(kw.p), `${I("ε")}² = ${fr(kw.eps2)}`], cls: primary === "kw" ? "hl" : "" }
     ], { cap: "整體檢定", leftCols: [1] });
     const pairs = []; for (let i = 0; i < G.length; i++) for (let j = i + 1; j < G.length; j++) pairs.push([i, j]);
@@ -2066,7 +2119,7 @@ const RUN = {
     const means = G.map((x, i) => `${esc(lv[i])} ${fx(mean(x), 1)}`).join("、");
     return {
       title: `單因子變異數分析：${y} × ${g}`, vars: [y, g], headline: sig ? `各${esc(g)}的${esc(y)}有顯著差異（平均：${means}）${sigPairs.length ? "；" + sigPairs.join("；").replace(/（<i>p<\/i>[^）]*）/g, "") : ""}。` : `各${esc(g)}的${esc(y)}沒有顯著差異（平均：${means}）。`,
-      n: rows.length, checks, tables: [desc, tests, ph], charts: [fig(svgGroups(G, lv, y), "箱形圖顯示中位數與四分位距；黑色菱形與線段為平均數及 95% 信賴區間；紅點為極端值。")], apa, teach: "anova",
+      n: rows.length, checks, tables: [desc, tests, ph], charts: [fig(svgGroups(G, lv, y), "箱形圖顯示中位數與四分位距；實心菱形與誤差線為平均數及 95% 信賴區間；紅點為極端值。")], apa, teach: "anova",
       code: {
         R: `d[[${pq(g)}]] <- factor(d[[${pq(g)}]])\nm <- aov(${rq(y)} ~ ${rq(g)}, data = d); summary(m)\noneway.test(${rq(y)} ~ ${rq(g)}, data = d, var.equal = FALSE)  # Welch\nTukeyHSD(m)  # 事後比較：變異數相等時\nrstatix::games_howell_test(d, ${rq(y)} ~ ${rq(g)})  # 事後比較：變異數不相等時\npairwise.t.test(d[[${pq(y)}]], d[[${pq(g)}]], p.adjust.method = "holm", pool.sd = FALSE)  # Holm 對照\nkruskal.test(${rq(y)} ~ ${rq(g)}, data = d)\ncar::leveneTest(${rq(y)} ~ ${rq(g)}, data = d, center = median)\neffectsize::omega_squared(m)`,
         Python: `import pingouin as pg\nprint(pg.anova(data=d, dv=${pq(y)}, between=${pq(g)}, effsize="n2"))\nprint(pg.welch_anova(data=d, dv=${pq(y)}, between=${pq(g)}))\nprint(pg.pairwise_tukey(data=d, dv=${pq(y)}, between=${pq(g)}))  # 變異數相等時\nprint(pg.pairwise_gameshowell(data=d, dv=${pq(y)}, between=${pq(g)}))  # 變異數不相等時\nprint(pg.kruskal(data=d, dv=${pq(y)}, between=${pq(g)}))`,
@@ -2131,7 +2184,7 @@ const RUN = {
     const r = pearson(X, Y), rt = corrTest(r, n), ci = fisherCI(r, n), rho = pearson(ranks(X), ranks(Y)), st = corrTest(rho, n);
     const nx = normCheck(X, x), ny = normCheck(Y, y), ox = iqrOut(X).length, oy = iqrOut(Y).length;
     const nonpar = nx.fail || ny.fail || ox + oy > 0;
-    const checks = [nx, ny, ox + oy ? { s: "warn", name: "極端值", text: `${x} 有 ${ox} 個、${y} 有 ${oy} 個極端值。Pearson r 對極端值敏感，已以 Spearman ρ 為主要結果。` } : { s: "ok", name: "極端值", text: "沒有超出 1.5 倍四分位距的值。" }, { s: "info", name: "線性關係", text: "請看散佈圖確認是否為直線關係；曲線關係會讓 r 低估關聯。" }];
+    const checks = [nx, ny, ox + oy ? { s: "warn", name: "極端值", text: `${esc(x)} 有 ${ox} 個、${esc(y)} 有 ${oy} 個極端值。Pearson r 對極端值敏感，已以 Spearman ρ 為主要結果。` } : { s: "ok", name: "極端值", text: "沒有超出 1.5 倍四分位距的值。" }, { s: "info", name: "線性關係", text: "請看散佈圖確認是否為直線關係；曲線關係會讓 r 低估關聯。" }];
     const tests = tbl(["係數", "值", I("df"), I("p"), "95% CI"], [
       { cells: [`Pearson ${I("r")}${!nonpar ? ' <span class="pill main">主要結果</span>' : ""}`, fr(r), rt.df, fp(rt.p), `[${fr(ci[0])}, ${fr(ci[1])}]`], cls: nonpar ? "" : "hl" },
       { cells: [`Spearman ${I("ρ")}${nonpar ? ' <span class="pill main">主要結果</span>' : ""}`, fr(rho), st.df, fp(st.p), (() => { const c = fisherCI(rho, n); return `[${fr(c[0])}, ${fr(c[1])}]`; })()], cls: nonpar ? "hl" : "" }
@@ -2141,7 +2194,7 @@ const RUN = {
       : `${esc(x)}與${esc(y)}${sig ? `呈顯著${magR(r)}${dir}相關` : "沒有顯著相關"}，${I("r")}(${n - 2}) = ${fr(r)}, ${pEq(rt.p)}, 95% CI [${fr(ci[0])}, ${fr(ci[1])}]。`;
     return {
       title: `相關分析：${x} × ${y}`, vars: [x, y], headline: sig ? `${esc(x)}與${esc(y)}呈${magR(v)}${dir}相關（${nonpar ? "ρ" : "r"} = ${fr(v)}）。相關不代表因果。` : `${esc(x)}與${esc(y)}沒有顯著相關（${nonpar ? "ρ" : "r"} = ${fr(v)}）。`,
-      n, checks, tables: [tests], charts: [fig(svgScatter(X, Y, x, y, { fit: true }), "橘線為最小平方迴歸線。")], apa, teach: "corr", plan: planLine(nR(v), `${nonpar ? "ρ" : "r"} = ${fr(v)}`, "共"),
+      n, checks, tables: [tests], charts: [fig(svgScatter(X, Y, x, y, { fit: true }), "實線為最小平方迴歸線。")], apa, teach: "corr", plan: planLine(nR(v), `${nonpar ? "ρ" : "r"} = ${fr(v)}`, "共"),
       code: {
         R: `cor.test(d[[${pq(x)}]], d[[${pq(y)}]], method = "pearson")\ncor.test(d[[${pq(x)}]], d[[${pq(y)}]], method = "spearman", exact = FALSE)\nplot(d[[${pq(x)}]], d[[${pq(y)}]])`,
         Python: `dd = d[[${pq(x)}, ${pq(y)}]].dropna()\nprint(stats.pearsonr(dd[${pq(x)}], dd[${pq(y)}]))\nprint(stats.spearmanr(dd[${pq(x)}], dd[${pq(y)}]))`,
@@ -2162,11 +2215,13 @@ const RUN = {
     const R2 = 1 - sse / sst, aR2 = 1 - (1 - R2) * (n - 1) / df, F = ((sst - sse) / k) / mse, Fp = pF(F, k, df), q = qt(.975, df), sy = sd(Y);
     const V = vifs(X);
     const coef = cols.map((c, j) => { const se = Math.sqrt(mse * f.Xi[j][j]), t = f.b[j] / se, pv = pT2(t, df); const beta = c.v && c.level == null ? f.b[j] * sd(X.map(r => r[j])) / sy : NaN; return { c, b: f.b[j], se, t, p: pv, beta, lo: f.b[j] - q * se, hi: f.b[j] + q * se, vif: V[j] }; });
-    const e2 = f.res.map(e => e * e), aux = ols(X, e2), bp = n * r2of(e2, aux.res), bpp = pChi(bp, k);
-    const h = X.map(r => dot(r, f.Xi.map(row => dot(row, r)))), cook = f.res.map((e, i) => e * e / ((k + 1) * mse) * h[i] / (1 - h[i]) ** 2), infl = cook.filter(c => c > 4 / n).length;
-    const maxV = Math.max(...V.filter(isFinite), 0), stdRes = f.res.map(e => e / Math.sqrt(mse));
+    const e2 = f.res.map(e => e * e), e2m = mean(e2), e2sst = sum(e2.map(v => (v - e2m) ** 2));
+    const aux = mse > 1e-12 && e2sst > 1e-12 ? ols(X, e2) : null;
+    const bp = aux ? n * Math.max(0, Math.min(1, r2of(e2, aux.res))) : NaN, bpp = pChi(bp, k);
+    const h = X.map(r => dot(r, f.Xi.map(row => dot(row, r)))), cook = f.res.map((e, i) => (mse > 0 ? e * e / ((k + 1) * mse) * h[i] / (1 - h[i]) ** 2 : 0)), infl = cook.filter(c => c > 4 / n).length;
+    const maxV = Math.max(...V.filter(isFinite), 0), stdRes = f.res.map(e => (mse > 0 ? e / Math.sqrt(mse) : 0));
     const checks = [normCheck(f.res, "殘差"),
-      bpp < 0.05 ? { s: "warn", name: "殘差變異數一致", text: `Breusch-Pagan ${I("χ")}²(${k}) = ${fx(bp)}，${pEq(bpp)}，殘差變異不一致。係數仍不偏，但標準誤可能有誤，建議用穩健標準誤（R：sandwich::vcovHC）。` } : { s: "ok", name: "殘差變異數一致", text: `Breusch-Pagan ${I("χ")}²(${k}) = ${fx(bp)}，${pEq(bpp)}，未偵測到異質變異。` },
+      !isFinite(bpp) ? { s: "info", name: "殘差變異數一致", text: "殘差幾近為 0（完全擬合），無異質變異檢定。" } : bpp < 0.05 ? { s: "warn", name: "殘差變異數一致", text: `Breusch-Pagan ${I("χ")}²(${k}) = ${fx(bp)}，${pEq(bpp)}，殘差變異不一致。係數仍不偏，但標準誤可能有誤，建議用穩健標準誤（R：sandwich::vcovHC）。` } : { s: "ok", name: "殘差變異數一致", text: `Breusch-Pagan ${I("χ")}²(${k}) = ${fx(bp)}，${pEq(bpp)}，未偵測到異質變異。` },
       k < 2 ? { s: "info", name: "共線性", text: "只有一個預測欄位，無須檢查。" } : maxV > 10 ? { s: "bad", name: "共線性", text: `最大 VIF = ${fx(maxV)}，大於 10，係數不穩定。請考慮移除或合併高度相關的變數。` } : maxV > 5 ? { s: "warn", name: "共線性", text: `最大 VIF = ${fx(maxV)}，大於 5，需留意。` } : { s: "ok", name: "共線性", text: `最大 VIF = ${fx(maxV)}，共線性不明顯。` },
       infl ? { s: "warn", name: "影響點", text: `${infl} 筆資料的 Cook's 距離大於 4/n（${fx(4 / n, 3)}），可能對係數影響較大，建議檢視後比較有無這些資料的結果。` } : { s: "ok", name: "影響點", text: "沒有 Cook's 距離大於 4/n 的資料。" },
       n / k < 10 ? { s: "warn", name: "樣本數", text: `每個係數約 ${fx(n / k, 1)} 筆資料，少於 10，結果可能不穩定。` } : { s: "ok", name: "樣本數", text: `每個係數約 ${fx(n / k, 1)} 筆資料。` }];
@@ -2197,6 +2252,8 @@ const RUN = {
     if (lv.length !== 2) fail(`「${y}」有 ${lv.length} 個類別。二元邏輯斯迴歸需要剛好兩類；三類以上需多項邏輯斯迴歸，可在 R 用 nnet::multinom。`);
     const pos = /^(是|yes|y|1|true|有|通過|成功|陽性|罹病)$/i; const ev = lv.find(l => pos.test(l)) ?? lv[1], ne = lv.find(l => l !== ev);
     const { cols, X } = design(rows, preds), k = cols.length - 1, n = rows.length, Y = rows.map(r => (r[y] === ev ? 1 : 0));
+    if (k < 1) fail("所選預測變數在此樣本中沒有變異，無法估計邏輯斯迴歸模型。");
+    if (n <= k + 1) fail(`有效資料 ${n} 筆，不足以估計 ${k} 個係數（需大於 ${k + 1} 筆）。`);
     const f = logitFit(X, Y); if (!f) fail("模型無法收斂，可能有完全共線的預測變數。");
     const ybar = mean(Y), ll0 = n * (ybar * Math.log(ybar) + (1 - ybar) * Math.log(1 - ybar)), LR = 2 * (f.ll - ll0), LRp = pChi(LR, k), mcf = 1 - f.ll / ll0;
     const acc = mean(f.mu.map((m, i) => ((m >= 0.5 ? 1 : 0) === Y[i] ? 1 : 0)));
@@ -2213,13 +2270,13 @@ const RUN = {
     const ycode = `${y}_01`;
     return {
       title: `二元邏輯斯迴歸：${y} = ${ev}`, vars: [y, ...preds], headline: `模型${LRp < 0.05 ? "顯著" : "不顯著"}，正確分類 ${fx(100 * acc, 1)}% 的觀察值${sigP.length ? `；顯著預測因子：${sigP.map(c => esc(c.c.name)).join("、")}` : ""}。`,
-      n, checks, tables: [mt, ct], charts: [fig(svgForest(coef.filter(c => c.c.v).map(c => ({ name: c.c.name, est: c.or, lo: c.lo, hi: c.hi })), "勝算比（對數刻度；虛線為 1）"), "藍色表示 95% 信賴區間不含 1。")], apa, teach: "logreg",
+      n, checks, tables: [mt, ct], charts: [fig(svgForest(coef.filter(c => c.c.v).map(c => ({ name: c.c.name, est: c.or, lo: c.lo, hi: c.hi, logEst: c.b, logLo: c.b - 1.96 * c.se, logHi: c.b + 1.96 * c.se })), "勝算比（對數刻度；虛線為 1）"), "實心強調色表示 95% 信賴區間不含 1；灰色表示未達顯著。")], apa, teach: "logreg",
       code: {
         R: `d$${rq(ycode)} <- as.integer(d[[${pq(y)}]] == ${pq(ev)})\nm <- glm(${rq(ycode)} ~ ${preds.map(rq).join(" + ")}, family = binomial, data = d)\nsummary(m)\nexp(cbind(OR = coef(m), confint.default(m)))\nperformance::r2_mcfadden(m)`,
         Python: `import statsmodels.formula.api as smf\nimport numpy as np\nd[${pq(ycode)}] = (d[${pq(y)}] == ${pq(ev)}).astype(int)\nm = smf.logit(${pq(`${QQ(ycode)} ~ ${preds.map(v => (varType(v) === "cat" ? `C(${QQ(v)})` : QQ(v))).join(" + ")}`)}, data=d).fit()\nprint(m.summary())\nprint(np.exp(m.conf_int().assign(OR=m.params)))`,
-        SPSS: `LOGISTIC REGRESSION VARIABLES ${y}\n  /METHOD=ENTER ${preds.join(" ")}\n${preds.some(v => varType(v) === "cat") ? `  /CATEGORICAL=${preds.filter(v => varType(v) === "cat").join(" ")}\n  /CONTRAST (${preds.find(v => varType(v) === "cat")})=Indicator(1)\n` : ""}  /PRINT=CI(95)\n  /CRITERIA=PIN(.05) POUT(.10) ITERATE(20) CUT(.5).`,
-        Stata: `generate ${ycode} = (${y} == "${ev}")\n${preds.filter(v => varType(v) === "cat").map(v => `encode ${v}, generate(${v}_n)\n`).join("")}logit ${ycode} ${preds.map(v => (varType(v) === "cat" ? `i.${v}_n` : v)).join(" ")}, or\nestat classification`,
-        SAS: `proc logistic data=d;\n${preds.some(v => varType(v) === "cat") ? `  class ${preds.filter(v => varType(v) === "cat").map(sn).join(" ")} / param=ref;\n` : ""}  model ${sn(y)}(event='${ev}') = ${preds.map(sn).join(" ")} / clodds=wald;\nrun;`
+        SPSS: `LOGISTIC REGRESSION VARIABLES ${spssId(y)}\n  /METHOD=ENTER ${preds.map(spssId).join(" ")}\n${preds.some(v => varType(v) === "cat") ? `  /CATEGORICAL=${preds.filter(v => varType(v) === "cat").map(spssId).join(" ")}\n${preds.filter(v => varType(v) === "cat").map(v => `  /CONTRAST (${spssId(v)})=Indicator(1)`).join("\n")}\n` : ""}  /PRINT=CI(95)\n  /CRITERIA=PIN(.05) POUT(.10) ITERATE(20) CUT(.5).`,
+        Stata: `generate ${spssId(ycode)} = (${spssId(y)} == ${stataStr(ev)})\n${preds.filter(v => varType(v) === "cat").map(v => `encode ${spssId(v)}, generate(${spssId(v)}_n)\n`).join("")}logit ${spssId(ycode)} ${preds.map(v => (varType(v) === "cat" ? `i.${spssId(v)}_n` : spssId(v))).join(" ")}, or\nestat classification`,
+        SAS: `proc logistic data=d;\n${preds.some(v => varType(v) === "cat") ? `  class ${preds.filter(v => varType(v) === "cat").map(sn).join(" ")} / param=ref;\n` : ""}  model ${sn(y)}(event=${spssStr(ev)}) = ${preds.map(sn).join(" ")} / clodds=wald;\nrun;`
       }
     };
   }
@@ -2289,12 +2346,16 @@ document.addEventListener("click", e => {
   r.axis = ax; rerunCharts(r); toast("已套用座標軸設定");
 });
 /* HTML built from user data (variable names, category labels) is parsed in an inert template and stripped of anything executable */
-const SAFE_DROP = new Set(["SCRIPT", "IFRAME", "OBJECT", "EMBED", "LINK", "META", "BASE", "FORM", "IMG", "VIDEO", "AUDIO", "SOURCE", "TRACK", "PICTURE", "FOREIGNOBJECT", "ANIMATE", "SET", "ANIMATETRANSFORM", "ANIMATEMOTION", "STYLE", "TEMPLATE", "FRAME", "FRAMESET", "PORTAL", "MARQUEE"]);
+const SAFE_DROP = new Set(["SCRIPT", "IFRAME", "OBJECT", "EMBED", "LINK", "META", "BASE", "FORM", "IMG", "IMAGE", "FEIMAGE", "VIDEO", "AUDIO", "SOURCE", "TRACK", "PICTURE", "FOREIGNOBJECT", "ANIMATE", "SET", "ANIMATETRANSFORM", "ANIMATEMOTION", "STYLE", "TEMPLATE", "FRAME", "FRAMESET", "PORTAL", "MARQUEE", "MATH", "USE"]);
 function safeHTML(html) {
   const t = document.createElement("template"); t.innerHTML = html;
   t.content.querySelectorAll("*").forEach(el => {
     if (SAFE_DROP.has(el.tagName.toUpperCase())) { el.remove(); return; }
-    for (const a of [...el.attributes]) { const n = a.name.toLowerCase(), v = a.value.replace(/[\s\u0000-\u001f]/g, "").toLowerCase(); if (n.startsWith("on") || n === "srcdoc" || (/^(href|xlink:href|src|action|formaction|data)$/.test(n) && /^(javascript|vbscript|data):/.test(v))) el.removeAttribute(a.name); }
+    for (const a of [...el.attributes]) {
+      const n = a.name.toLowerCase(), v = a.value.replace(/[\s\u0000-\u001f]/g, "").toLowerCase();
+      if (n.startsWith("on") || n === "srcdoc" || (/^(href|xlink:href|src|action|formaction|data)$/.test(n) && /^(javascript|vbscript|data):/.test(v))) el.removeAttribute(a.name);
+      else if (n === "style" && /(url\(|expression\(|@import|position\s*:\s*fixed|behavior\s*:)/i.test(a.value)) el.removeAttribute(a.name);
+    }
   });
   return t.innerHTML;
 }
@@ -2308,7 +2369,7 @@ document.addEventListener("click", e => {
   if (t.dataset.copyApa) copyText($("#apa-" + t.dataset.copyApa).textContent, t);
   if (t.dataset.ctab) { const [id, k] = t.dataset.ctab.split(":"); const r = S.results.find(x => x.id === +id); $$(`[data-ctab^="${id}:"]`).forEach(b => b.setAttribute("aria-selected", b === t)); $("#code-" + id).textContent = PRE[k] + "\n" + r.code[k]; }
   if (t.dataset.copyCode) copyText($("#code-" + t.dataset.copyCode).textContent, t);
-  if (t.dataset.copyWord) { const r = S.results.find(x => x.id === +t.dataset.copyWord); const frag = resultFragment(r, false); copyRich(`<html><body style="font-family:'Times New Roman','PMingLiU',serif;font-size:12pt">${frag}</body></html>`, plainOf(r)); }
+  if (t.dataset.copyWord) { const r = S.results.find(x => x.id === +t.dataset.copyWord); const frag = safeHTML(resultFragment(r, false)); copyRich(`<html><body style="font-family:'Times New Roman','PMingLiU',serif;font-size:12pt">${frag}</body></html>`, plainOf(r)); }
   if (t.dataset.aiExplain) aiExplain(+t.dataset.aiExplain, t);
 });
 
@@ -2371,6 +2432,13 @@ async function readSSE(res, pick, onText) {
   }
   return text;
 }
+function validBaseUrl(raw) {
+  let u; try { u = new URL(String(raw || "").trim()); } catch (e) { throw new OwnAIError("端點網址格式無效，請輸入完整的 https:// 網址。", "bad_url"); }
+  const loop = new Set(["localhost", "127.0.0.1", "[::1]"]);
+  if (u.username || u.password || u.search || u.hash || !(u.protocol === "https:" || (u.protocol === "http:" && loop.has(u.hostname))))
+    throw new OwnAIError("為保護 API 金鑰安全，端點必須使用 HTTPS（僅本機 localhost / 127.0.0.1 允許 HTTP）。", "bad_url");
+  return u.origin + u.pathname.replace(/\/+$/, "");
+}
 function ownCfg(p) { const P = PROVIDERS[p]; return { model: (AICFG.models && AICFG.models[p]) || P.model, base: ((p === "custom" && AICFG.base) || P.base || "").replace(/\/+$/, ""), key: aiKey(p) }; }
 async function ownText(p, prompt, onText, json) {
   const c = ownCfg(p);
@@ -2383,11 +2451,12 @@ async function ownText(p, prompt, onText, json) {
     if (json) return pick(await res.json());
     return readSSE(res, pick, onText);
   }
+  const base = validBaseUrl(c.base);
   const body = { model: c.model, messages: [{ role: "user", content: prompt }], stream: !json };
   if (json && PROVIDERS[p].jsonMode) body.response_format = { type: "json_object" };
   const headers = { "Content-Type": "application/json", Authorization: "Bearer " + c.key };
-  if (p === "custom") { headers["HTTP-Referer"] = location.origin; headers["X-Title"] = "BIORULE Stat Studio"; }
-  const res = await safeFetch(c.base + "/chat/completions", { method: "POST", headers, body: JSON.stringify(body) }, p);
+  if (p === "custom" && new URL(base).hostname === "openrouter.ai") { headers["HTTP-Referer"] = location.origin; headers["X-Title"] = "BIORULE Stat Studio"; }
+  const res = await safeFetch(base + "/chat/completions", { method: "POST", headers, body: JSON.stringify(body) }, p);
   if (!res.ok) throw await httpErr(res, p);
   if (json) { const j = await res.json(); return (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || ""; }
   return readSSE(res, j => j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content, onText);
@@ -2414,7 +2483,7 @@ async function listModels(p, key, base) {
     if (!res.ok) throw await httpErr(res, p);
     const j = await res.json(); return (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes("generateContent")).map(m => m.name.replace(/^models\//, ""));
   }
-  const res = await safeFetch(base.replace(/\/+$/, "") + "/models", { headers: { Authorization: "Bearer " + key } }, p);
+  const res = await safeFetch(validBaseUrl(base) + "/models", { headers: { Authorization: "Bearer " + key } }, p);
   if (!res.ok) throw await httpErr(res, p);
   const j = await res.json(); let ids = (j.data || j.models || []).map(m => m.id || m.name).filter(Boolean);
   if (p === "openai") ids = ids.filter(id => /^(gpt|o\d|chatgpt)/.test(id) && !/(audio|realtime|tts|transcribe|image|search|embedding)/.test(id));
@@ -2432,16 +2501,17 @@ function renderAIDialog() {
   }).join("");
   const P = PROVIDERS[cur], f = $("#ai-fields");
   if (P.builtin) { f.innerHTML = `<p class="small">使用你自己的 Claude 帳號回答，不需要金鑰。第一次使用時 claude.ai 會請你同意。</p>`; return; }
-  const c = ownCfg(cur), remembered = !!ls.get("mx-ai-key-" + cur);
+  const c = ownCfg(cur), hasKey = !!aiKey(cur), remembered = !!ls.get("mx-ai-key-" + cur);
   f.innerHTML = `
-    ${cur === "custom" ? `<label class="f">端點網址（Base URL）<input type="url" id="ai-base" value="${esc(c.base)}" placeholder="https://openrouter.ai/api/v1"></label><p class="hint" style="margin-top:-4px">支援 OpenAI 相容格式的服務，例如 OpenRouter（可用 Grok、GPT、Gemini、Llama 等）、Groq、本機的 Ollama（http://localhost:11434/v1）。</p>` : ""}
-    <label class="f">API 金鑰 <span class="key-row"><input type="password" id="ai-key" autocomplete="off" spellcheck="false" placeholder="${P.keyHint}" value="${esc(aiKey(cur))}"><button class="btn ghost sm" type="button" id="ai-eye">顯示</button></span></label>
-    <p class="hint" style="margin-top:-4px">還沒有金鑰？<a href="${P.keyUrl}" target="_blank" rel="noopener">到 ${P.sub} 申請</a>${cur === "gemini" ? "（有免費額度）" : ""}。</p>
+    ${cur === "custom" ? `<label class="f">端點網址（Base URL）<input type="url" id="ai-base" value="${esc(c.base)}" placeholder="https://openrouter.ai/api/v1"></label><p class="hint" style="margin-top:-4px">支援 OpenAI 相容格式的 HTTPS 服務（如 OpenRouter、Groq）或本機 Ollama（http://localhost:11434/v1）。</p>` : ""}
+    <label class="f">API 金鑰 <span class="key-row"><input type="password" id="ai-key" autocomplete="off" spellcheck="false" placeholder="${hasKey ? "已設定金鑰（留空維持原金鑰，或輸入新金鑰覆蓋）" : P.keyHint}" value=""><button class="btn ghost sm" type="button" id="ai-eye">顯示</button></span></label>
+    <p class="hint" style="margin-top:-4px">還沒有金鑰？<a href="${P.keyUrl}" target="_blank" rel="noopener noreferrer">到 ${P.sub} 申請</a>${cur === "gemini" ? "（有免費額度）" : ""}。</p>
     <label class="f">模型 <span class="key-row"><input type="text" id="ai-model" list="ai-model-list" value="${esc(c.model)}"><button class="btn ghost sm" type="button" id="ai-list">取得模型清單</button></span><datalist id="ai-model-list"></datalist></label>
-    <label class="small" style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="ai-remember"${remembered || !aiKey(cur) ? " checked" : ""}> 在這台裝置記住金鑰（公用電腦請勿勾選）</label>`;
+    <label class="small" style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="ai-remember"${remembered ? " checked" : ""}> 在這台裝置記住金鑰（預設僅存於本次分頁記憶體；公用電腦或 *.github.io 共享網域請勿勾選）</label>
+    <label class="small" style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="ai-send-cats"${AICFG.sendCats ? " checked" : ""}> 允許在 AI 方法顧問中附帶低基數類別標籤名稱（預設關閉，僅傳欄位名稱與類別數）</label>`;
   $("#ai-eye").onclick = e => { const k = $("#ai-key"); k.type = k.type === "password" ? "text" : "password"; e.target.textContent = k.type === "password" ? "顯示" : "隱藏"; };
   $("#ai-list").onclick = async e => {
-    const st = $("#ai-status"), key = $("#ai-key").value.trim(); if (!key) { aiStatus("bad", "請先貼上 API 金鑰。"); return; }
+    const st = $("#ai-status"), key = $("#ai-key").value.trim() || aiKey(cur); if (!key) { aiStatus("bad", "請先貼上 API 金鑰。"); return; }
     e.target.disabled = true; aiStatus("", "讀取模型清單中…");
     try { const ids = await listModels(cur, key, ($("#ai-base") && $("#ai-base").value) || P.base); $("#ai-model-list").innerHTML = ids.map(i => `<option value="${esc(i)}">`).join(""); aiStatus("ok", `找到 ${ids.length} 個模型。點一下「模型」欄位即可從清單選擇。`); }
     catch (x) { aiStatus("bad", x.message); } finally { e.target.disabled = false; }
@@ -2455,11 +2525,12 @@ $("#ai-dlg").addEventListener("click", e => { if (e.target.id === "ai-dlg") e.ta
 $("#ai-save").addEventListener("click", async e => {
   const p = dlgProv; AICFG.provider = p; AICFG.models = AICFG.models || {};
   if (p !== "claude") {
-    const key = $("#ai-key").value.trim(); if (!key) { aiStatus("bad", "請貼上 API 金鑰。"); return; }
+    const key = $("#ai-key").value.trim() || aiKey(p); if (!key) { aiStatus("bad", "請貼上 API 金鑰。"); return; }
+    if (p === "custom") { try { AICFG.base = validBaseUrl($("#ai-base").value.trim()); } catch (x) { aiStatus("bad", x.message); return; } }
     AICFG.models[p] = $("#ai-model").value.trim() || PROVIDERS[p].model;
-    if (p === "custom") AICFG.base = $("#ai-base").value.trim();
+    AICFG.sendCats = !!($("#ai-send-cats") && $("#ai-send-cats").checked);
     MEMKEY[p] = key;
-    if ($("#ai-remember").checked) { ls.set("mx-ai-key-" + p, key); ss.set("mx-ai-key-" + p, null); } else { ls.set("mx-ai-key-" + p, null); ss.set("mx-ai-key-" + p, key); }
+    if ($("#ai-remember").checked) { ls.set("mx-ai-key-" + p, key); ss.set("mx-ai-key-" + p, null); } else { ls.set("mx-ai-key-" + p, null); ss.set("mx-ai-key-" + p, null); }
   }
   ls.set("mx-ai", JSON.stringify(AICFG)); aiRefreshBadge();
   if (p === "claude") { aiStatus("ok", "已切換為 Claude（claude.ai 內建）。"); return; }
@@ -2547,16 +2618,18 @@ async function aiExplain(id, btn) {
   finally { btn.disabled = false; }
 }
 function varMeta() {
+  const allowCats = !!AICFG.sendCats;
   return S.vars.map(v => {
     if (v.type === "num") { const a = cases([v.name]).map(r => +r[v.name]); return `- ${v.name}（數值，有效 ${a.length} 筆${a.length > 1 ? `，範圍 ${fx(Math.min(...a), 1)} 到 ${fx(Math.max(...a), 1)}` : ""}）`; }
-    const lv = levels(v.name); return `- ${v.name}（類別，${lv.length} 類${lv.length <= 8 ? `：${lv.join("、")}` : "，類別太多可能是編號"}）`;
+    const lv = levels(v.name), isId = ID_RE.test(v.name) || lv.length === S.rows.length || S.rows.length <= 15;
+    return `- ${v.name}（類別，${lv.length} 類${allowCats && !isId && lv.length <= 8 ? `：${lv.join("、")}` : lv.length > 8 ? "，類別較多可能是編號" : ""}）`;
   }).join("\n");
 }
 function validateRec(method, params) {
   const M = METHODS[method]; if (!M) return null; const p = {};
   for (const f of M.fields) {
     const ok = n => S.vars.some(v => v.name === n && (f.type === "any" || v.type === f.type));
-    if (f.factors) { const fs = (Array.isArray(params.factors) ? params.factors : []).map((x, i) => ({ name: String((x && x.name) || `因素${i + 1}`), items: (Array.isArray(x && x.items) ? x.items : []).filter(ok) })).filter(x => x.items.length >= 2); if (!fs.length) return null; p.factors = fs; continue; }
+    if (f.factors) { const fs = (Array.isArray(params.factors) ? params.factors : []).map((x, i) => ({ name: stripCtrl((x && x.name) || `因素${i + 1}`).trim().slice(0, 50) || `因素${i + 1}`, items: (Array.isArray(x && x.items) ? x.items : []).filter(ok) })).filter(x => x.items.length >= 2); if (!fs.length) return null; p.factors = fs; continue; }
     if (f.optional) { p[f.k] = params[f.k] && ok(params[f.k]) ? params[f.k] : ""; continue; }
     if (f.multi) { const arr = (Array.isArray(params[f.k]) ? params[f.k] : []).filter(ok); if (!arr.length) return null; p[f.k] = arr; }
     else { if (!ok(params[f.k])) return null; p[f.k] = params[f.k]; }
@@ -2596,7 +2669,7 @@ function wordify(html) {
     .replace(/<p class="tnote">/g, '<p style="font-size:10pt">');
 }
 function resultFragment(r, withCharts) {
-  return `<h2 style="font-size:14pt">${esc(r.title)}</h2><p>${r.headline}</p>${r.tables.map(wordify).join("")}${withCharts ? $$("#res-" + r.id + " svg.chart").map(s => `<figure>${exportSVG(s)}</figure>`).join("") : ""}${r.plan ? `<p style="font-size:10.5pt">${r.plan}</p>` : ""}<p><b>APA 報告文字：</b>${r.apa}</p><p style="font-size:10.5pt"><b>假設檢查：</b>${r.checks.map(c => `［${pillTxt[c.s]}］${c.name}：${c.text}`).join("；")}</p>`;
+  return `<h2 style="font-size:14pt">${esc(r.title)}</h2><p>${r.headline}</p>${r.tables.map(wordify).join("")}${withCharts ? $$("#res-" + r.id + " svg.chart").map(s => `<figure>${exportSVG(s)}</figure>`).join("") : ""}${r.plan ? `<p style="font-size:10.5pt">${r.plan}</p>` : ""}<p><b>APA 報告文字：</b>${r.apa}</p><p style="font-size:10.5pt"><b>假設檢查：</b>${r.checks.map(c => `［${pillTxt[c.s]}］${esc(c.name)}：${c.text}`).join("；")}</p>`;
 }
 function copyRich(html, plain) {
   try {
@@ -2623,9 +2696,9 @@ async function saveFile(filename, data) {
   } catch (e) { toast("這個瀏覽器無法下載檔案，請改用複製"); }
 }
 const today = () => new Date().toISOString().slice(0, 10);
-function dataAoa() { const names = S.vars.map(v => v.name); return [names, ...S.rows.map(r => names.map(n => (isMiss(r[n]) ? null : varType(n) === "num" && isFinite(+r[n]) ? +r[n] : r[n])))]; }
+function dataAoa() { const names = S.vars.map(v => v.name); return [names, ...S.rows.map(r => names.map(n => (isMissAt(n, r[n]) ? null : varType(n) === "num" && isFinite(+r[n]) ? +r[n] : r[n])))]; }
 function xlsxBytes(wb) { return XLSX.write(wb, { bookType: "xlsx", type: "array" }); }
-$("#dl-csv").addEventListener("click", () => saveFile("data.csv", "﻿" + toCSV()));
+$("#dl-csv").addEventListener("click", () => saveFile("data.csv", "\uFEFF" + toSpreadsheetCSV()));
 $("#dl-data-xlsx").addEventListener("click", () => {
   if (typeof XLSX === "undefined") { toast("Excel 元件沒有載入，請改下載 CSV"); return; }
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(dataAoa()), "資料"); saveFile(`data_${today()}.xlsx`, xlsxBytes(wb));
@@ -2703,10 +2776,14 @@ $("#m-run").addEventListener("click", () => {
 
 /* ================================================================== survival & biostat engine */
 // event coding used by cBioPortal and common exports: "1:DECEASED", "0:LIVING", "1:PROGRESSION", "Dead", 1/0
-function svStatus(v) {
+const SV_EVENT_EXACT = new Set(["1", "1.0", "dead", "deceased", "died", "death", "event", "progressed", "progression", "recurred", "relapse", "yes", "true", "1:deceased", "1:progressed", "1:recurred/progressed", "1:dead with tumor"]);
+const SV_CENSOR_EXACT = new Set(["0", "0.0", "alive", "living", "censored", "censor", "disease free", "diseasefree", "tumor free", "event-free", "event free", "progression-free", "progression free", "no", "false", "0:living", "0:censored", "0:diseasefree", "0:progression free", "0:alive or dead tumor free", "alive or dead tumor free"]);
+const SV_NON_NONSYN = new Set(["silent", "intron", "3'utr", "5'utr", "igr", "rna", "lincrna", "3'flank", "5'flank", "synonymous_variant"]);
+function svStatus(v, col) {
+  if (col && typeof isMissAt === "function" && isMissAt(col, v)) return null;
   const s = String(v ?? "").trim().toLowerCase(); if (!s) return null;
-  if (/^1(\.0)?$/.test(s) || /^1\s*:/.test(s) || /^(dead|deceased|died|death|event|progress|progression|recurred|relapse|yes|true)/.test(s)) return 1;
-  if (/^0(\.0)?$/.test(s) || /^0\s*:/.test(s) || /^(alive|living|censor|censored|disease\s*free|tumor\s*free|no|false|alive or dead tumor free)/.test(s)) return 0;
+  if (/^1\s*:/.test(s) || SV_EVENT_EXACT.has(s)) return 1;
+  if (/^0\s*:/.test(s) || SV_CENSOR_EXACT.has(s)) return 0;
   return null;
 }
 // Kaplan–Meier with Greenwood variance and log(-log) confidence limits
@@ -2756,18 +2833,21 @@ function svCoxLL(beta, D) {
   const { time, event, X, entry } = D, n = time.length, p = beta.length;
   const lp = X.map(x => x.reduce((s, v, j) => s + v * beta[j], 0)), w = lp.map(Math.exp);
   const evT = [...new Set(time.filter((t, i) => event[i]))].sort((a, b) => a - b);
-  let ll = 0; const U = Array(p).fill(0), I = Array.from({ length: p }, () => Array(p).fill(0)), xbar = new Map();
+  let ll = 0; const U = Array(p).fill(0), I = Array.from({ length: p }, () => Array(p).fill(0)), xbar = new Map(), evBlocks = [];
   for (const t of evT) {
     let W = 0; const S1 = Array(p).fill(0), S2 = Array.from({ length: p }, () => Array(p).fill(0)); let d = 0; const sx = Array(p).fill(0); let slp = 0;
     for (let i = 0; i < n; i++) {
-      if (time[i] < t || (entry && entry[i] >= t)) continue;
+      if (time[i] < t || (entry && entry[i] != null && entry[i] >= t)) continue;
       W += w[i]; for (let a = 0; a < p; a++) { S1[a] += w[i] * X[i][a]; for (let b = a; b < p; b++) S2[a][b] += w[i] * X[i][a] * X[i][b]; }
       if (time[i] === t && event[i]) { d++; slp += lp[i]; for (let a = 0; a < p; a++) sx[a] += X[i][a]; }
     }
+    if (!d || !(W > 0)) continue;
     ll += slp - d * Math.log(W); const xb = S1.map(v => v / W); xbar.set(t, xb);
-    for (let a = 0; a < p; a++) { U[a] += sx[a] - d * xb[a]; for (let b = a; b < p; b++) { const v = d * (S2[a][b] / W - xb[a] * xb[b]); I[a][b] += v; if (a !== b) I[b][a] += v; } }
+    const sc = Array(p).fill(0), inf = Array.from({ length: p }, () => Array(p).fill(0));
+    for (let a = 0; a < p; a++) { sc[a] = sx[a] - d * xb[a]; U[a] += sc[a]; for (let b = a; b < p; b++) { const v = d * (S2[a][b] / W - xb[a] * xb[b]); inf[a][b] = v; inf[b][a] = v; I[a][b] += v; if (a !== b) I[b][a] += v; } }
+    evBlocks.push({ t, d, score: sc, info: inf });
   }
-  return { ll, U, I, xbar, lp };
+  return { ll, U, I, xbar, lp, evBlocks };
 }
 
 // O(n·p²) Breslow likelihood using cumulative risk-set sums (no left truncation)
@@ -2775,19 +2855,21 @@ function svCoxLLFast(beta, D) {
   const { time, event, X } = D, n = time.length, p = beta.length;
   if (!D._ord) D._ord = time.map((t, i) => i).sort((a, b) => time[b] - time[a]);
   const ord = D._ord, lp = X.map(x => x.reduce((s, v, j) => s + v * beta[j], 0)), w = lp.map(Math.exp);
-  let W = 0, ll = 0; const S1 = Array(p).fill(0), S2 = Array.from({ length: p }, () => Array(p).fill(0)), U = Array(p).fill(0), I = Array.from({ length: p }, () => Array(p).fill(0)), xbar = new Map();
+  let W = 0, ll = 0; const S1 = Array(p).fill(0), S2 = Array.from({ length: p }, () => Array(p).fill(0)), U = Array(p).fill(0), I = Array.from({ length: p }, () => Array(p).fill(0)), xbar = new Map(), evBlocks = [];
   let k = 0;
   while (k < n) {
     const t = time[ord[k]]; let j = k; const ev = [];
     while (j < n && time[ord[j]] === t) { const i = ord[j]; W += w[i]; for (let a = 0; a < p; a++) { S1[a] += w[i] * X[i][a]; for (let c = a; c < p; c++) S2[a][c] += w[i] * X[i][a] * X[i][c]; } if (event[i]) ev.push(i); j++; }
-    if (ev.length) {
+    if (ev.length && W > 0) {
       const d = ev.length, xb = S1.map(v => v / W); xbar.set(t, xb); ll -= d * Math.log(W);
-      ev.forEach(i => { ll += lp[i]; for (let a = 0; a < p; a++) U[a] += X[i][a]; });
-      for (let a = 0; a < p; a++) { U[a] -= d * xb[a]; for (let c = a; c < p; c++) { const v = d * (S2[a][c] / W - xb[a] * xb[c]); I[a][c] += v; if (a !== c) I[c][a] += v; } }
+      const sc = Array(p).fill(0), inf = Array.from({ length: p }, () => Array(p).fill(0));
+      ev.forEach(i => { ll += lp[i]; for (let a = 0; a < p; a++) sc[a] += X[i][a]; });
+      for (let a = 0; a < p; a++) { sc[a] -= d * xb[a]; U[a] += sc[a]; for (let c = a; c < p; c++) { const v = d * (S2[a][c] / W - xb[a] * xb[c]); inf[a][c] = v; inf[c][a] = v; I[a][c] += v; if (a !== c) I[c][a] += v; } }
+      evBlocks.push({ t, d, score: sc, info: inf });
     }
     k = j;
   }
-  return { ll, U, I, xbar, lp };
+  return { ll, U, I, xbar, lp, evBlocks };
 }
 function svCox(D) {
   const p = D.X[0] ? D.X[0].length : 0; let beta = Array(p).fill(0);
@@ -2798,15 +2880,15 @@ function svCox(D) {
     for (let h = 0; h < 30; h++) { nb = beta.map((b, j) => b + f * step[j]); NL = svCoxLL(nb, D); if (NL.ll >= L.ll - 1e-12) break; f /= 2; }
     const dll = NL.ll - L.ll; beta = nb; L = NL; if (Math.abs(dll) < 1e-10) { conv = true; break; }
   }
-  const V = matInv(L.I) || L.I.map(r => r.map(() => NaN)), se = beta.map((_, j) => Math.sqrt(V[j][j]));
+  const V = matInv(L.I), Vmat = V || L.I.map(r => r.map(() => NaN)), se = beta.map((_, j) => Math.sqrt(Vmat[j][j]));
   const zc = 1.959963984540054, Vi0 = matInv(L0.I);
   const score = Vi0 ? L0.U.reduce((s, u, i) => s + u * L0.U.reduce((t, v, j) => t + Vi0[i][j] * v, 0), 0) : NaN;
   const Iv = L.I, wald = beta.reduce((s, b, i) => s + b * beta.reduce((t, c, j) => t + Iv[i][j] * c, 0), 0), lr = 2 * (L.ll - L0.ll);
   return {
-    beta, se, V, conv: conv || it === 0, separated: beta.some(b => Math.abs(b) > 15),
+    beta, se, V: Vmat, conv: conv && isFinite(L.ll) && !!V, separated: beta.some(b => Math.abs(b) > 15),
     rows: beta.map((b, j) => { const w = (b / se[j]) ** 2; return { B: b, SE: se[j], wald: w, df: 1, p: pChi(w, 1), HR: Math.exp(b), lo: Math.exp(b - zc * se[j]), hi: Math.exp(b + zc * se[j]) }; }),
     ll0: L0.ll, ll: L.ll, m2ll0: -2 * L0.ll, m2ll: -2 * L.ll, lr, lrp: pChi(lr, p), wald, waldp: pChi(wald, p), score, scorep: pChi(score, p), df: p,
-    lp: L.lp, xbar: L.xbar, n: D.time.length, events: D.event.filter(Boolean).length
+    lp: L.lp, xbar: L.xbar, evBlocks: L.evBlocks, n: D.time.length, events: D.event.filter(Boolean).length
   };
 }
 // Harrell's C (pairs with tied times are not comparable unless one is censored later)
@@ -2815,17 +2897,41 @@ function svCindex(time, event, risk) {
   for (let i = 0; i < n; i++) { if (!event[i]) continue; for (let j = 0; j < n; j++) { if (time[j] > time[i] || (time[j] === time[i] && !event[j] && j !== i)) { tot++; if (risk[i] > risk[j]) conc++; else if (risk[i] === risk[j]) conc += 0.5; } } }
   return tot ? conc / tot : NaN;
 }
-// proportional-hazards test on Schoenfeld residuals (Grambsch–Therneau, KM time transform)
+// proportional-hazards score test matching R survival::cox.zph (KM time transform, Breslow risk-set information)
 function svPHTest(fit, D) {
-  const { time, event, X } = D, p = fit.beta.length, km = svKM(time, event);
-  const g = t => { let s = 1; for (const st of km.steps) { if (st.t < t) s = st.S; else break; } return 1 - s; };
-  const res = [], gt = [];
-  time.forEach((t, i) => { if (!event[i]) return; const xb = fit.xbar.get(t); res.push(X[i].map((v, j) => v - xb[j])); gt.push(g(t)); });
-  const m = gt.length, gm = gt.reduce((a, b) => a + b, 0) / m, xx = gt.map(v => v - gm), sxx = xx.reduce((s, v) => s + v * v, 0);
-  const u = Array.from({ length: p }, (_, j) => res.reduce((s, r, k) => s + xx[k] * r[j], 0));
-  const per = u.map((uj, j) => { const c = uj * uj * fit.V[j][j] * m / sxx; return { chi2: c, df: 1, p: pChi(c, 1) }; });
-  const glob = u.reduce((s, ui, i) => s + ui * u.reduce((t, uj, j) => t + fit.V[i][j] * uj, 0), 0) * m / sxx;
-  return { per, global: { chi2: glob, df: p, p: pChi(glob, p) } };
+  const { time, event } = D, p = fit.beta.length, blocks = fit.evBlocks || [];
+  const totalD = blocks.reduce((s, b) => s + b.d, 0);
+  if (blocks.length < 2 || totalD < 2 || !p) return null;
+  const km = svKM(time, event);
+  const gFn = t => { let s = 1; for (const st of km.steps) { if (st.t < t) s = st.S; else break; } return 1 - s; };
+  const gs = blocks.map(b => gFn(b.t));
+  const gbar = blocks.reduce((s, b, k) => s + b.d * gs[k], 0) / totalD;
+  const gc = gs.map(v => v - gbar);
+  const A = Array.from({ length: p }, () => Array(p).fill(0));
+  blocks.forEach(b => { for (let i = 0; i < p; i++) for (let j = 0; j < p; j++) A[i][j] += b.info[i][j]; });
+  const Ai = matInv(A);
+  const scoreFor = J => {
+    const q = J.length;
+    if (!Ai || !q) return { chi2: NaN, df: q, p: NaN };
+    const u = J.map(j => blocks.reduce((s, b, k) => s + gc[k] * b.score[j], 0));
+    const B = Array.from({ length: p }, () => Array(q).fill(0));
+    const C = Array.from({ length: q }, () => Array(q).fill(0));
+    blocks.forEach((b, k) => {
+      const g = gc[k], g2 = g * g;
+      for (let i = 0; i < p; i++) for (let c = 0; c < q; c++) B[i][c] += g * b.info[i][J[c]];
+      for (let r = 0; r < q; r++) for (let c = 0; c < q; c++) C[r][c] += g2 * b.info[J[r]][J[c]];
+    });
+    // Efficient information: E = C - B^T A^{-1} B
+    const AiB = Array.from({ length: p }, (_, i) => Array.from({ length: q }, (_, c) => { let s = 0; for (let r = 0; r < p; r++) s += Ai[i][r] * B[r][c]; return s; }));
+    const E = Array.from({ length: q }, (_, r) => Array.from({ length: q }, (_, c) => { let s = 0; for (let i = 0; i < p; i++) s += B[i][r] * AiB[i][c]; return C[r][c] - s; }));
+    const Ei = matInv(E);
+    if (!Ei) return { chi2: NaN, df: q, p: NaN };
+    const chi2 = Math.max(0, u.reduce((s, ui, i) => s + ui * u.reduce((t, uj, j) => t + Ei[i][j] * uj, 0), 0));
+    return { chi2, df: q, p: pChi(chi2, q) };
+  };
+  const per = Array.from({ length: p }, (_, j) => scoreFor([j]));
+  const global = scoreFor(Array.from({ length: p }, (_, j) => j));
+  return { per, global };
 }
 // Dunn's post hoc test after Kruskal–Wallis, Bonferroni-adjusted
 function svDunn(G) {
@@ -2889,7 +2995,7 @@ function qcCox(D) { // Newton steps with numerical derivatives on a separately c
 
 /* ================================================================== report figures (white background, black frame, no grid) */
 const BF = { font: '"Noto Sans TC","Microsoft JhengHei","PingFang TC",Arial,sans-serif', pal: ["#3E58AC", "#2EB848", "#7C287D", "#EF3338", "#D99A00", "#2AA5B8", "#8C564B", "#7F7F7F"] };
-const bx = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const bx = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 const bnum = (v, d = 2) => (v == null || !isFinite(v) ? "—" : (+v).toFixed(d));
 function bClip(s, max) { s = String(s); let w = 0, out = ""; for (const ch of s) { const cw = /[⺀-￿]/.test(ch) ? 2 : 1; if (w + cw > max) return out + "…"; out += ch; w += cw; } return out; }
 function bTextW(s, size = 12) { let w = 0; for (const ch of String(s)) w += /[⺀-￿]/.test(ch) ? size : size * 0.58; return w; }
@@ -3047,16 +3153,18 @@ function bioDetect() {
 const bioStudyId = d => { if (d.study) { const v = S.rows.map(r => String(r[d.study] || "").trim()).find(Boolean); if (v) return v; } return ""; };
 /* ---------- gene data: columns in the file, uploaded cBioPortal files, or the cBioPortal API ---------- */
 function bioGeneFromColumns(gene) {
-  const g = gene.toUpperCase(), cols = S.vars.map(v => v.name).filter(n => new RegExp(`(^|[^A-Z0-9])${g}([^A-Z0-9]|$)`, "i").test(n));
+  const g = String(gene || "").trim().toUpperCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  if (!g) return { cna: undefined, log2: undefined, mrna: undefined, mut: undefined };
+  const cols = S.vars.map(v => v.name).filter(n => new RegExp(`(^|[^A-Z0-9])${g}([^A-Z0-9]|$)`, "i").test(n));
   const pick = re => cols.find(c => re.test(c));
   return { cna: pick(/cna|gistic|copy|拷貝|\bcn\b|discrete/i), log2: pick(/log2|log ratio|segment/i), mrna: pick(/mrna|rna|expr|rsem|fpkm|tpm|表現/i), mut: pick(/mut|突變|variant/i) };
 }
 function bioParseFile(name, text, gene) {
   const lines = text.split(/\r?\n/).filter(l => l && !l.startsWith("#")); if (lines.length < 2) return null;
   const head = lines[0].split("\t"), g = gene.toUpperCase();
-  if (head.includes("Tumor_Sample_Barcode")) { // MAF
+  if (head.includes("Tumor_Sample_Barcode")) { // MAF (non-synonymous filter matching report definition)
     const ih = head.indexOf("Hugo_Symbol"), is = head.indexOf("Tumor_Sample_Barcode"), iv = head.indexOf("Variant_Classification"), ip = head.indexOf("HGVSp_Short");
-    const muts = lines.slice(1).map(l => l.split("\t")).filter(c => (c[ih] || "").toUpperCase() === g).map(c => ({ sampleId: c[is], change: (ip >= 0 ? c[ip] : "") || c[iv] || "" }));
+    const muts = lines.slice(1).map(l => l.split("\t")).filter(c => (c[ih] || "").toUpperCase() === g && (iv < 0 || !SV_NON_NONSYN.has(String(c[iv] || "").trim().toLowerCase()))).map(c => ({ sampleId: c[is], change: (ip >= 0 ? c[ip] : "") || c[iv] || "" }));
     return { kind: "mut", name, muts, profiled: null };
   }
   const ih = head.findIndex(h => /^hugo_symbol$/i.test(h)); if (ih < 0) return null;
@@ -3083,16 +3191,19 @@ async function bioFetchGene(study, gene, log) {
   const pl = pick(p => p.molecularAlterationType === "COPY_NUMBER_ALTERATION" && /LOG2|CONTINUOUS/.test(p.datatype));
   const pm = pick(p => p.molecularAlterationType === "MRNA_EXPRESSION" && p.datatype === "CONTINUOUS" && !/zscore/i.test(p.molecularProfileId)) || pick(p => p.molecularAlterationType === "MRNA_EXPRESSION" && p.datatype === "CONTINUOUS");
   const pu = pick(p => p.molecularAlterationType === "MUTATION_EXTENDED");
-  const md = async p => { const list = has(`${p.molecularProfileId}`) ? p.molecularProfileId : all; const d = await bioApi(`/molecular-profiles/${p.molecularProfileId}/molecular-data/fetch?projection=SUMMARY`, { sampleListId: list, entrezGeneIds: [eid] }); out.src.push({ kind: p.molecularAlterationType, id: p.molecularProfileId, name: p.name, n: d.length }); return d.map(x => ({ sampleId: x.sampleId, patientId: x.patientId, v: x.value })); };
+  const md = async p => { const list = has(`${p.molecularProfileId}`) ? p.molecularProfileId : all; const d = await bioApi(`/molecular-profiles/${encodeURIComponent(p.molecularProfileId)}/molecular-data/fetch?projection=SUMMARY`, { sampleListId: list, entrezGeneIds: [eid] }); out.src.push({ kind: p.molecularAlterationType, id: p.molecularProfileId, name: p.name, n: d.length }); return d.map(x => ({ sampleId: x.sampleId, patientId: x.patientId, v: x.value })); };
   if (pc) { out.cna = await md(pc); log(`copy number（GISTIC）：${out.cna.length} 個樣本`); }
   if (pl) { out.log2 = await md(pl); log(`copy number（log2）：${out.log2.length} 個樣本`); }
-  if (pm) { out.mrna = await md(pm); log(`mRNA：${out.mrna.length} 個樣本`); }
+  if (pm) { out.mrna = await md(pm); out.mrnaScale = /zscore/i.test(pm.molecularProfileId) ? "zscore" : /log2/i.test(pm.molecularProfileId) ? "log2" : "raw"; log(`mRNA（${out.mrnaScale === "zscore" ? "z-score" : out.mrnaScale === "log2" ? "log2" : "RSEM"}）：${out.mrna.length} 個樣本`); }
   if (pu) {
-    const seqList = has(`${study}_sequenced`) ? `${study}_sequenced` : all;
-    const muts = await bioApi(`/molecular-profiles/${pu.molecularProfileId}/mutations/fetch?projection=SUMMARY`, { sampleListId: seqList, entrezGeneIds: [eid] });
-    const ids = await bioApi(`/sample-lists/${seqList}/sample-ids`);
-    out.mut = muts.map(m => ({ sampleId: m.sampleId, patientId: m.patientId, change: m.proteinChange || m.mutationType || "" })); out.mutProfiled = new Set(ids);
-    out.src.push({ kind: "MUTATION_EXTENDED", id: pu.molecularProfileId, name: pu.name, n: ids.length }); log(`突變：${ids.length} 個已定序樣本，其中 ${new Set(out.mut.map(m => m.sampleId)).size} 個有 ${gene} 突變`);
+    const hasSeq = has(`${study}_sequenced`), seqList = hasSeq ? `${study}_sequenced` : all;
+    const muts = await bioApi(`/molecular-profiles/${encodeURIComponent(pu.molecularProfileId)}/mutations/fetch?projection=SUMMARY`, { sampleListId: seqList, entrezGeneIds: [eid] });
+    const ids = await bioApi(`/sample-lists/${encodeURIComponent(seqList)}/sample-ids`);
+    const nonSyn = muts.filter(m => !SV_NON_NONSYN.has(String(m.mutationType || "").trim().toLowerCase()));
+    out.mut = nonSyn.map(m => ({ sampleId: m.sampleId, patientId: m.patientId, change: m.proteinChange || m.mutationType || "" }));
+    out.mutProfiled = hasSeq ? new Set(ids) : null;
+    out.mutCoverageKnown = hasSeq;
+    out.src.push({ kind: "MUTATION_EXTENDED", id: pu.molecularProfileId, name: pu.name, n: ids.length }); log(`突變：${ids.length} 個樣本（${hasSeq ? "已確認定序名單" : "無獨立定序名單，未檢出者標為未知"}），其中 ${new Set(out.mut.map(m => m.sampleId)).size} 個有 ${gene} 非同義突變`);
   }
   out.date = new Date().toISOString().slice(0, 10); return out;
 }
@@ -3128,7 +3239,7 @@ function crossTest(O) {
 /* ---------- build the analysis cohort ---------- */
 function bioCohort(cfg, gd) {
   const d = cfg.det, flow = [], rows = S.rows;
-  const pid = r => String(d.patient ? r[d.patient] : d.sample ? String(r[d.sample]).replace(/-\d\d[A-Z]?$/, "") : r.__id).trim();
+  const pid = r => String(d.patient ? r[d.patient] : d.sample ? String(r[d.sample]).replace(/-\d\d[A-Z]?$/, "") : ridOf(r)).trim();
   const byP = new Map(); rows.forEach(r => { const p = pid(r); if (!p) return; const s = d.sample ? String(r[d.sample] || "").trim() : ""; const cur = byP.get(p); if (!cur || (/-01[A-Z]?$/.test(s) && !/-01[A-Z]?$/.test(cur.sid))) byP.set(p, { r, sid: s }); });
   let P = [...byP.entries()].map(([p, { r, sid }]) => ({ pid: p, sid, raw: r }));
   const all = P.map(p => ({ age: d.age && String(p.raw[d.age]).trim() !== "" && isFinite(+p.raw[d.age]) ? +p.raw[d.age] : null, sex: d.sex ? String(p.raw[d.sex] || "").trim() : "", hist: d.hist ? String(p.raw[d.hist] || "").trim() : "", center: d.center ? String(p.raw[d.center] || "").trim() : (/^TCGA-([A-Z0-9]{2})-/.exec(p.pid) || [])[1] || "" }));
@@ -3141,28 +3252,33 @@ function bioCohort(cfg, gd) {
   const Mc = mk(gd.cna), Ml = mk(gd.log2), Mm = mk(gd.mrna);
   if (gd.cna) keep(`排除無 ${cfg.gene} copy number（GISTIC）資料者`, p => get(Mc, p) != null);
   if (gd.mrna) keep(`排除無 ${cfg.gene} mRNA 表現資料者`, p => get(Mm, p) != null);
-  if (gd.mutProfiled) keep(`排除未做突變定序者`, p => gd.mutProfiled.has(p.sid) || [...gd.mutProfiled].some(s => s.startsWith(p.pid)));
+  const isProfiled = p => gd.mutProfiled && (gd.mutProfiled.has(p.sid) || [...gd.mutProfiled].some(s => s === p.pid || s.startsWith(p.pid + "-")));
+  if (gd.mutProfiled) keep(`排除未做突變定序者`, isProfiled);
   const eps = cfg.endpoints.map(k => d.endpoints[k]);
-  eps.forEach(e => keep(`排除${e.label}時間或狀態缺失者`, p => { const t = +String(p.raw[e.time]).trim(), s = svStatus(p.raw[e.status]); return String(p.raw[e.time]).trim() !== "" && isFinite(t) && t >= 0 && s != null; }));
+  eps.forEach(e => keep(`排除${e.label}時間或狀態缺失者`, p => { if (isMissAt(e.time, p.raw[e.time])) return false; const t = +String(p.raw[e.time]).trim(), s = svStatus(p.raw[e.status], e.status); return String(p.raw[e.time]).trim() !== "" && isFinite(t) && t >= 0 && s != null; }));
   { const cnt = new Map(); P.forEach(p => { const g = gv(p.raw); cnt.set(g, (cnt.get(g) || 0) + 1); }); const small = [...cnt].filter(([, n]) => n < 5).map(([g]) => g);
     if (small.length) keep(`排除「${cfg.group}」人數少於 5 人的類別（${small.join("、")}）`, p => !small.includes(gv(p.raw))); }
   const mutS = new Map(); (gd.mut || []).forEach(m => { const k = m.sampleId; if (!mutS.has(k)) mutS.set(k, []); mutS.get(k).push(m.change); });
-  const mutOf = p => mutS.get(p.sid) || [...mutS.entries()].filter(([s]) => s.startsWith(p.pid + "-")).flatMap(([, v]) => v);
+  const mutOf = p => mutS.get(p.sid) || [...mutS.entries()].filter(([s]) => s === p.pid || s.startsWith(p.pid + "-")).flatMap(([, v]) => v);
+  const mrnaRawVals = (gd.mrna || []).map(x => +x.v).filter(isFinite);
+  const mrnaScale = gd.mrnaScale || (mrnaRawVals.some(v => v < 0) ? "zscore" : "raw");
+  const mrnaYlab = mrnaScale === "zscore" ? `${cfg.gene} mRNA（z-score）` : mrnaScale === "log2" ? `${cfg.gene} mRNA（log2）` : `${cfg.gene} mRNA（log2[RSEM + 1]）`;
   const strip = stripPrefix([...new Set(P.map(p => gv(p.raw)))]);
   const R = P.map(p => {
     const r = p.raw, cn = get(Mc, p), l2 = get(Ml, p), mr = get(Mm, p), muts = gd.mut ? mutOf(p) : null;
-    const o = { pid: p.pid, sid: p.sid, groupRaw: gv(r), group: strip(gv(r)), age: d.age && isFinite(+r[d.age]) && String(r[d.age]).trim() !== "" ? +r[d.age] : null,
+    const hasMutCov = !!gd.mutProfiled && isProfiled(p);
+    const o = { pid: p.pid, sid: p.sid, groupRaw: gv(r), group: strip(gv(r)), age: d.age && !isMissAt(d.age, r[d.age]) && isFinite(+r[d.age]) && String(r[d.age]).trim() !== "" ? +r[d.age] : null,
       stageRaw: d.stage ? String(r[d.stage] || "").trim() : "", stage: d.stage ? STAGE(r[d.stage]) : null, sex: d.sex ? String(r[d.sex] || "").trim() : "", hist: d.hist ? String(r[d.hist] || "").trim() : "",
       center: d.center ? String(r[d.center] || "").trim() : (/^TCGA-([A-Z0-9]{2})-/.exec(p.pid) || [])[1] || "",
-      cna: cn != null ? Math.round(cn) : null, log2cn: l2 ?? null, mrna: mr ?? null, mrnaLog2: mr != null ? Math.log2(Math.max(0, mr) + 1) : null,
-      mut: muts ? (muts.length ? 1 : 0) : null, mutDetail: muts ? muts.join(";") : "", ep: {} };
+      cna: cn != null ? Math.round(cn) : null, log2cn: l2 ?? null, mrna: mr ?? null, mrnaLog2: mr != null ? (mrnaScale === "raw" ? Math.log2(Math.max(0, mr) + 1) : mr) : null,
+      mut: muts ? (muts.length ? 1 : (hasMutCov ? 0 : null)) : null, mutDetail: muts ? muts.join(";") : "", ep: {} };
     o.cnaCat = o.cna != null ? CNA_LAB[String(Math.max(-2, Math.min(2, o.cna)))] : null; o.amp = o.cna != null ? (o.cna >= 2 ? 1 : 0) : null;
-    eps.forEach(e => { o.ep[e.key] = { t: +r[e.time], e: svStatus(r[e.status]) }; }); return o;
+    eps.forEach(e => { o.ep[e.key] = { t: +r[e.time], e: svStatus(r[e.status], e.status) }; }); return o;
   });
   const mm = R.filter(o => o.mrnaLog2 != null).map(o => o.mrnaLog2), med = mm.length ? quant(mm, 0.5) : null; R.forEach(o => { o.mrnaHigh = o.mrnaLog2 != null ? (o.mrnaLog2 > med ? 1 : 0) : null; });
-  const counts = {}; R.forEach(o => counts[o.group] = (counts[o.group] || 0) + 1);
-  const gOrder = Object.keys(counts).sort((a, b) => counts[b] - counts[a] || a.localeCompare(b));
-  return { R, all, flow, gOrder, mrnaMedian: med, cnUse: gd.log2 && R.filter(o => o.log2cn != null).length >= R.length * 0.9 ? "log2" : "gistic" };
+  const counts = new Map(); R.forEach(o => counts.set(o.group, (counts.get(o.group) || 0) + 1));
+  const gOrder = [...counts.keys()].sort((a, b) => counts.get(b) - counts.get(a) || a.localeCompare(b));
+  return { R, all, flow, gOrder, mrnaMedian: med, mrnaScale, mrnaYlab, cnUse: gd.log2 && R.filter(o => o.log2cn != null).length >= R.length * 0.9 ? "log2" : "gistic" };
 }
 /* ---------- Task 1 ---------- */
 function bioTask1(C, cfg) {
@@ -3182,13 +3298,13 @@ function bioTask1(C, cfg) {
   out.gstats = G.map((g, i) => ({ g, n: groups[i].length, m: mean(groups[i]), sd: sd(groups[i]), se: sd(groups[i]) / Math.sqrt(groups[i].length) }));
   const pairs = []; for (let a = 0; a < G.length; a++) for (let b = a + 1; b < G.length; b++) if (groups[a].length > 1 && groups[b].length > 1) pairs.push({ a, b, r: svTTest(groups[a], groups[b]) });
   const m = pairs.length; pairs.forEach(pr => { pr.pEq = Math.min(1, pr.r.eq.p * m); pr.pUn = Math.min(1, pr.r.uneq.p * m); }); out.pairs = pairs; out.m = m;
-  const ok = groups.filter(g => g.length > 1);
-  if (ok.length >= 2) { out.anova = anovaCore(groups); out.eta2 = out.anova.ssb / out.anova.sst; out.welch = welchAnova(groups); out.kw = kruskal(groups); out.dunn = svDunn(groups); out.levene = svLeveneMean(groups); }
+  const okIdx = groups.map((g, i) => (g.length > 1 ? i : -1)).filter(i => i >= 0), ok = okIdx.map(i => groups[i]);
+  if (ok.length >= 2) { out.anova = anovaCore(ok); out.eta2 = out.anova.ssb / out.anova.sst; out.welch = welchAnova(ok); out.kw = kruskal(ok); out.dunn = svDunn(ok).map(d => ({ ...d, a: okIdx[d.a], b: okIdx[d.b] })); out.levene = svLeveneMean(ok); }
   out.figBoxCN = figBox({ groups, labels: G, title: `${gene} copy number 依${cfg.groupLabel}分布`, ylab });
-  if (R.some(o => o.mrnaLog2 != null)) { const gm = G.map(g => R.filter(o => o.group === g && o.mrnaLog2 != null).map(o => o.mrnaLog2)); out.figBoxM = figBox({ groups: gm, labels: G, title: `${gene} mRNA 表現依${cfg.groupLabel}分布`, ylab: `${gene} mRNA（log2[RSEM + 1]）` }); }
+  if (R.some(o => o.mrnaLog2 != null)) { const gm = G.map(g => R.filter(o => o.group === g && o.mrnaLog2 != null).map(o => o.mrnaLog2)); out.figBoxM = figBox({ groups: gm, labels: G, title: `${gene} mRNA 表現依${cfg.groupLabel}分布`, ylab: C.mrnaYlab }); }
   out.figStack = figStack({ O: O1, rows: G, cols: cats, title: `${gene} copy number 分類在各${cfg.groupLabel}的組成` });
   const xy = R.filter(o => y(o) != null && o.mrnaLog2 != null);
-  if (xy.length > 5) { out.reg = svLinReg(xy.map(y), xy.map(o => o.mrnaLog2)); out.figReg = figScatter({ x: xy.map(y), y: xy.map(o => o.mrnaLog2), fit: out.reg, title: `${gene} copy number 與 mRNA 表現的線性迴歸`, xlab: ylab, ylab: `${gene} mRNA（log2[RSEM + 1]）` }); }
+  if (xy.length > 5) { out.reg = svLinReg(xy.map(y), xy.map(o => o.mrnaLog2)); out.figReg = figScatter({ x: xy.map(y), y: xy.map(o => o.mrnaLog2), fit: out.reg, title: `${gene} copy number 與 mRNA 表現的線性迴歸`, xlab: ylab, ylab: C.mrnaYlab }); }
   return out;
 }
 /* ---------- Task 2 ---------- */
@@ -3256,16 +3372,18 @@ function bioTask2(C, cfg) {
     if (full && full.fit.ph) {
       const bad = full.fit.cols.map((c, j) => ({ c, j, p: full.fit.ph.per[j].p })).filter(x => x.p < 0.05);
       if (bad.length) {
-        const evT = full.fit.D.time.filter((t, i) => full.fit.D.event[i]).sort((a, b) => a - b), cut = Math.round(quant(evT, 0.5));
-        const D0 = full.fit.D, X = [], time = [], event = [], entry = [];
-        D0.time.forEach((t, i) => {
-          const base = D0.X[i]; const mkx = late => { const row = []; base.forEach((v, j) => { if (bad.some(b => b.j === j)) { row.push(late ? 0 : v, late ? v : 0); } else row.push(v); }); return row; };
-          if (t <= cut) { time.push(t); event.push(D0.event[i]); entry.push(0); X.push(mkx(false)); }
-          else { time.push(cut); event.push(0); entry.push(0); X.push(mkx(false)); time.push(t); event.push(D0.event[i]); entry.push(cut); X.push(mkx(true)); }
-        });
-        const fit = svCox({ time, event, X, entry }), labs = [];
-        full.fit.cols.forEach((c, j) => { const nm = c.lab ? `${c.term.label}：${c.lab}` : c.term.label; if (bad.some(b => b.j === j)) labs.push(`${nm}（${cut} 個月內）`, `${nm}（${cut} 個月後）`); else labs.push(nm); });
-        res.split = { cut, bad, fit, labs };
+        const evT = full.fit.D.time.filter((t, i) => full.fit.D.event[i]).sort((a, b) => a - b), cutRaw = quant(evT, 0.5), cut = cutRaw > 0 ? +cutRaw.toFixed(2) : quant(evT.filter(t => t > 0), 0.5);
+        if (cut > 0) {
+          const D0 = full.fit.D, X = [], time = [], event = [], entry = [];
+          D0.time.forEach((t, i) => {
+            const base = D0.X[i]; const mkx = late => { const row = []; base.forEach((v, j) => { if (bad.some(b => b.j === j)) { row.push(late ? 0 : v, late ? v : 0); } else row.push(v); }); return row; };
+            if (t <= cut) { time.push(t); event.push(D0.event[i]); entry.push(null); X.push(mkx(false)); }
+            else { time.push(cut); event.push(0); entry.push(null); X.push(mkx(false)); time.push(t); event.push(D0.event[i]); entry.push(cut); X.push(mkx(true)); }
+          });
+          const fit = svCox({ time, event, X, entry }), labs = [];
+          full.fit.cols.forEach((c, j) => { const nm = c.lab ? `${c.term.label}：${c.lab}` : c.term.label; if (bad.some(b => b.j === j)) labs.push(`${nm}（${cut} 個月內）`, `${nm}（${cut} 個月後）`); else labs.push(nm); });
+          res.split = { cut, bad, fit, labs };
+        }
       }
     }
     // forest plots
@@ -3291,8 +3409,8 @@ function bioQC(C, T2) {
   const rows = [], add = (what, a, b, tol = 1e-6, fmt = v => v) => { const ok = a == null && b == null ? true : Math.abs(a - b) <= tol * Math.max(1, Math.abs(a)); rows.push({ what, a: fmt(a), b: fmt(b), ok }); };
   T2.ep.forEach(E => {
     const nIndep = C.R.reduce((s, o) => s + (o.ep[E.key] && isFinite(o.ep[E.key].t) ? 1 : 0), 0), evIndep = C.R.reduce((s, o) => s + (o.ep[E.key] && o.ep[E.key].e === 1 ? 1 : 0), 0);
-    const kg = E.km[0]; if (!kg) return;
-    add(`${E.key} 樣本數`, kg.grs.reduce((s, g) => s + g.km.n0, 0), nIndep, 0, BR.n); add(`${E.key} 事件數`, kg.grs.reduce((s, g) => s + g.km.events, 0), evIndep, 0, BR.n);
+    const kg = E.km[0];
+    if (kg) { add(`${E.key} 樣本數`, kg.grs.reduce((s, g) => s + g.km.n0, 0), nIndep, 0, BR.n); add(`${E.key} 事件數`, kg.grs.reduce((s, g) => s + g.km.events, 0), evIndep, 0, BR.n); }
     E.km.forEach(k => { k.grs.forEach(g => add(`${E.key} 中位存活：${k.gp.label}＝${g.label}`, g.km.median, qcKMMedian(g.t, g.e), 1e-9, v => (v == null ? "未達" : BR.f(v, 2)))); if (k.grs.length >= 2) { const a = svLogrank([k.grs[0], k.grs[1]]), b = qcLogrank2(k.grs[0].t, k.grs[0].e, k.grs[1].t, k.grs[1].e); add(`${E.key} log-rank χ²：${k.grs[0].label} vs ${k.grs[1].label}`, a.chi2, b.chi2, 1e-6, v => BR.f(v, 4)); } });
     E.models.forEach(m => { const qb = qcCox(m.fit.D); m.fit.beta.forEach((b, j) => add(`${E.key} ${m.name.split("：")[0]} HR：${m.fit.cols[j].lab || m.fit.cols[j].term.label}`, Math.exp(b), Math.exp(qb[j]), 1e-3, v => BR.f(v, 4))); });
   });
@@ -3424,7 +3542,7 @@ function bioBuildDoc(X) {
         const sp = E.split, f = sp.fit; P(`${sp.bad.map(b => (b.c.lab ? `${b.c.term.label}：${b.c.lab}` : b.c.term.label)).join("、")}違反比例風險假設（p < .05），因此以事件時間中位數 ${sp.cut} 個月為切點進行時間分段 Cox 分析，分別估計切點前後的風險比（表 ${tn + 1}）。`);
         TB(`${E.label}時間分段 Cox 迴歸（切點 ${sp.cut} 個月）`, coxHead, f.rows.map((r, j) => [sp.labs[j], BR.f(r.B, 4), BR.f(r.SE, 4), BR.f(r.wald, 3), "1", BR.p(r.p), BR.f(r.HR, 3), BR.f(r.lo, 3), BR.f(r.hi, 3)]), `−2 對數概似 = ${BR.f(f.m2ll, 3)}；Omnibus χ²(${f.df}) = ${BR.f(f.lr, 3)}，${BR.pt(f.lrp)}。`);
         summary.push(`${E.label}的${sp.bad.map(b => (b.c.lab ? b.c.lab : b.c.term.label)).join("、")}違反比例風險假設，已以 ${sp.cut} 個月為切點分段估計風險比。`);
-      } else P(`各變項與整體檢定皆未顯示違反比例風險假設（整體 ${BR.pt(full.ph.global.p)}），Cox 模型的風險比可視為在追蹤期間大致恆定。`);
+      } else P(full.ph.global.p < 0.05 ? `個別變項檢定皆未達顯著，但整體比例風險檢定達顯著（整體 ${BR.pt(full.ph.global.p)}），表示模型整體可能存在隨時間變化的風險比，建議依臨床切點進一步檢視分段結果。` : `各變項與整體檢定皆未顯示違反比例風險假設（整體 ${BR.pt(full.ph.global.p)}），Cox 模型的風險比可視為在追蹤期間大致恆定。`);
     }
   });
   /* 6 conclusion */
@@ -3501,10 +3619,28 @@ const BIO_CSS = `.rp{background:#fff;color:#111;font-family:"Noto Sans TC","Micr
 .rp-code{background:#f6f6f6;border:1px solid #ddd;padding:8px 10px;font-size:11.5px;white-space:pre-wrap;font-family:"JetBrains Mono",Consolas,monospace}`;
 
 /* ---------- exporters ---------- */
-const BIO_LIBS = { jszip: "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js", h2c: "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js", jspdf: "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" };
-const bioLoad = (() => { const done = {}; return k => done[k] || (done[k] = new Promise((res, rej) => { const s = document.createElement("script"); s.src = BIO_LIBS[k]; s.onload = res; s.onerror = () => rej(new Error("無法載入元件，請確認網路連線")); document.head.appendChild(s); })); })();
-const xe = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-async function bioFigPng(svg, scale = 2.5) { const m = svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/), w = +m[1], h = +m[2]; const blob = await svgToPng(svg, w, h, scale); return { bytes: new Uint8Array(await blob.arrayBuffer()), w, h, blob }; }
+const BIO_LIBS = {
+  jszip: { url: "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js", sri: "sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" },
+  h2c: { url: "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js", sri: "sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H" },
+  jspdf: { url: "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js", sri: "sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk" }
+};
+const bioLoad = (() => {
+  const done = new Map();
+  return k => {
+    if (done.has(k)) return done.get(k);
+    const lib = BIO_LIBS[k];
+    const p = new Promise((res, rej) => {
+      const s = document.createElement("script");
+      s.src = lib.url; s.integrity = lib.sri; s.crossOrigin = "anonymous";
+      s.onload = () => res();
+      s.onerror = () => { if (done.get(k) === p) done.delete(k); s.remove(); rej(new Error("無法載入元件，請確認網路連線或稍後重試")); };
+      document.head.appendChild(s);
+    });
+    done.set(k, p); return p;
+  };
+})();
+const xe = s => String(s ?? "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+async function bioFigPng(svg, scale = 2.5) { const m = svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/); const w = m ? +m[1] : 840, h = m ? +m[2] : 460; const blob = await svgToPng(svg, w, h, scale); return { bytes: new Uint8Array(await blob.arrayBuffer()), w, h, blob }; }
 /* Word: WordprocessingML written directly */
 async function bioDocx(doc, title) {
   await bioLoad("jszip"); const zip = new JSZip(), imgs = []; let rid = 10, body = "";
@@ -3555,31 +3691,33 @@ async function bioPdf(doc, onProg) {
   await bioLoad("h2c"); await bioLoad("jspdf");
   // isolated document: html2canvas clones only this small page, not the whole app
   const fr = document.createElement("iframe"); fr.style.cssText = "position:fixed;left:-12000px;top:0;width:820px;height:1200px;border:0;visibility:hidden"; document.body.appendChild(fr);
-  const D = fr.contentDocument; D.open(); D.write(`<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">${[...document.querySelectorAll('link[href*="fonts.googleapis"]')].map(l => l.outerHTML).join("")}</head><body style="margin:0;background:#fff"></body></html>`); D.close();
-  try { await D.fonts.ready; } catch (e) { }
-  const host = D.createElement("div"); host.style.cssText = "width:794px"; D.body.appendChild(host);
-  host.innerHTML = `<style>${BIO_CSS} .pg{width:794px;height:1123px;background:#fff;position:relative;overflow:hidden;box-sizing:border-box;padding:56px 58px 64px} .pg .rp{padding:0;max-width:none;font-size:12.5px;line-height:1.65} .pg .ft{position:absolute;bottom:24px;left:0;right:0;text-align:center;font:11px "Noto Sans TC",sans-serif;color:#555} .pg .rp-fig svg{max-height:860px;width:auto;max-width:100%}</style>`;
-  const pages = []; let cur = null, box = null; const LIM = 1123 - 56 - 64;
-  const newPage = () => { cur = D.createElement("div"); cur.className = "pg"; box = D.createElement("div"); box.className = "rp"; cur.appendChild(box); host.appendChild(cur); pages.push(cur); };
-  newPage();
-  const fits = () => box.scrollHeight <= LIM;
-  for (const b of doc) {
-    if (b.k === "h1" && box.childElementCount) newPage();
-    if (b.k === "table" && b.rows.length > 6) { // split long tables, repeating the header
-      let start = 0; while (start < b.rows.length) { let n = b.rows.length - start, el; const tmp = D.createElement("div");
-        for (; n > 0; n = n > 12 ? Math.floor(n * 0.8) : n - 1) { tmp.innerHTML = bioDocHTML([{ ...b, cap: start ? b.cap + "（續）" : b.cap, rows: b.rows.slice(start, start + n), note: start + n >= b.rows.length ? b.note : "" }]); el = tmp.firstElementChild; box.appendChild(el); if (fits()) break; el.remove(); }
-        if (n <= 0) { if (box.childElementCount) { newPage(); continue; } n = 1; tmp.innerHTML = bioDocHTML([{ ...b, rows: b.rows.slice(start, start + 1) }]); box.appendChild(tmp.firstElementChild); }
-        start += n; if (start < b.rows.length) newPage(); }
-      continue;
+  try {
+    const D = fr.contentDocument; D.open(); D.write(`<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">${[...document.querySelectorAll('link[href*="fonts.googleapis"]')].map(l => l.outerHTML).join("")}</head><body style="margin:0;background:#fff"></body></html>`); D.close();
+    try { await D.fonts.ready; } catch (e) { }
+    const host = D.createElement("div"); host.style.cssText = "width:794px"; D.body.appendChild(host);
+    host.innerHTML = `<style>${BIO_CSS} .pg{width:794px;height:1123px;background:#fff;position:relative;overflow:hidden;box-sizing:border-box;padding:56px 58px 64px} .pg .rp{padding:0;max-width:none;font-size:12.5px;line-height:1.65} .pg .rp-tbl{overflow:visible} .pg .rp-tbl table{table-layout:fixed;width:100%;font-size:10.5px} .pg .rp-tbl th,.pg .rp-tbl td{white-space:normal;overflow-wrap:anywhere;padding:3px 4px} .pg .ft{position:absolute;bottom:24px;left:0;right:0;text-align:center;font:11px "Noto Sans TC",sans-serif;color:#555} .pg .rp-fig svg{max-height:860px;width:auto;max-width:100%}</style>`;
+    const pages = []; let cur = null, box = null; const LIM = 1123 - 56 - 64;
+    const newPage = () => { cur = D.createElement("div"); cur.className = "pg"; box = D.createElement("div"); box.className = "rp"; cur.appendChild(box); host.appendChild(cur); pages.push(cur); };
+    newPage();
+    const fits = () => box.scrollHeight <= LIM;
+    for (const b of doc) {
+      if (b.k === "h1" && box.childElementCount) newPage();
+      if (b.k === "table" && b.rows.length > 6) { // split long tables, repeating the header
+        let start = 0; while (start < b.rows.length) { let n = b.rows.length - start, el; const tmp = D.createElement("div");
+          for (; n > 0; n = n > 12 ? Math.floor(n * 0.8) : n - 1) { tmp.innerHTML = bioDocHTML([{ ...b, cap: start ? b.cap + "（續）" : b.cap, rows: b.rows.slice(start, start + n), note: start + n >= b.rows.length ? b.note : "" }]); el = tmp.firstElementChild; box.appendChild(el); if (fits()) break; el.remove(); }
+          if (n <= 0) { if (box.childElementCount) { newPage(); continue; } n = 1; tmp.innerHTML = bioDocHTML([{ ...b, rows: b.rows.slice(start, start + 1) }]); box.appendChild(tmp.firstElementChild); }
+          start += n; if (start < b.rows.length) newPage(); }
+        continue;
+      }
+      const tmp = D.createElement("div"); tmp.innerHTML = bioDocHTML([b]); const els = [...tmp.children]; els.forEach(e => box.appendChild(e));
+      if (!fits() && box.childElementCount > els.length) { els.forEach(e => e.remove()); newPage(); els.forEach(e => box.appendChild(e)); }
+      if (b.k === "title") newPage();
     }
-    const tmp = D.createElement("div"); tmp.innerHTML = bioDocHTML([b]); const els = [...tmp.children]; els.forEach(e => box.appendChild(e));
-    if (!fits() && box.childElementCount > els.length) { els.forEach(e => e.remove()); newPage(); els.forEach(e => box.appendChild(e)); }
-    if (b.k === "title") newPage();
-  }
-  pages.forEach((p, i) => { const f = D.createElement("div"); f.className = "ft"; f.textContent = `${i + 1} / ${pages.length}`; p.appendChild(f); });
-  const pdf = new window.jspdf.jsPDF({ unit: "mm", format: "a4", compress: true });
-  for (let i = 0; i < pages.length; i++) { onProg && onProg(i + 1, pages.length); const cv = await html2canvas(pages[i], { scale: 1.6, backgroundColor: "#fff", logging: false, windowWidth: 820, windowHeight: 1200 }); if (i) pdf.addPage(); pdf.addImage(cv.toDataURL("image/jpeg", 0.9), "JPEG", 0, 0, 210, 297); }
-  fr.remove(); return pdf.output("blob");
+    pages.forEach((p, i) => { const f = D.createElement("div"); f.className = "ft"; f.textContent = `${i + 1} / ${pages.length}`; p.appendChild(f); });
+    const pdf = new window.jspdf.jsPDF({ unit: "mm", format: "a4", compress: true });
+    for (let i = 0; i < pages.length; i++) { onProg && onProg(i + 1, pages.length); const cv = await html2canvas(pages[i], { scale: 1.6, backgroundColor: "#fff", logging: false, windowWidth: 820, windowHeight: 1200 }); if (i) pdf.addPage(); pdf.addImage(cv.toDataURL("image/jpeg", 0.9), "JPEG", 0, 0, 210, 297); }
+    return pdf.output("blob");
+  } finally { fr.remove(); }
 }
 function bioPrint(doc, title) {
   const w = window.open("", "_blank"); if (!w) { toast("瀏覽器擋住了新視窗，請改用「下載 PDF」"); return; }
@@ -3662,9 +3800,10 @@ for i, g in enumerate(gs):
     ax.plot([i + 1, i + 1], [inn.min(), q1], color="black", lw=1); ax.plot([i + 1, i + 1], [q3, inn.max()], color="black", lw=1)
     o = g[((g < q1 - 1.5 * iq) & (g >= q1 - 3 * iq)) | ((g > q3 + 1.5 * iq) & (g <= q3 + 3 * iq))]; e = g[(g < q1 - 3 * iq) | (g > q3 + 3 * iq)]
     ax.scatter(np.full(len(o), i + 1), o, marker="o", facecolors="none", edgecolors="black", s=18); ax.scatter(np.full(len(e), i + 1), e, marker="*", color="black", s=36)
-ax.set_xticks(range(1, len(GROUPS) + 1)); ax.set_xticklabels(GROUPS); ax.set_xlim(.4, len(GROUPS) + .6); ax.set_ylabel(CN); ax.set_title("${cfg.gene} copy number")
+ax.set_xticks(range(1, len(GROUPS) + 1)); ax.set_xticklabels(GROUPS); ax.set_xlim(.4, len(GROUPS) + .6); ax.set_ylabel(CN); ax.set_title(${pq(cfg.gene + " copy number")})
 fig.tight_layout(); fig.savefig("figures_python/boxplot_cn.png", dpi=200); plt.close(fig)
-r = d[[CN, "mRNA_log2"]].dropna(); lr = stats.linregress(r[CN], r["mRNA_log2"]); out["regression"] = {"a": lr.slope, "b": lr.intercept, "r2": lr.rvalue ** 2, "p": lr.pvalue, "n": int(len(r))}
+if "mRNA_log2" in d and d[[CN, "mRNA_log2"]].dropna().shape[0] > 5:
+    r = d[[CN, "mRNA_log2"]].dropna(); lr = stats.linregress(r[CN], r["mRNA_log2"]); out["regression"] = {"a": lr.slope, "b": lr.intercept, "r2": lr.rvalue ** 2, "p": lr.pvalue, "n": int(len(r))}
 
 # ---------- Task 2 ----------
 def km_plot(tcol, ecol, factor, order, title, fname):
@@ -3705,7 +3844,7 @@ async function bioZip(X, onProg) {
   const figs = X.doc.filter(b => b.k === "fig"); let i = 0;
   for (const f of figs) { i++; onProg && onProg(`圖 ${i}/${figs.length}`); const nm = `figures/${String(i).padStart(2, "0")}_${f.cap.replace(/^圖 \d+\s*/, "").replace(/[\\/:*?"<>|\s（）()]/g, "_").slice(0, 50)}`; zip.file(nm + ".svg", f.svg); zip.file(nm + ".png", (await bioFigPng(f.svg, 3)).bytes); }
   zip.file("code/analysis.py", bioPython(X)); zip.file("code/SPSS語法.sps", bioSpssSteps(X.cfg, X.C).map(s => `* ${s.title}.\n${s.syntax}`).join("\n\n"));
-  zip.file("品質檢查.csv", "﻿項目,主程式,獨立程式,一致\n" + X.QC.map(q => [q.what, q.a, q.b, q.ok ? "是" : "否"].map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n"));
+  zip.file("品質檢查.csv", "\uFEFF項目,主程式,獨立程式,一致\n" + X.QC.map(q => [q.what, q.a, q.b, q.ok ? "是" : "否"].map(v => csvSafeCell(v, false)).join(",")).join("\n"));
   zip.file("README.txt", `${X.title}\n\n內容：\n- ${base}_統計報告.docx：完整報告（Word）\n- 最終分析資料.xlsx：分析資料（可匯入 SPSS）、變項說明、篩選流程、存活摘要、Cox 迴歸、品質檢查\n- figures/：所有圖檔（PNG 與 SVG）\n- code/analysis.py：Python 重現程式；code/SPSS語法.sps：SPSS 語法\n- 品質檢查.csv：關鍵數字的獨立重算結果\n\n產生日期：${new Date().toISOString().slice(0, 10)}｜生律統計工作台 BIORULE\n`);
   return zip.generateAsync({ type: "blob" });
 }
@@ -3771,7 +3910,7 @@ async function bioRunAll() {
     bioStep(prog, i++, "ok", `${S.rows.length} 列`); bioStep(prog, i, "run"); await tick();
     // gene data
     let gd = { src: [], fromApi: false };
-    const colsG = bioGeneFromColumns(cfg.gene), d = cfg.det, key = r => String(d.sample ? r[d.sample] : r[d.patient] || r.__id).trim(), pk = r => (d.patient ? String(r[d.patient]).trim() : "");
+    const colsG = bioGeneFromColumns(cfg.gene), d = cfg.det, key = r => String(d.sample ? r[d.sample] : r[d.patient] || ridOf(r)).trim(), pk = r => (d.patient ? String(r[d.patient]).trim() : "");
     if (cfg.gsrc === "auto" && colsG.cna) {
       const mk = c => (c ? S.rows.map(r => ({ sampleId: key(r), patientId: pk(r), v: String(r[c]).trim() === "" ? null : +r[c] })) : null);
       gd = { cna: mk(colsG.cna), log2: mk(colsG.log2), mrna: mk(colsG.mrna), mut: colsG.mut ? S.rows.filter(r => { const v = String(r[colsG.mut] || "").trim(); return v && !/^(wt|wild|no|0|none|nan)$/i.test(v); }).map(r => ({ sampleId: key(r), patientId: pk(r), change: String(r[colsG.mut]) })) : null, mutProfiled: colsG.mut ? new Set(S.rows.map(key)) : null, src: Object.entries(colsG).filter(([, v]) => v).map(([k, v]) => ({ kind: k, id: v, name: `資料欄位「${v}」` })), fromApi: false };
@@ -3833,30 +3972,37 @@ document.addEventListener("change", async e => {
 /* ------------------------------------------------------------------ data health check */
 const FW_RE = /[！-～　]/g;
 const toHalf = s => String(s ?? "").replace(FW_RE, c => (c === "　" ? " " : String.fromCharCode(c.charCodeAt(0) - 0xFEE0)));
-const MISS_WORDS = /^(-+|—+|－+|_+|\?+|？+|\*+|未測|未量|未填|未答|未知|不詳|不明|拒答|遺漏|缺|缺失|缺值|缺測|無資料|無數據|無|空白|略|missing|unknown|none|nil|n\.?a\.?|#n\/a|null|nan|nd|n\/d)$/i;
+const MISS_WORDS = /^(-+|—+|－+|_+|\?+|？+|\*+|未測|未量|未填|未答|未知|不詳|不明|拒答|遺漏|缺|缺失|缺值|缺測|無資料|無數據|空白|missing|unknown|nil|n\.?a\.?|#n\/a|null|nan|n\/d)$/i;
+const MAYBE_MISS_WORDS = /^(無|none|nd|略)$/i;
 const XL_ERR = /^#(div\/0!|value!|ref!|name\?|num!|null!|spill!|calc!|getting_data)$/i;
 const SENTINELS = new Set([-9, -99, -999, -9999, 99, 999, 9999, 99999, -8, -88, 888, 8888, 77, 777, 7777]);
 const ID_RE = /(^|[_\s])(id|no|sn)$|^id[_\s]|編號|學號|代號|病歷|序號|受試者|個案|樣本號|subject|participant|record/i;
 const DATE_NAME = /日期|生日|出生|時間|date|dob|day$/i;
+const UNIT_FACTOR = new Map([["m>cm", 100], ["公尺>cm", 100], ["mm>cm", 0.1], ["毫米>cm", 0.1], ["g>kg", 0.001], ["克>kg", 0.001], ["mmol/l>mg/dl:glucose", 18.0156]]);
 function numLike(v) {
   const raw = String(v ?? "").trim(); if (!raw) return null;
   const s = toHalf(raw).replace(/\s+/g, " ").trim(); const fw = s !== raw;
-  if (s !== "" && isFinite(+s)) return fw ? { n: +s, how: "全形數字" } : null;
+  if (s !== "" && isFinite(+s)) return fw ? { n: +s, how: "全形數字", unit: "" } : null;
   const cur = /^(nt\$|us\$|\$)\s*/i.test(s), s2 = s.replace(/^(nt\$|us\$|\$)\s*/i, "");
   // decimal comma (European CSV): 72,5 → 72.5 ; 1,200 stays thousands unless the file uses ";" as delimiter
-  if (/^[-+]?\d+,\d+$/.test(s2) && (S.decComma || !/^[-+]?\d{1,3}(,\d{3})+$/.test(s2))) return { n: +s2.replace(",", "."), how: (fw ? "全形數字、" : "") + "小數點用逗號" };
-  if (/^[-+]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s2)) return { n: +s2.replace(/,/g, ""), how: (fw ? "全形數字、" : "") + (cur ? "貨幣符號、" : "") + "千分位逗號" };
+  if (/^[-+]?\d+,\d+$/.test(s2) && (S.decComma || !/^[-+]?\d{1,3}(,\d{3})+$/.test(s2))) return { n: +s2.replace(",", "."), how: (fw ? "全形數字、" : "") + "小數點用逗號", unit: "" };
+  if (/^[-+]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s2)) return { n: +s2.replace(/,/g, ""), how: (fw ? "全形數字、" : "") + (cur ? "貨幣符號、" : "") + "千分位逗號", unit: "" };
   const m = s.match(/^(nt\$|us\$|\$)?\s*([-+]?\d+(?:\.\d+)?)\s*(cm|公分|mm|毫米|m|公尺|kg|公斤|g|克|mg\/dl|mmol\/l|mmhg|bpm|歲|分|次|小時|hrs?|h|元|%|人|天|日|週|周|個月|月|年)?$/i);
-  if (m && (m[1] || m[3])) return { n: +m[2], how: (fw ? "全形數字、" : "") + (m[3] ? `帶單位「${m[3]}」` : "貨幣符號") };
+  if (m && (m[1] || m[3])) return { n: +m[2], how: (fw ? "全形數字、" : "") + (m[3] ? `帶單位「${m[3]}」` : "貨幣符號"), unit: (m[3] || "").toLowerCase() };
   return null;
 }
 function parseDate(v) {
   const s = toHalf(v).trim();
   const m = s.match(/^(\d{2,4})([\/\-.])(\d{1,2})\2(\d{1,2})$/) || s.match(/^(\d{2,4})(年)(\d{1,2})月(\d{1,2})日?$/);
   if (!m) return null;
-  const roc = m[1].length <= 3, y = +m[1] + (roc ? 1911 : 0), mo = +m[3], d = +m[4];
+  const len = m[1].length, rawY = +m[1];
+  // 3-digit year (e.g., 113/01/10) is unambiguously ROC; 2-digit year (e.g., 24/05/12) is ambiguous — treat >= 50 as 19xx/ROC warning rather than silently converting 24 -> 1935
+  const ambig2 = len === 2;
+  const roc = len === 3 && rawY >= 1 && rawY <= 200;
+  const y = roc ? rawY + 1911 : ambig2 ? (rawY >= 50 ? 1900 + rawY : 2000 + rawY) : rawY;
+  const mo = +m[3], d = +m[4];
   const valid = mo >= 1 && mo <= 12 && d >= 1 && d <= new Date(Date.UTC(y, mo, 0)).getUTCDate();
-  return { y, mo, d, roc, valid, fmt: (roc ? "民國" : "西元") + (m[2] === "年" ? "年月日" : m[2]), iso: valid ? `${y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}` : null };
+  return { y, mo, d, roc, ambig2, valid, fmt: (roc ? "民國" : ambig2 ? "兩位數年" : "西元") + (m[2] === "年" ? "年月日" : m[2]), iso: valid ? `${y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}` : null };
 }
 const isMissLike = v => { const t = String(v ?? "").trim(); return MISS_WORDS.test(t) || XL_ERR.test(t); };
 function ruleFor(n, vals) {
@@ -3869,9 +4015,10 @@ function ruleFor(n, vals) {
   if (/收縮壓|sbp|systolic/i.test(t)) return R(50, 300, "收縮壓（mmHg）");
   if (/舒張壓|dbp|diastolic/i.test(t)) return R(20, 200, "舒張壓（mmHg）");
   if (/血壓|blood\s*pressure/i.test(t)) return R(20, 300, "血壓（mmHg）");
-  if (/血糖|glucose/i.test(t)) return R(20, 1000, "血糖（mg/dL）");
-  if (/心跳|心率|脈搏|heart\s*rate|pulse|^hr$/i.test(t)) return R(20, 250, "心跳（次／分）");
-  if (/體溫|temperature|^temp/i.test(t)) return R(30, 45, "體溫（°C）");
+  if (/血糖|glucose/i.test(t)) return { lo: 20, hi: 1000, why: "血糖（mg/dL）", analyte: "glucose" };
+  // ^hr$ only treated as heart rate if median >= 20 (avoids misfiring on Hazard Ratio ~ 0.2-10)
+  if (/心跳|心率|脈搏|heart\s*rate|pulse/i.test(t) || (/^hr$/i.test(t) && vals.length && quant(vals, 0.5) >= 20)) return R(20, 250, "心跳（次／分）");
+  if (/體溫|body[_ ]?temp|temperature/i.test(t)) return R(30, 45, "體溫（°C）");
   if (/膽固醇|cholesterol|ldl|hdl|三酸甘油|triglyceride/i.test(t)) return R(5, 3000, "血脂（mg/dL）");
   if (/百分比|percent|%|％|比率|百分率/i.test(t)) return R(0, 100, "百分比");
   if (/睡眠/.test(t) && /時|hour/i.test(t)) return R(0, 24, "每日睡眠時數");
@@ -3900,7 +4047,7 @@ function rangeOf(n, vals) {
   return ruleFor(n, vals);
 }
 function lev(a, b) { if (Math.abs(a.length - b.length) > 1) return 9; const d = Array.from({ length: b.length + 1 }, (_, j) => j); for (let i = 1; i <= a.length; i++) { let p = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } } return d[b.length]; }
-const SYN = [["男", /^(男|男性|男生|男士|m|male|man|boy|先生)$/], ["女", /^(女|女性|女生|女士|f|female|woman|girl|小姐)$/], ["是", /^(是|yes|y|true|t|對)$/], ["否", /^(否|no|n|false|不是)$/]];
+const SYN = [["男", /^(男|男性|男生|男士|m|male|man|boy|先生)$/], ["女", /^(女|女性|女生|女士|f|female|woman|girl|小姐)$/], ["是", /^(是|yes|y|true|對)$/], ["否", /^(否|no|false|不是)$/]];
 function canonLabel(s) { const t = toHalf(s).toLowerCase().replace(/[\s.。、,，_\-()（）「」"'`]/g, ""); for (const [k, re] of SYN) if (re.test(t)) return "§" + k; return t; }
 
 let HEALTH = { items: [], cells: new Map() };
@@ -3912,40 +4059,51 @@ function healthCheck() {
   (S.hdrNotes || []).forEach(h => out.push({ ...h, cells: [], fixes: [] }));
   S.vars.forEach(V => {
     const n = V.name, raw = S.rows.map(r => String(r[n] ?? "").trim());
-    const present = []; raw.forEach((v, i) => { if (!isMiss(v)) present.push(i); });
+    const present = []; raw.forEach((v, i) => { if (!isMissAt(n, v)) present.push(i); });
     if (!present.length) { add("warn", n, "整欄都是空的", `「${esc(n)}」沒有任何資料，可能是多餘的欄位（例如 Excel 裡不小心留下的空白欄）。`, [], [{ label: "刪除這一欄", op: { t: "delcol", v: n } }]); return; }
     const xl = present.filter(i => XL_ERR.test(raw[i]));
     if (xl.length) add("bad", n, "Excel 公式錯誤", `有 ${xl.length} 格是 Excel 的錯誤訊息（${uniqVals(xl, n).map(esc).join("、")}），代表原始檔的公式出錯，數值不可信：${ex(xl, n)}。請回 Excel 修正，或先標為缺失。`, xl, [{ label: "標為缺失", op: { t: "setna", v: n, vals: uniqVals(xl, n) } }]);
     const mw = present.filter(i => !XL_ERR.test(raw[i]) && MISS_WORDS.test(raw[i]));
     if (mw.length) add("warn", n, "缺失值寫法不統一", `有 ${mw.length} 格寫成 ${uniqVals(mw, n).map(v => `「${esc(v)}」`).join("、")}，看起來代表「沒有資料」，但目前${V.type === "cat" ? "會被當成一個獨立的類別" : "不是數字，會干擾型態判斷"}：${ex(mw, n)}。`, mw, [{ label: "標為缺失", op: { t: "setna", v: n, vals: uniqVals(mw, n) } }]);
-    const skip = new Set([...xl, ...mw]), rest = present.filter(i => !skip.has(i));
+    const mmw = present.filter(i => !XL_ERR.test(raw[i]) && !MISS_WORDS.test(raw[i]) && MAYBE_MISS_WORDS.test(raw[i]));
+    if (mmw.length && V.type === "num") add("warn", n, "數值欄出現「無／None」字樣", `「${esc(n)}」為數值欄，有 ${mmw.length} 格寫成 ${uniqVals(mmw, n).map(v => `「${esc(v)}」`).join("、")}：${ex(mmw, n)}。請確認代表 0 還是缺失。`, mmw, [{ label: "標為缺失", op: { t: "setna", v: n, vals: uniqVals(mmw, n) } }]);
+    else if (mmw.length) add("info", n, "請確認「無／None」是否為有效類別", `「${esc(n)}」有 ${mmw.length} 格寫成 ${uniqVals(mmw, n).map(v => `「${esc(v)}」`).join("、")}（例如病史「無」為有效對照組；若確實代表缺漏才需標為缺失）。`, mmw, [{ label: "確認為缺失並清空", op: { t: "setna", v: n, vals: uniqVals(mmw, n) } }]);
+    const skip = new Set([...xl, ...mw, ...(V.type === "num" ? mmw : [])]), rest = present.filter(i => !skip.has(i));
     if (rest.length >= 5 && new Set(rest.map(i => raw[i])).size === 1) add("info", n, "整欄都是同一個值", `「${esc(n)}」所有資料都是「${esc(raw[rest[0]])}」，無法用來比較或分析差異。`);
     const missRate = (N - present.length + mw.length + xl.length) / N;
     if (missRate > 0.2 && N >= 10) add("info", n, "缺失比例偏高", `「${esc(n)}」有 ${fx(missRate * 100, 0)}% 的資料缺失。分析時會排除這些列，請確認缺失原因，必要時考慮多重插補。`);
     if (V.type === "num") {
       const txt = rest.filter(i => !isFinite(+raw[i])), conv = txt.filter(i => numLike(raw[i])), bad = txt.filter(i => !numLike(raw[i]));
-      if (conv.length) { const hows = [...new Set(conv.map(i => numLike(raw[i]).how))]; add("warn", n, "數字格式不一致", `有 ${conv.length} 格是${hows.join("、")}，目前無法當成數字計算：${ex(conv, n)}。可一鍵轉成標準數字（${conv.slice(0, 2).map(i => `${esc(raw[i])} → ${numLike(raw[i]).n}`).join("、")}）。`, conv, [{ label: "轉成標準數字", op: { t: "normnum", v: n } }]); }
-      if (bad.length) add("bad", n, "數值欄位裡有文字", `「${esc(n)}」應該是數字，但有 ${bad.length} 格無法辨識：${ex(bad, n)}。分析時會被當成缺失。請按「定位」逐格修正（例如把「二十」改成 20），或全部標為缺失。`, bad, [{ label: "全部標為缺失", op: { t: "setna", v: n, rids: bad.map(i => S.rows[i].__id) } }]);
+      if (conv.length) {
+        const hows = [...new Set(conv.map(i => numLike(raw[i]).how))];
+        const units = [...new Set(conv.map(i => numLike(raw[i]).unit).filter(Boolean))];
+        const mixedU = units.length > 1;
+        add(mixedU ? "bad" : "warn", n, mixedU ? "數值混用不同單位文字" : "數字格式不一致", `有 ${conv.length} 格是${hows.join("、")}，目前無法當成數字計算：${ex(conv, n)}。${mixedU ? `偵測到多種單位（${units.join("、")}），轉為純數字時會依常見單位（如 m→cm ×100、g→kg ×0.001）自動換算，請核對結果。` : `可一鍵轉成標準數字（${conv.slice(0, 2).map(i => `${esc(raw[i])} → ${numLike(raw[i]).n}`).join("、")}）。`}`, conv, [{ label: mixedU ? "換算單位並轉為標準數字" : "轉成標準數字", op: { t: "normnum", v: n } }]);
+      }
+      if (bad.length) add("bad", n, "數值欄位裡有文字", `「${esc(n)}」應該是數字，但有 ${bad.length} 格無法辨識：${ex(bad, n)}。分析時會被當成缺失。請按「定位」逐格修正（例如把「二十」改成 20），或全部標為缺失。`, bad, [{ label: "全部標為缺失", op: { t: "setna", v: n, rids: bad.map(i => ridOf(S.rows[i])) } }]);
       let idx = rest.filter(i => isFinite(+raw[i])); const vals = idx.map(i => +raw[i]);
       if (!idx.length) return;
       const rng = rangeOf(n, vals);
       const q1 = quant(vals, .25), q3 = quant(vals, .75), iq = q3 - q1;
-      const sent = idx.filter(i => { const v = +raw[i]; if (!SENTINELS.has(v) || S.missCodes.has(raw[i])) return false; if (rng) return v < rng.lo || (rng.hi != null && v > rng.hi); return iq > 0 ? (v > q3 + 3 * iq || v < q1 - 3 * iq) : vals.filter(x => x === v).length < vals.length / 2; });
-      if (sent.length) { const codes = uniqVals(sent, n); add("bad", n, "疑似缺失值代碼", `有 ${sent.length} 格是 ${codes.join("、")}，遠超出其他資料的範圍，很可能是用來代表「沒有資料」的代碼：${ex(sent, n)}。若當成真實數值，平均數會被嚴重扭曲。`, sent, [{ label: `把 ${codes.join("、")} 設為缺失值代碼`, op: { t: "miss", codes: [...new Set([...S.missCodes, ...codes])] } }]); }
+      const sent = idx.filter(i => { const v = +raw[i]; if (!SENTINELS.has(v) || isMissAt(n, raw[i])) return false; if (rng) return v < rng.lo || (rng.hi != null && v > rng.hi); return iq > 0 ? (v > q3 + 3 * iq || v < q1 - 3 * iq) : vals.filter(x => x === v).length < vals.length / 2; });
+      if (sent.length) { const codes = uniqVals(sent, n); add("bad", n, "疑似缺失值代碼", `有 ${sent.length} 格是 ${codes.join("、")}，遠超出其他資料的範圍，很可能是用來代表「沒有資料」的代碼：${ex(sent, n)}。僅套用於「${esc(n)}」欄，不會影響其他欄位。`, sent, [{ label: `僅本欄將 ${codes.join("、")} 設為缺失`, op: { t: "colmiss", v: n, codes } }]); }
       const ss = new Set(sent); idx = idx.filter(i => !ss.has(i));
       const pos = idx.map(i => +raw[i]).filter(v => v > 0), med = pos.length >= 5 ? quant(pos, .5) : 0, unitIdx = new Set();
       if (med > 0) {
         const byF = {}; idx.forEach(i => { const v = +raw[i]; if (v <= 0) return; const r = Math.log10(med / v), k = Math.round(r); if (Math.abs(r) >= 1.7 && Math.abs(r - k) < 0.3 && (!rng || v < rng.lo || (rng.hi != null && v > rng.hi) || Math.abs(k) >= 2)) (byF[k] = byF[k] || []).push(i); });
         Object.entries(byF).forEach(([k, list]) => { if (list.length > idx.length * 0.2) return;
           const inL = new Set(list), others = idx.filter(i => !inL.has(i) && +raw[i] > 0).map(i => +raw[i]), lv = list.map(i => +raw[i]);
-          if (!others.length || (+k > 0 ? Math.max(...lv) * 5 >= Math.min(...others) : Math.min(...lv) <= Math.max(...others) * 5)) return; const f = Math.pow(10, +k); list.forEach(i => unitIdx.add(i)); add("bad", n, "疑似單位不一致", `有 ${list.length} 格大約是其他資料的 ${f > 1 ? `1/${f}` : `${1 / f} 倍`}（大多數約 ${fx(med)}）：${ex(list, n)}。可能混用了不同單位，例如公尺與公分、公斤與公克。`, list, [{ label: `這 ${list.length} 格 × ${f >= 1 ? f : "1/" + (1 / f)}`, op: { t: "scale", v: n, rids: list.map(i => S.rows[i].__id), f } }]); });
+          if (!others.length || (+k > 0 ? Math.max(...lv) * 5 >= Math.min(...others) : Math.min(...lv) <= Math.max(...others) * 5)) return; const f = Math.pow(10, +k); list.forEach(i => unitIdx.add(i)); add("bad", n, "疑似單位不一致", `有 ${list.length} 格大約是其他資料的 ${f > 1 ? `1/${f}` : `${1 / f} 倍`}（大多數約 ${fx(med)}）：${ex(list, n)}。可能混用了不同單位，例如公尺與公分、公斤與公克。`, list, [{ label: `這 ${list.length} 格 × ${f >= 1 ? f : "1/" + (1 / f)}`, op: { t: "scale", v: n, rids: list.map(i => ridOf(S.rows[i])), f } }]); });
       }
       if (rng) {
         const oor = idx.filter(i => !unitIdx.has(i) && (+raw[i] < rng.lo || (rng.hi != null && +raw[i] > rng.hi)));
         if (oor.length >= 5 && oor.length >= idx.length * 0.8 && rng.hi != null && Number.isFinite(rng.lo)) {
-          const md = quant(oor.map(i => +raw[i]), .5), mid = (rng.lo + rng.hi) / 2, f = md > 0 ? Math.pow(10, Math.round(Math.log10(mid / md))) : 1;
-          add("warn", n, "整欄數值都不在常見範圍", `「${esc(n)}」大部分的值（中位數 ${fx(md)}）都不在 ${rng.lo}–${rng.hi}（${rng.why}）之內，可能整欄使用了不同單位${f !== 1 ? `（例如乘以 ${f >= 1 ? f : "1/" + 1 / f} 才符合）` : ""}，或範圍推測不適用於這份資料。`, [], f !== 1 && Math.abs(Math.log10(f)) >= 1 ? [{ label: `整欄 × ${f >= 1 ? f : "1/" + 1 / f}`, op: { t: "scale", v: n, rids: idx.map(i => S.rows[i].__id), f } }] : [], { range: true });
-        } else if (oor.length) add("bad", n, "超出合理範圍", `「${esc(n)}」的合理範圍是 ${Number.isFinite(rng.lo) ? rng.lo : "−∞"}–${rng.hi ?? "∞"}（${rng.why}），有 ${oor.length} 格超出：${ex(oor, n)}。很可能是輸入錯誤，請按「定位」修正，或標為缺失。範圍不對可在下方「合理範圍設定」調整。`, oor, [{ label: "標為缺失", op: { t: "setna", v: n, rids: oor.map(i => S.rows[i].__id) } }], { range: true });
+          const md = quant(oor.map(i => +raw[i]), .5), mid = (rng.lo + rng.hi) / 2;
+          const isMmolGluc = rng.analyte === "glucose" && md > 1 && md < 35;
+          const f = isMmolGluc ? 18.0156 : (md > 0 ? Math.pow(10, Math.round(Math.log10(mid / md))) : 1);
+          const lbl = isMmolGluc ? "整欄 mmol/L → mg/dL（× 18.0156）" : `整欄 × ${f >= 1 ? f : "1/" + 1 / f}`;
+          add("warn", n, "整欄數值都不在常見範圍", `「${esc(n)}」大部分的值（中位數 ${fx(md)}）都不在 ${rng.lo}–${rng.hi}（${rng.why}）之內，可能整欄使用了不同單位${isMmolGluc ? "（疑似 mmol/L，換算 mg/dL 應乘以 18.0156）" : f !== 1 ? `（例如乘以 ${f >= 1 ? f : "1/" + 1 / f} 才符合）` : ""}，或範圍推測不適用於這份資料。`, [], isMmolGluc || (f !== 1 && Math.abs(Math.log10(f)) >= 1) ? [{ label: lbl, op: { t: "scale", v: n, rids: idx.map(i => ridOf(S.rows[i])), f } }] : [], { range: true });
+        } else if (oor.length) add("bad", n, "超出合理範圍", `「${esc(n)}」的合理範圍是 ${Number.isFinite(rng.lo) ? rng.lo : "−∞"}–${rng.hi ?? "∞"}（${rng.why}），有 ${oor.length} 格超出：${ex(oor, n)}。很可能是輸入錯誤，請按「定位」修正，或標為缺失。範圍不對可在下方「合理範圍設定」調整。`, oor, [{ label: "標為缺失", op: { t: "setna", v: n, rids: oor.map(i => ridOf(S.rows[i])) } }], { range: true });
       }
       if (DATE_NAME.test(n) && vals.every(v => Number.isInteger(v) && v > 20000 && v < 60000)) add("info", n, "看起來是 Excel 日期序號", `「${esc(n)}」的值像 ${vals[0]} 這樣的 5 位數，可能是 Excel 把日期存成序號（${vals[0]} = ${new Date(Date.UTC(1899, 11, 30) + vals[0] * 864e5).toISOString().slice(0, 10)}）。請在 Excel 把該欄設為日期格式後重新匯出。`);
       return;
@@ -3954,9 +4112,9 @@ function healthCheck() {
     const pd = rest.map(i => [i, parseDate(raw[i])]), parsed = pd.filter(([, d]) => d);
     if (DATE_NAME.test(n) ? parsed.length >= rest.length * 0.5 : parsed.length >= rest.length * 0.6 && parsed.length >= 3) {
       const inv = parsed.filter(([, d]) => !d.valid).map(([i]) => i);
-      if (inv.length) add("bad", n, "不存在的日期", `有 ${inv.length} 個日期不存在：${ex(inv, n)}（例如 2 月沒有 30 日、沒有 13 月）。`, inv, [{ label: "標為缺失", op: { t: "setna", v: n, rids: inv.map(i => S.rows[i].__id) } }]);
+      if (inv.length) add("bad", n, "不存在的日期", `有 ${inv.length} 個日期不存在：${ex(inv, n)}（例如 2 月沒有 30 日、沒有 13 月）。`, inv, [{ label: "標為缺失", op: { t: "setna", v: n, rids: inv.map(i => ridOf(S.rows[i])) } }]);
       const unp = pd.filter(([, d]) => !d).map(([i]) => i);
-      if (unp.length) add("warn", n, "無法辨識的日期", `有 ${unp.length} 格不是可辨識的日期格式：${ex(unp, n)}。`, unp, [{ label: "標為缺失", op: { t: "setna", v: n, rids: unp.map(i => S.rows[i].__id) } }]);
+      if (unp.length) add("warn", n, "無法辨識的日期", `有 ${unp.length} 格不是可辨識的日期格式：${ex(unp, n)}。`, unp, [{ label: "標為缺失", op: { t: "setna", v: n, rids: unp.map(i => ridOf(S.rows[i])) } }]);
       const fmts = [...new Set(parsed.filter(([, d]) => d.valid).map(([, d]) => d.fmt))];
       if (fmts.length > 1) { const sample = fmts.map(f => { const hit = parsed.find(([, d]) => d.valid && d.fmt === f); return `「${esc(raw[hit[0]])}」`; }); add("warn", n, "日期格式不一致", `同一欄混用了 ${fmts.length} 種日期寫法（${sample.join("、")}），排序與計算時容易出錯。`, [], [{ label: "統一為 YYYY-MM-DD", op: { t: "normdate", v: n } }]); }
       const now = new Date(), fut = parsed.filter(([, d]) => d.valid && new Date(d.iso) > now).map(([i]) => i), old = parsed.filter(([, d]) => d.valid && d.y < 1900).map(([i]) => i);
@@ -3968,7 +4126,7 @@ function healthCheck() {
     const numShare = rest.filter(i => isFinite(+raw[i]) || numLike(raw[i])).length / (rest.length || 1);
     if (numShare >= 0.6 && numShare < 1 && rest.length >= 5 && cnt.size > 2) {
       const bad = rest.filter(i => !isFinite(+raw[i]) && !numLike(raw[i]));
-      add("bad", n, "大多是數字但混有文字", `「${esc(n)}」有 ${fx(numShare * 100, 0)}% 是數字，但有 ${bad.length} 格是文字（${ex(bad, n)}），所以被判定為類別變數，無法計算平均或做檢定。修正這些格子後，再把型態改成「數值」。`, bad, [{ label: "文字標為缺失並改成數值", op: { t: "setna", v: n, rids: bad.map(i => S.rows[i].__id), toNum: true } }]);
+      add("bad", n, "大多是數字但混有文字", `「${esc(n)}」有 ${fx(numShare * 100, 0)}% 是數字，但有 ${bad.length} 格是文字（${ex(bad, n)}），所以被判定為類別變數，無法計算平均或做檢定。修正這些格子後，再把型態改成「數值」。`, bad, [{ label: "文字標為缺失並改成數值", op: { t: "setna", v: n, rids: bad.map(i => ridOf(S.rows[i])), toNum: true } }]);
       return;
     }
     if (cnt.size <= 40) {
@@ -3998,8 +4156,8 @@ function healthCheck() {
     if (noId.length && noId.length < N) add("warn", n, "缺少編號", `有 ${noId.length} 列沒有「${esc(n)}」：第 ${noId.slice(0, 6).map(i => i + 1).join("、")} 列${noId.length > 6 ? " 等" : ""}。無法辨認是誰的資料，也無法和其他檔案合併。`, noId);
   });
   if (names.length >= 4) {
-    const empty = S.rows.map((r, i) => (names.filter(c => isMiss(r[c])).length >= names.length * 0.6 ? i : -1)).filter(i => i >= 0);
-    if (empty.length && empty.length < N) add("info", "", "幾乎空白的列", `有 ${empty.length} 列超過六成的欄位都是空的：第 ${empty.slice(0, 6).map(i => i + 1).join("、")} 列${empty.length > 6 ? " 等" : ""}。可能是中途放棄填答或多餘的空列。`, [], [{ label: `刪除這 ${empty.length} 列`, op: { t: "delrows", rids: empty.map(i => S.rows[i].__id) } }], { rows: empty });
+    const empty = S.rows.map((r, i) => (names.filter(c => isMissAt(c, r[c])).length >= names.length * 0.6 ? i : -1)).filter(i => i >= 0);
+    if (empty.length && empty.length < N) add("info", "", "幾乎空白的列", `有 ${empty.length} 列超過六成的欄位都是空的：第 ${empty.slice(0, 6).map(i => i + 1).join("、")} 列${empty.length > 6 ? " 等" : ""}。可能是中途放棄填答或多餘的空列。`, [], [{ label: `刪除這 ${empty.length} 列`, op: { t: "delrows", rids: empty.map(i => ridOf(S.rows[i])) } }], { rows: empty });
   }
   const order = { bad: 0, warn: 1, info: 2 }; out.sort((a, b) => order[a.sev] - order[b.sev]);
   const cells = new Map(); out.forEach(it => it.cells.forEach(c => { const k = c.i + "|" + c.col; if (!cells.has(k)) cells.set(k, it); }));
@@ -4010,7 +4168,8 @@ function renderHealth() {
   const H = HEALTH, n = { bad: 0, warn: 0, info: 0 }; H.items.forEach(it => n[it.sev]++);
   $("#health-sum").innerHTML = H.items.length ? `${n.bad ? `<span class="pill bad">嚴重 ${n.bad}</span> ` : ""}${n.warn ? `<span class="pill warn">注意 ${n.warn}</span> ` : ""}${n.info ? `<span class="pill info">提示 ${n.info}</span>` : ""}` : `<span class="pill ok">全部通過</span>`;
   const lim = S.healthAll ? H.items.length : 8;
-  box.innerHTML = H.items.length ? H.items.slice(0, lim).map((it, k) => `<div class="hitem sev-${it.sev}"><span class="hdot" aria-hidden="true"></span><div class="hmain"><div class="htitle"><b>${it.title}</b>${it.v ? `<span class="tag">${esc(it.v)}</span>` : ""}</div><p class="htext">${it.text}</p></div><div class="hact">${it.fixes.map((f, j) => `<button class="btn sm" data-hfix="${k}.${j}">${esc(f.label)}</button>`).join("")}${it.cells.length || it.rows ? `<button class="btn ghost sm" data-hloc="${k}">定位</button>` : ""}${it.range ? `<button class="btn quiet sm" data-hrange="${esc(it.v)}">調整範圍</button>` : ""}</div></div>`).join("") + (H.items.length > lim ? `<button class="btn quiet sm" id="health-more">顯示其餘 ${H.items.length - lim} 項</button>` : "")
+  const sevTxt = { bad: "嚴重", warn: "注意", info: "提示" };
+  box.innerHTML = H.items.length ? H.items.slice(0, lim).map((it, k) => `<div class="hitem sev-${it.sev}"><span class="hdot" aria-hidden="true"></span><div class="hmain"><div class="htitle"><span class="pill ${it.sev}" style="font-size:11px;padding:0 6px">${sevTxt[it.sev]}</span> <b>${it.title}</b>${it.v ? `<span class="tag">${esc(it.v)}</span>` : ""}</div><p class="htext">${it.text}</p></div><div class="hact">${it.fixes.map((f, j) => `<button class="btn sm" data-hfix="${k}.${j}">${esc(f.label)}</button>`).join("")}${it.cells.length || it.rows ? `<button class="btn ghost sm" data-hloc="${k}">定位</button>` : ""}${it.range ? `<button class="btn quiet sm" data-hrange="${esc(it.v)}">調整範圍</button>` : ""}</div></div>`).join("") + (H.items.length > lim ? `<button class="btn quiet sm" id="health-more">顯示其餘 ${H.items.length - lim} 項</button>` : "")
     : `<div class="hok"><b>沒有發現格式或數值錯誤。</b>已檢查：數值欄位裡的文字、全形數字與千分位、單位、缺失值寫法與代碼、合理範圍、日期、重複編號、類別寫法、Excel 錯誤值與空白欄。</div>`;
   renderRanges();
 }
@@ -4033,9 +4192,9 @@ document.addEventListener("click", e => {
   const f = e.target.closest("[data-hfix]");
   if (f) { const [k, j] = f.dataset.hfix.split(".").map(Number), it = HEALTH.items[k]; if (!it) return; const op = JSON.parse(JSON.stringify(it.fixes[j].op)); if (doOp(op)) toast("已修正：" + it.fixes[j].label); return; }
   const l = e.target.closest("[data-hloc]");
-  if (l) { const it = HEALTH.items[+l.dataset.hloc]; if (!it) return; if (it.cells.length) { it._p = ((it._p ?? -1) + 1) % it.cells.length; const c = it.cells[it._p]; locateCell(c.i, c.col); if (it.cells.length > 1) toast(`第 ${it._p + 1}／${it.cells.length} 格，再按一次跳到下一格`); } else if (it.rows) locateCell(it.rows[0], null); return; }
+  if (l) { const it = HEALTH.items[+l.dataset.hloc]; if (!it) return; if (it.cells.length) { it._p = ((it._p ?? -1) + 1) % it.cells.length; const c = it.cells[it._p]; locateCell(c.i, c.col); if (it.cells.length > 1) toast(`第 ${it._p + 1}／${it.cells.length} 格，再按一次跳到下一格`); } else if (it.rows && it.rows.length) { it._p = ((it._p ?? -1) + 1) % it.rows.length; locateCell(it.rows[it._p], null); if (it.rows.length > 1) toast(`第 ${it._p + 1}／${it.rows.length} 列，再按一次跳到下一列`); } return; }
   const r = e.target.closest("[data-hrange]");
-  if (r) { const fold = $("#range-fold"); fold.open = true; fold.scrollIntoView({ behavior: "smooth", block: "start" }); setTimeout(() => { const inp = [...$$("[data-rng]")].find(x => x.dataset.rng === r.dataset.hrange); if (inp) inp.focus(); }, 400); return; }
+  if (r) { const fold = $("#range-fold"); fold.open = true; fold.scrollIntoView({ behavior: RMOT() ? "auto" : "smooth", block: "start" }); setTimeout(() => { const inp = [...$$("[data-rng]")].find(x => x.dataset.rng === r.dataset.hrange); if (inp) inp.focus(); }, 400); return; }
   const rr = e.target.closest("[data-rng-reset]");
   if (rr) { delete S.ranges[rr.dataset.rngReset]; refreshData(); return; }
   if (e.target.id === "health-more") { S.healthAll = true; renderHealth(); }
@@ -4054,15 +4213,16 @@ document.addEventListener("change", e => {
 function refreshData() {
   const N = S.rows.length, names = S.vars.map(v => v.name), has = names.length > 0;
   $("#data-empty").hidden = has; $("#data-main").hidden = !has;
+  const prevCv = $$("#cv-list input:checked").map(i => i.value).filter(v => varType(v) === "num");
   renderL2W(); renderMerge();
-  $("#cv-items").innerHTML = `<div class="f" style="display:flex;flex-direction:column;gap:5px"><span class="hint" style="font-weight:500">要計算的數值變數</span>${multiList("cv-list", [], "num")}</div>`;
+  $("#cv-items").innerHTML = `<div class="f" style="display:flex;flex-direction:column;gap:5px"><span class="hint" style="font-weight:500">要計算的數值變數</span>${multiList("cv-list", prevCv, "num")}</div>`;
   if (S.missCodes.size) $("#miss-codes").value = [...S.missCodes].join(", ");
   $("#src-label").innerHTML = has ? `<b>${esc(S.source)}</b> · ${N} 列 × ${names.length} 個變數` : "尚未載入資料";
   $$(".src-label-2").forEach(el => el.innerHTML = has ? `<b>${esc(S.source)}</b> · ${N} 列` : "尚未載入資料");
-  let missCells = 0; S.rows.forEach(r => names.forEach(n => { if (isMiss(r[n]) || (varType(n) === "num" && !isFinite(+r[n]))) missCells++; }));
+  let missCells = 0; S.rows.forEach(r => names.forEach(n => { if (isMissAt(n, r[n]) || (varType(n) === "num" && !isFinite(+r[n]))) missCells++; }));
   const keys = S.rows.map(r => names.map(n => r[n]).join("\u0001")), dup = keys.length - new Set(keys).size;
-  const outInfo = {}; let outTotal = 0;
-  S.vars.filter(v => v.type === "num").forEach(v => { const idx = S.rows.map((r, i) => (okVal(v.name, r[v.name]) ? i : -1)).filter(i => i >= 0); const a = idx.map(i => +S.rows[i][v.name]); const o = iqrOut(a).map(j => idx[j]); outInfo[v.name] = o; outTotal += o.length; });
+  const outInfo = new Map(); let outTotal = 0;
+  S.vars.filter(v => v.type === "num").forEach(v => { const idx = S.rows.map((r, i) => (okVal(v.name, r[v.name]) ? i : -1)).filter(i => i >= 0); const a = idx.map(i => +S.rows[i][v.name]); const o = iqrOut(a).map(j => idx[j]); outInfo.set(v.name, o); outTotal += o.length; });
   HEALTH = healthCheck(); const hN = HEALTH.items.filter(it => it.sev !== "info").length, hBad = HEALTH.items.some(it => it.sev === "bad");
   $("#quality").innerHTML = [["資料列", N, ""], ["變數", names.length, ""], ["缺失格", missCells, missCells ? "warn" : ""], ["重複列", dup, dup ? "bad" : ""], ["極端值", outTotal, outTotal ? "warn" : ""], ["健檢問題", hN, hBad ? "bad" : hN ? "warn" : ""]].map(([k, v, c]) => `<div class="qcell ${c}"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("") + (dup ? `<div class="qcell" style="display:flex;align-items:center"><button class="btn ghost sm" id="dedupe">移除 ${dup} 列重複</button></div>` : "");
   const rows = S.vars.map((v, i) => {
@@ -4070,16 +4230,16 @@ function refreshData() {
     let summ = "", act = "";
     if (v.type === "num") { const a = valid.map(Number); summ = a.length > 1 ? `${I("M")} = ${fx(mean(a))}，${I("SD")} = ${fx(sd(a))}，範圍 ${fx(Math.min(...a), 1)}–${fx(Math.max(...a), 1)}` : "—"; const u = new Set(a); if (a.length && u.size <= 10 && a.every(Number.isInteger) && !v.name.endsWith("_反向")) act = `<button class="btn ghost sm" data-reverse="${i}">反向計分</button>`; }
     else { const lv = levels(v.name); summ = lv.length > 6 ? `${lv.length} 個類別` : lv.map(l => `${esc(l)}（${S.rows.filter(r => r[v.name] === l).length}）`).join("、"); }
-    const o = outInfo[v.name] || [];
+    const o = outInfo.get(v.name) || [];
     return [`<b>${esc(v.name)}</b>`, `<span class="vt"><select id="vt-${i}" data-vtype="${i}" aria-label="${esc(v.name)} 的型態"><option value="num"${v.type === "num" ? " selected" : ""}>數值</option><option value="cat"${v.type === "cat" ? " selected" : ""}>類別</option></select></span>`, valid.length, miss ? `<span class="pill warn">${miss}</span>` : "0", summ, o.length ? `<span class="pill bad">${o.length}</span> <span class="small muted">第 ${o.slice(0, 3).map(j => j + 1).join("、")} 列</span>` : "—", act];
   });
   $("#var-table").innerHTML = tbl(["變數", "型態", "有效", "缺失", "摘要", "極端值", ""], rows, { leftCols: [1, 4, 5, 6] });
-  const outSet = new Set(Object.entries(outInfo).flatMap(([n, o]) => o.map(i => i + "|" + n)));
+  const outSet = new Set([...outInfo.entries()].flatMap(([n, o]) => o.map(i => i + "|" + n)));
   const lim = S.previewLimit || 100, show = S.rows.slice(0, lim);
   renderHealth();
   if (EDIT) return;
-  $("#preview").innerHTML = `<table class="apa"><thead><tr><th class="num">#</th>${names.map(n => `<th>${esc(n)}</th>`).join("")}</tr></thead><tbody>${show.map((r, i) => `<tr data-rid="${esc(r.__id)}"><td class="num rowno">${i + 1}<button class="delrow" data-delrow="${esc(r.__id)}" aria-label="刪除第 ${i + 1} 列">×</button></td>${names.map(n => { const v = r[n], m = isMiss(v) || (varType(n) === "num" && !isFinite(+v)), o = outSet.has(i + "|" + n), h = HEALTH.cells.get(i + "|" + n); return `<td class="ed ${h ? "cell-issue" : m ? "cell-miss" : o ? "cell-out" : ""}${varType(n) === "num" ? " num" : ""}" data-col="${esc(n)}"${h ? ` title="${esc(h.title)}"` : ""}>${m ? (isMiss(v) ? "缺失" : esc(v)) : esc(v)}</td>`; }).join("")}</tr>`).join("")}</tbody></table>${N > lim ? `<div style="padding:10px"><button class="btn ghost sm" id="more-rows">再顯示 200 列（共 ${N} 列）</button></div>` : ""}`;
-  $("#preview-note").textContent = `點儲存格即可修改${TEAM.pid ? "，修改會即時同步給團隊" : ""}；紅框為健檢發現的問題，黃色為缺失，紅色為極端值`;
+  $("#preview").innerHTML = `<table class="apa"><thead><tr><th class="num">#</th>${names.map(n => `<th>${esc(n)}</th>`).join("")}</tr></thead><tbody>${show.map((r, i) => `<tr data-rid="${esc(ridOf(r))}"><td class="num rowno">${i + 1}<button class="delrow" data-delrow="${esc(ridOf(r))}" aria-label="刪除第 ${i + 1} 列">×</button></td>${names.map(n => { const v = r[n], m = isMissAt(n, v) || (varType(n) === "num" && !isFinite(+v)), o = outSet.has(i + "|" + n), h = HEALTH.cells.get(i + "|" + n); const tag = h ? `⚠ ${esc(v)}` : m ? (isMissAt(n, v) ? "缺失" : esc(v)) : o ? `${esc(v)} ●` : esc(v); const tip = h ? h.title : o ? "極端值（超出 1.5 倍四分位距）" : ""; return `<td tabindex="0" class="ed ${h ? "cell-issue" : m ? "cell-miss" : o ? "cell-out" : ""}${varType(n) === "num" ? " num" : ""}" data-col="${esc(n)}"${tip ? ` title="${esc(tip)}" aria-label="${esc(n)} 第 ${i + 1} 列：${esc(tip)}"` : ""}>${tag}</td>`; }).join("")}</tr>`).join("")}</tbody></table>${N > lim ? `<div style="padding:10px"><button class="btn ghost sm" id="more-rows">再顯示 200 列（共 ${N} 列）</button></div>` : ""}`;
+  $("#preview-note").textContent = `點儲存格或按 Enter／F2 即可修改${TEAM.pid ? "，修改會即時同步給團隊" : ""}；⚠ 紅框為健檢問題，黃底為缺失，● 紅底為極端值`;
   paintPeers();
 }
 /* ---- data operations: every change is a replayable operation, shared live in team projects */
@@ -4092,28 +4252,30 @@ function applyOp(x) {
     case "reverse": { const i = vIdx(x.v); if (i < 0 || vIdx(x.nn) >= 0) return null; S.rows.forEach(r => r[x.nn] = okVal(x.v, r[x.v]) ? String(x.lo + x.hi - +r[x.v]) : ""); S.vars.splice(i + 1, 0, { name: x.nn, type: "num" }); return { text: `反向計分「${x.v}」→「${x.nn}」（${x.lo} + ${x.hi} − 原始值）`, R: `d[[${pq(x.nn)}]] <- ${x.lo + x.hi} - d[[${pq(x.v)}]]`, Py: `d[${pq(x.nn)}] = ${x.lo + x.hi} - d[${pq(x.v)}]` }; }
     case "dedupe": { const names = S.vars.map(v => v.name), seen = new Set(), before = S.rows.length; S.rows = S.rows.filter(r => { const k = names.map(n => r[n]).join("\u0001"); if (seen.has(k)) return false; seen.add(k); return true; }); if (before === S.rows.length) return null; return { text: `移除 ${before - S.rows.length} 列完全重複的資料`, R: "d <- d[!duplicated(d), ]", Py: "d = d.drop_duplicates()" }; }
     case "miss": { const codes = (x.codes || []).map(String); S.missCodes = new Set(); const names = S.vars.map(v => v.name); let hit = 0; S.rows.forEach(r => names.forEach(n => { if (codes.includes(String(r[n]).trim())) hit++; })); S.missCodes = new Set(codes); return { text: codes.length ? `將 ${codes.join("、")} 視為缺失值（共 ${hit} 格）` : "清除自訂缺失值代碼", R: codes.length ? `d[] <- lapply(d, function(x) replace(x, x %in% c(${codes.map(c => (isFinite(+c) ? c : pq(c))).join(", ")}), NA))` : "", Py: codes.length ? `d = d.replace([${codes.map(c => (isFinite(+c) ? `${c}, ${pq(c)}` : pq(c))).join(", ")}], pd.NA)` : "" }; }
+    case "colmiss": { const c = x.v, codes = (x.codes || []).map(String); if (vIdx(c) < 0 || !codes.length) return null; const cur = S.colMiss.get(c) || new Set(); let hit = 0; S.rows.forEach(r => { if (codes.includes(String(r[c] ?? "").trim())) hit++; }); codes.forEach(k => cur.add(k)); S.colMiss.set(c, cur); return { text: `僅將「${c}」欄的 ${codes.join("、")} 視為缺失值（共 ${hit} 格）`, R: `d[[${pq(c)}]][d[[${pq(c)}]] %in% c(${codes.map(k => (isFinite(+k) ? k : pq(k))).join(", ")})] <- NA`, Py: `d.loc[d[${pq(c)}].isin([${codes.map(k => (isFinite(+k) ? `${k}, ${pq(k)}` : pq(k))).join(", ")}]), ${pq(c)}] = pd.NA` }; }
     case "compute": { const k = x.op, items = x.items || [], nn = x.nn; if (!nn || vIdx(nn) >= 0 || items.some(n => vIdx(n) < 0)) return null; S.rows.forEach(r => { if (!items.every(n => okVal(n, r[n]))) { r[nn] = ""; return; } const a = items.map(n => +r[n]); const v = k === "mean" ? mean(a) : k === "sum" ? sum(a) : a[1] - a[0]; r[nn] = String(+v.toFixed(6)); }); S.vars.push({ name: nn, type: "num" }); const label = { mean: "平均", sum: "加總", diff: "差異" }[k], rv = `c(${items.map(pq).join(", ")})`, pv = `[${items.map(pq).join(", ")}]`; return { text: `新增變數「${nn}」＝${items.join("、")}的${label}`, R: k === "mean" ? `d[[${pq(nn)}]] <- rowMeans(d[${rv}])` : k === "sum" ? `d[[${pq(nn)}]] <- rowSums(d[${rv}])` : `d[[${pq(nn)}]] <- d[[${pq(items[1])}]] - d[[${pq(items[0])}]]`, Py: k === "mean" ? `d[${pq(nn)}] = d[${pv}].mean(axis=1, skipna=False)` : k === "sum" ? `d[${pq(nn)}] = d[${pv}].sum(axis=1, min_count=${items.length})` : `d[${pq(nn)}] = d[${pq(items[1])}] - d[${pq(items[0])}]` }; }
-    case "cell": { const r = S.rows.find(z => z.__id === x.rid); if (!r || vIdx(x.col) < 0) return null; const old = r[x.col] ?? "", nv = String(x.val ?? ""); if (old === nv) return null; r[x.col] = nv; return { text: `修改第 ${S.rows.indexOf(r) + 1} 列「${x.col}」：${old === "" ? "（空白）" : old} → ${nv === "" ? "（空白）" : nv}`, R: "", Py: "" }; }
-    case "normnum": { const c = x.v; if (vIdx(c) < 0) return null; let k = 0; S.rows.forEach(r => { const v = r[c]; if (isMiss(v) || isFinite(+v)) return; const p = numLike(v); if (p) { r[c] = String(p.n); k++; } }); if (!k) return null; const V = S.vars.find(z => z.name === c); if (V) V.type = "num";
-      return { text: `將「${c}」的 ${k} 格轉成標準數字（全形、千分位、單位）`, R: `x <- chartr("０１２３４５６７８９．－＋", "0123456789.-+", d[[${pq(c)}]])\nd[[${pq(c)}]] <- readr::parse_number(x${S.decComma ? ", locale = readr::locale(decimal_mark = \",\")" : ""})  # 去掉千分位與單位；無法辨識的文字會變成 NA`, Py: `fw = str.maketrans("０１２３４５６７８９．－＋", "0123456789.-+")\nx = d[${pq(c)}].astype(str).str.translate(fw).str.replace(",", "", regex=False)\nd[${pq(c)}] = pd.to_numeric(x.str.extract(r"^\\s*\\$?\\s*(-?\\d+(?:\\.\\d+)?)", expand=False), errors="coerce")` }; }
+    case "cell": { const r = S.rows.find(z => ridOf(z) === x.rid); if (!r || vIdx(x.col) < 0) return null; const old = r[x.col] ?? "", nv = String(x.val ?? ""); if (old === nv) return null; r[x.col] = nv; return { text: `修改第 ${S.rows.indexOf(r) + 1} 列「${x.col}」：${old === "" ? "（空白）" : old} → ${nv === "" ? "（空白）" : nv}`, R: "", Py: "" }; }
+    case "normnum": { const c = x.v; if (vIdx(c) < 0) return null; let k = 0; const units = S.rows.map(r => numLike(r[c])?.unit || "").filter(Boolean); const tgtU = units.includes("cm") || units.includes("公分") ? "cm" : units.includes("kg") || units.includes("公斤") ? "kg" : units.includes("mg/dl") ? "mg/dl" : "";
+      S.rows.forEach(r => { const v = r[c]; if (isMissAt(c, v) || isFinite(+v)) return; const p = numLike(v); if (p) { let val = p.n; if (tgtU && p.unit && p.unit !== tgtU) { const f = UNIT_FACTOR.get(`${p.unit}>${tgtU}${/血糖|glucose/i.test(c) ? ":glucose" : ""}`) || UNIT_FACTOR.get(`${p.unit}>${tgtU}`); if (f) val = +(val * f).toPrecision(12); } r[c] = String(val); k++; } }); if (!k) return null; const V = S.vars.find(z => z.name === c); if (V) V.type = "num";
+      return { text: `將「${c}」的 ${k} 格轉成標準數字（全形、千分位、單位換算）`, R: `x <- chartr("０１２３４５６７８９．－＋", "0123456789.-+", d[[${pq(c)}]])\nd[[${pq(c)}]] <- readr::parse_number(x${S.decComma ? ", locale = readr::locale(decimal_mark = \",\")" : ""})`, Py: `fw = str.maketrans("０１２３４５６７８９．－＋", "0123456789.-+")\nx = d[${pq(c)}].astype(str).str.translate(fw).str.replace(",", "", regex=False)\nd[${pq(c)}] = pd.to_numeric(x.str.extract(r"^\\s*(?:(?:NT|US)?\\$)?\\s*([-+]?\\d+(?:\\.\\d+)?)", expand=False), errors="coerce")` }; }
     case "setna": { const c = x.v; if (vIdx(c) < 0) return null; let rows = [];
       if (x.vals) { const vs = x.vals.map(String); S.rows.forEach((r, i) => { if (vs.includes(String(r[c] ?? "").trim())) { r[c] = ""; rows.push(i); } }); }
-      else if (x.rids) { const ids = new Set(x.rids); S.rows.forEach((r, i) => { if (ids.has(r.__id) && !isMiss(r[c])) { r[c] = ""; rows.push(i); } }); }
+      else if (x.rids) { const ids = new Set(x.rids); S.rows.forEach((r, i) => { if (ids.has(ridOf(r)) && !isMissAt(c, r[c])) { r[c] = ""; rows.push(i); } }); }
       if (!rows.length) return null; if (x.toNum) { const V = S.vars.find(z => z.name === c); if (V) V.type = "num"; }
-      const rl = rows.map(i => i + 1), RL = rl.length > 30 ? `which(...)  # 共 ${rl.length} 列` : `c(${rl.join(", ")})`;
+      const rl = rows.map(i => i + 1), RL = `c(${rl.join(", ")})`;
       return { text: `將「${c}」的 ${rows.length} 格標為缺失${x.vals ? `（${x.vals.join("、")}）` : `（第 ${rl.slice(0, 8).join("、")}${rl.length > 8 ? " 等" : ""} 列）`}`,
         R: x.vals ? `d[[${pq(c)}]][d[[${pq(c)}]] %in% c(${x.vals.map(pq).join(", ")})] <- NA` : `d[[${pq(c)}]][${RL}] <- NA${x.toNum ? `\nd[[${pq(c)}]] <- as.numeric(d[[${pq(c)}]])` : ""}`,
-        Py: x.vals ? `d.loc[d[${pq(c)}].isin([${x.vals.map(pq).join(", ")}]), ${pq(c)}] = pd.NA` : `d.iloc[[${rows.slice(0, 30).join(", ")}${rows.length > 30 ? ", ..." : ""}], d.columns.get_loc(${pq(c)})] = pd.NA${x.toNum ? `\nd[${pq(c)}] = pd.to_numeric(d[${pq(c)}], errors="coerce")` : ""}` }; }
-    case "scale": { const c = x.v, ids = new Set(x.rids || []), rows = []; if (vIdx(c) < 0 || !(x.f > 0)) return null; S.rows.forEach((r, i) => { if (ids.has(r.__id) && isFinite(+r[c]) && !isMiss(r[c])) { r[c] = String(+(+r[c] * x.f).toPrecision(12)); rows.push(i); } }); if (!rows.length) return null;
-      const rl = rows.map(i => i + 1); return { text: `將「${c}」第 ${rl.join("、")} 列乘以 ${x.f}（統一單位）`, R: `d[[${pq(c)}]][c(${rl.join(", ")})] <- d[[${pq(c)}]][c(${rl.join(", ")})] * ${x.f}`, Py: `d.iloc[[${rows.join(", ")}], d.columns.get_loc(${pq(c)})] *= ${x.f}` }; }
+        Py: x.vals ? `d.loc[d[${pq(c)}].isin([${x.vals.map(pq).join(", ")}]), ${pq(c)}] = pd.NA` : `d.iloc[[${rows.join(", ")}], d.columns.get_loc(${pq(c)})] = pd.NA${x.toNum ? `\nd[${pq(c)}] = pd.to_numeric(d[${pq(c)}], errors="coerce")` : ""}` }; }
+    case "scale": { const c = x.v, ids = new Set(x.rids || []), rows = []; if (vIdx(c) < 0 || !(x.f > 0)) return null; S.rows.forEach((r, i) => { if (ids.has(ridOf(r)) && isFinite(+r[c]) && !isMissAt(c, r[c])) { r[c] = String(+(+r[c] * x.f).toPrecision(12)); rows.push(i); } }); if (!rows.length) return null;
+      const rl = rows.map(i => i + 1); return { text: `將「${c}」第 ${rl.slice(0, 8).join("、")}${rl.length > 8 ? " 等" : ""} 列乘以 ${x.f}（統一單位）`, R: `d[[${pq(c)}]][c(${rl.join(", ")})] <- d[[${pq(c)}]][c(${rl.join(", ")})] * ${x.f}`, Py: `d.iloc[[${rows.join(", ")}], d.columns.get_loc(${pq(c)})] *= ${x.f}` }; }
     case "recode": { const c = x.v, m = x.map || {}; if (vIdx(c) < 0) return null; let k = 0; S.rows.forEach(r => { const v = String(r[c] ?? "").trim(); if (Object.prototype.hasOwnProperty.call(m, v)) { r[c] = m[v]; k++; } }); if (!k) return null;
       const pairs = Object.entries(m); return { text: `合併「${c}」的類別寫法：${pairs.map(([a, b]) => `${a} → ${b}`).join("、")}（${k} 格）`, R: pairs.map(([a, b]) => `d[[${pq(c)}]][d[[${pq(c)}]] == ${pq(a)}] <- ${pq(b)}`).join("\n"), Py: `d[${pq(c)}] = d[${pq(c)}].replace({${pairs.map(([a, b]) => `${pq(a)}: ${pq(b)}`).join(", ")}})` }; }
     case "normdate": { const c = x.v; if (vIdx(c) < 0) return null; let k = 0, roc = false; S.rows.forEach(r => { const d = parseDate(r[c]); if (d && d.valid && d.iso !== r[c]) { if (d.roc) roc = true; r[c] = d.iso; k++; } }); if (!k) return null;
-      return { text: `將「${c}」的 ${k} 個日期統一為 YYYY-MM-DD${roc ? "（民國年已轉西元）" : ""}`, R: `d[[${pq(c)}]] <- format(as.Date(gsub("[/.]", "-", d[[${pq(c)}]])), "%Y-%m-%d")${roc ? "  # 民國年需先加 1911" : ""}`, Py: `d[${pq(c)}] = pd.to_datetime(d[${pq(c)}].astype(str).str.replace(r"[/.]", "-", regex=True), errors="coerce").dt.strftime("%Y-%m-%d")${roc ? "  # 民國年需先加 1911" : ""}` }; }
+      return { text: `將「${c}」的 ${k} 個日期統一為 YYYY-MM-DD${roc ? "（民國年已轉西元）" : ""}`, R: `s <- gsub("[/.]", "-", trimws(as.character(d[[${pq(c)}]])))\ns <- ifelse(grepl("^[0-9]{3}-", s), paste0(as.integer(sub("-.*$", "", s)) + 1911L, sub("^[0-9]{3}", "", s)), s)\nd[[${pq(c)}]] <- format(as.Date(s), "%Y-%m-%d")`, Py: `s = d[${pq(c)}].astype(str).str.strip().str.replace(r"[/.]", "-", regex=True)\ns = s.str.replace(r"^(\\d{3})-", lambda m: f"{int(m.group(1))+1911}-", regex=True)\nd[${pq(c)}] = pd.to_datetime(s, errors="coerce").dt.strftime("%Y-%m-%d")` }; }
     case "delcol": { const i = vIdx(x.v); if (i < 0) return null; S.vars.splice(i, 1); S.rows.forEach(r => delete r[x.v]); return { text: `刪除空白欄「${x.v}」`, R: `d[[${pq(x.v)}]] <- NULL`, Py: `d = d.drop(columns=[${pq(x.v)}])` }; }
-    case "delrows": { const ids = new Set(x.rids || []), gone = []; S.rows = S.rows.filter((r, i) => { if (ids.has(r.__id)) { gone.push(i + 1); return false; } return true; }); if (!gone.length) return null; return { text: `刪除 ${gone.length} 列幾乎空白的資料（第 ${gone.slice(0, 8).join("、")}${gone.length > 8 ? " 等" : ""} 列）`, R: `d <- d[-c(${gone.join(", ")}), ]`, Py: `d = d.drop(index=d.index[[${gone.map(i => i - 1).join(", ")}]])` }; }
-    case "dedupid": { const c = x.v; if (vIdx(c) < 0) return null; const seen = new Set(), before = S.rows.length; S.rows = S.rows.filter(r => { const v = String(r[c] ?? "").trim(); if (isMiss(v)) return true; if (seen.has(v)) return false; seen.add(v); return true; }); if (before === S.rows.length) return null; return { text: `「${c}」重複的編號只保留第一列（移除 ${before - S.rows.length} 列）`, R: `d <- d[!duplicated(d[[${pq(c)}]]) | is.na(d[[${pq(c)}]]), ]`, Py: `d = d[~d[${pq(c)}].duplicated() | d[${pq(c)}].isna()]` }; }
-    case "delrow": { const i = S.rows.findIndex(z => z.__id === x.rid); if (i < 0) return null; S.rows.splice(i, 1); return { text: `刪除第 ${i + 1} 列`, R: "", Py: "" }; }
+    case "delrows": { const ids = new Set(x.rids || []), gone = []; S.rows = S.rows.filter((r, i) => { if (ids.has(ridOf(r))) { gone.push(i + 1); return false; } return true; }); if (!gone.length) return null; return { text: `刪除 ${gone.length} 列幾乎空白的資料（第 ${gone.slice(0, 8).join("、")}${gone.length > 8 ? " 等" : ""} 列）`, R: `d <- d[-c(${gone.join(", ")}), ]`, Py: `d = d.drop(index=d.index[[${gone.map(i => i - 1).join(", ")}]])` }; }
+    case "dedupid": { const c = x.v; if (vIdx(c) < 0) return null; const seen = new Set(), before = S.rows.length; S.rows = S.rows.filter(r => { const v = String(r[c] ?? "").trim(); if (isMissAt(c, v)) return true; if (seen.has(v)) return false; seen.add(v); return true; }); if (before === S.rows.length) return null; return { text: `「${c}」重複的編號只保留第一列（移除 ${before - S.rows.length} 列）`, R: `d <- d[!duplicated(d[[${pq(c)}]]) | is.na(d[[${pq(c)}]]), ]`, Py: `d = d[~d[${pq(c)}].duplicated() | d[${pq(c)}].isna()]` }; }
+    case "delrow": { const i = S.rows.findIndex(z => ridOf(z) === x.rid); if (i < 0) return null; S.rows.splice(i, 1); return { text: `刪除第 ${i + 1} 列`, R: "", Py: "" }; }
     case "merge": return mergeApply(x);
     case "l2w": return l2wApply(x);
   }
@@ -4146,12 +4308,17 @@ document.addEventListener("click", e => {
   if (b.dataset.delrow) { e.stopPropagation(); if (b.dataset.armed) doOp({ t: "delrow", rid: b.dataset.delrow }); else { b.dataset.armed = "1"; b.textContent = "確定刪除？"; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = "×"; } }, 3000); } }
   if (b.id === "more-rows") { S.previewLimit = (S.previewLimit || 100) + 200; refreshData(); }
   if (b.classList.contains("load-sample")) tryLoad(sampleCSV(), "範例資料：60 位學生（模擬）");
-  if (b.id === "empty-pick") $("#file-in").click();
+  if (b.id === "empty-pick" || b.id === "pick-file") $("#file-in").click();
+  if (b.id === "pick-merge") $("#merge-file").click();
 });
 let EDIT = null;
 $("#preview").addEventListener("click", e => { const td = e.target.closest("td.ed"); if (!td || td.querySelector("input") || e.target.closest("button")) return; startEdit(td); });
+$("#preview").addEventListener("keydown", e => {
+  const td = e.target.closest("td.ed"); if (!td || e.target !== td || e.isComposing) return;
+  if (e.key === "Enter" || e.key === "F2") { e.preventDefault(); startEdit(td); }
+});
 function startEdit(td) {
-  const rid = td.parentElement.dataset.rid, col = td.dataset.col, r = S.rows.find(x => x.__id === rid); if (!r) return;
+  const rid = td.parentElement.dataset.rid, col = td.dataset.col, r = S.rows.find(x => ridOf(x) === rid); if (!r) return;
   EDIT = { rid, col }; const old = r[col] ?? "";
   td.innerHTML = `<input class="cell-in" type="text" value="${esc(old)}" aria-label="修改 ${esc(col)}">`;
   const inp = td.querySelector("input"); inp.focus(); inp.select(); presenceSet({ cell: { rid, col } });
@@ -4221,7 +4388,7 @@ const dz = $("#dropzone");
 ["dragenter", "dragover"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add("over"); }));
 ["dragleave", "drop"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove("over"); }));
 dz.addEventListener("drop", e => readFile(e.dataTransfer.files[0]));
-$("#copy-csv").addEventListener("click", e => copyText(toCSV(), e.currentTarget));
+$("#copy-csv").addEventListener("click", e => copyText(toSpreadsheetCSV(), e.currentTarget));
 
 /* ------------------------------------------------------------------ advisor */
 const QS = [["describe", "描述資料", "先了解每個變數的分布"], ["reliab", "量表信度", "題項是否測量同一件事"], ["cfa", "量表效度", "題目是否符合預期的因素結構"], ["compare", "比較組別差異", "例如三種教學法的成績"], ["paired", "同一群人前後比較", "兩次測量、不分組"], ["repeated", "多個時間點或分組追蹤", "前測、後測、追蹤，可加分組"], ["relate", "兩個變數是否有關", "例如讀書時數與成績"], ["predict", "預測或解釋結果", "多個因素同時考慮"], ["surv", "存活分析", "Kaplan–Meier、log-rank、Cox 迴歸與完整報告"]];
@@ -4371,7 +4538,7 @@ function calcPower() {
     }
     const nAdj = Math.ceil(n / (1 - attr));
     let svg = "";
-    if (curve) { const W = 560, H = 220, m = { l: 44, r: 14, t: 12, b: 40 }; const xs = lin(2, curve.max, m.l, W - m.r), ys = lin(0, 1, H - m.b, m.t, 5); let dd = ""; for (let i = 0; i <= 100; i++) { const k = 2 + (xs.hi - 2) * i / 100; dd += (i ? "L" : "M") + xs(k).toFixed(1) + " " + ys(Math.min(1, curve.f(k))).toFixed(1); } svg = svgOpen(W, H, "檢定力曲線") + yAxis(ys, m, W) + xAxis(xs, m, H) + `<line x1="${m.l}" x2="${W - m.r}" y1="${ys(pv)}" y2="${ys(pv)}" stroke="var(--c2)" stroke-dasharray="4 3"/><path d="${dd}" fill="none" stroke="var(--c1)" stroke-width="2.2"/><circle cx="${xs(n)}" cy="${ys(pv)}" r="5" fill="var(--c1)"/><text class="ttl" x="${(m.l + W - m.r) / 2}" y="${H - 6}" text-anchor="middle">${pw.type === "two" || pw.type === "prop" ? "每組人數" : "人數"}（常態近似；橘色虛線為目標檢定力）</text></svg>`; }
+    if (curve) { const W = 560, H = 220, m = { l: 44, r: 14, t: 12, b: 40 }; const xs = lin(2, curve.max, m.l, W - m.r), ys = lin(0, 1, H - m.b, m.t, 5); let dd = ""; for (let i = 0; i <= 100; i++) { const k = 2 + (xs.hi - 2) * i / 100; dd += (i ? "L" : "M") + xs(k).toFixed(1) + " " + ys(Math.min(1, curve.f(k))).toFixed(1); } svg = svgOpen(W, H, "檢定力曲線") + yAxis(ys, m, W) + xAxis(xs, m, H) + `<line x1="${m.l}" x2="${W - m.r}" y1="${ys(pv)}" y2="${ys(pv)}" stroke="var(--c2)" stroke-dasharray="4 3"/><path d="${dd}" fill="none" stroke="var(--c1)" stroke-width="2.2"/><circle cx="${xs(n)}" cy="${ys(pv)}" r="5" fill="var(--c1)"/><text class="ttl" x="${(m.l + W - m.r) / 2}" y="${H - 6}" text-anchor="middle">${pw.type === "two" || pw.type === "prop" ? "每組人數" : "人數"}（常態近似；虛線為目標檢定力）</text></svg>`; }
     out.innerHTML = `<div><div class="hint">需要的樣本數</div><div class="big-n">${n}<span style="font-size:18px;font-family:var(--f-body);color:var(--muted);margin-left:8px">${unit}</span></div></div>
       <p>${sentence}</p>${attr ? `<p>考慮 ${Math.round(attr * 100)}% 流失，建議招募 <b class="mono">${nAdj}</b> ${unit}${pw.type === "two" || pw.type === "prop" ? `（共 ${2 * nAdj} 人）` : ""}。</p>` : ""}
       ${fig(svg)}<details class="fold"><summary>用 R 或 Python 驗證</summary><div class="fold-body"><pre class="code">${esc("# R\n" + R + "\n\n# Python\n" + Py)}</pre></div></details>`;
@@ -4396,7 +4563,7 @@ const REQ = [
   ["缺點", "跨軟體結果不一致", "A C", "done", "五種軟體程式碼使用相同預設設定，並註明差異（Welch、Holm、Yates、Wald 區間）"],
   ["缺點", "Excel 容易出錯、無法重現", "A C", "done", "匯入 Excel 後顯示型態判斷、缺失與極端值，可逐欄修正；操作全部有紀錄"],
   ["缺點", "JASP、jamovi 資料管理與進階方法有限", "A B C", "part", "已加入缺失值代碼、反向計分、量表分數、合併檔案、長轉寬、ANCOVA、重複測量與混合模型、CFA；結構方程模型的路徑分析尚未提供"],
-  ["缺點", "圖表客製化不足（SPSS、SAS、Stata）", "A B C", "done", "16 種內建風格（含仿 SPSS、R ggplot2、Stata、SAS、Excel、matplotlib、APA、Nature）與自訂風格；每張圖可下載高解析度 PNG 或可編輯的 SVG"],
+  ["缺點", "圖表客製化不足（SPSS、SAS、Stata）", "A B C", "done", "17 種內建風格（含預設、SPSS、R ggplot2、Stata、SAS、Excel、matplotlib、APA、Nature、Okabe-Ito 等）與自訂風格；每張圖可下載高解析度 PNG 或可編輯的 SVG"],
   ["缺點", "大資料處理能力（R、SPSS、JASP）", "A B", "todo", "瀏覽器適合數萬筆以內；更大的資料請用 Python、SAS 或先在資料庫彙總"],
   ["期望", "AI 統計助理：依研究問題推薦方法並說明理由", "A B C", "done", "「選方法」頁可用一句話描述問題，AI 推薦方法與變數，經你確認後才執行；只送出變數清單"],
   ["期望", "自然語言操作", "C", "part", "可用自然語言選方法與變數；資料轉換（篩選、重新編碼）仍需用介面操作"],
@@ -4415,7 +4582,7 @@ const REQ = [
   ["期望", "資料安全與 AI 透明", "A C", "done", "計算在本機進行；AI 只送變數清單或統計摘要，每次使用前需同意"],
   ["期望", "差分隱私、聯邦學習、合成資料", "A", "todo", "尚未提供"],
   ["期望", "模組化擴充", "C", "todo", "方法目前內建，尚無外掛模組機制"],
-  ["期望", "進階方法：混合模型、SEM、存活、時間序列、貝氏", "A B C", "part", "已提供重複測量混合模型（隨機截距）與驗證性因素分析（含 ω、AVE、HTMT）；巢套資料、路徑分析、存活、時間序列、貝氏尚未提供，方法速查表列出建議工具"]
+  ["期望", "進階方法：混合模型、SEM、存活、時間序列、貝氏", "A B C", "part", "已提供重複測量混合模型（隨機截距）、驗證性因素分析（含 ω、AVE、HTMT）與生統存活分析（Kaplan–Meier、log-rank、Cox 迴歸、比例風險檢定於「生統報告」頁）；巢套資料、路徑分析、時間序列、貝氏尚未提供，方法速查表列出建議工具"]
 ];
 const PAIN = REQ;
 const MTAB = [
@@ -4485,9 +4652,9 @@ function fileToSheets(file, done, err) {
 }
 function arrToTable(arr) {
   arr = arr.filter(r => r.some(x => String(x ?? "").trim() !== "")); if (arr.length < 2) return null;
-  const width = Math.max(...arr.map(r => r.length)), seen = {};
-  const names = Array.from({ length: width }, (_, i) => { const base = String(arr[0][i] ?? "").trim() || "V" + (i + 1); let n = base, k = 2; while (seen[n]) n = base + "_" + k++; seen[n] = 1; return n; });
-  return { names, rows: arr.slice(1).map(r => { const o = {}; names.forEach((n, i) => o[n] = String(r[i] ?? "").trim()); return o; }) };
+  const width = Math.max(...arr.map(r => r.length)), seen = new Set();
+  const names = Array.from({ length: width }, (_, i) => { const base = String(arr[0][i] ?? "").trim() || "V" + (i + 1); let n = base, k = 2; while (seen.has(n)) n = base + "_" + k++; seen.add(n); return n; });
+  return { names, rows: arr.slice(1).map(r => { const o = Object.create(null); names.forEach((n, i) => o[n] = String(r[i] ?? "").trim()); return o; }) };
 }
 const normKey = v => { const s = String(v ?? "").trim(); return s !== "" && isFinite(+s) ? String(+s) : s; };
 let MG = null;
@@ -4550,24 +4717,24 @@ function mergeApply(x) {
   if (how === "append") {
     newCols = names.filter(n => !cur.includes(n)).map(n => [n, n]); newCols.forEach(([n]) => curSet.add(n));
     S.rows.forEach(r => newCols.forEach(([, nn]) => r[nn] = ""));
-    rrows.forEach(r => { const o = { __id: nid() }; cur.forEach(n => o[n] = names.includes(n) ? r[n] : ""); newCols.forEach(([n, nn]) => o[nn] = r[n]); S.rows.push(o); });
+    rrows.forEach(r => { const o = mkRow(nid()); cur.forEach(n => o[n] = names.includes(n) ? r[n] : ""); newCols.forEach(([n, nn]) => o[nn] = r[n]); S.rows.push(o); });
   } else {
     newCols = names.filter(n => n !== x.rk).map(n => [n, curSet.has(n) ? uniq(n) : (curSet.add(n), n)]);
     const rmap = new Map(); rrows.forEach(r => { const kk = normKey(r[x.rk]); if (kk !== "") rmap.set(kk, r); });
     const used = new Set(), out = [];
-    S.rows.forEach(row => { const kk = normKey(row[x.lk]), r = rmap.get(kk); if (!r && how === "inner") return; if (r) used.add(kk); const o = { ...row }; newCols.forEach(([n, nn]) => o[nn] = r ? r[n] : ""); out.push(o); });
-    if (how === "full") rmap.forEach((r, kk) => { if (used.has(kk)) return; const o = { __id: nid() }; cur.forEach(n => o[n] = ""); o[x.lk] = r[x.rk]; newCols.forEach(([n, nn]) => o[nn] = r[n]); out.push(o); });
+    S.rows.forEach(row => { const kk = normKey(row[x.lk]), r = rmap.get(kk); if (!r && how === "inner") return; if (r) used.add(kk); const o = mkRow(ridOf(row)); cur.forEach(n => o[n] = row[n]); newCols.forEach(([n, nn]) => o[nn] = r ? r[n] : ""); out.push(o); });
+    if (how === "full") rmap.forEach((r, kk) => { if (used.has(kk)) return; const o = mkRow(nid()); cur.forEach(n => o[n] = ""); o[x.lk] = r[x.rk]; newCols.forEach(([n, nn]) => o[nn] = r[n]); out.push(o); });
     S.rows = out;
   }
   newCols.forEach(([, nn]) => S.vars.push({ name: nn, type: inferType(nn) }));
-  const hw = { left: "left_join", inner: "inner_join", full: "full_join" }[how];
+  const hw = { left: "left_join", inner: "inner_join", full: "full_join" }[how], fn = x.label || "第二個檔案.csv";
   return { text: `${how === "append" ? "上下堆疊" : "合併"}「${x.label || "第二個檔案"}」：${before} 列 → ${S.rows.length} 列，新增 ${newCols.length} 個欄位`,
-    R: `d2 <- read.csv("第二個檔案.csv", fileEncoding = "UTF-8", check.names = FALSE)\n${how === "append" ? "d <- dplyr::bind_rows(d, d2)" : `d <- dplyr::${hw}(d, d2, by = c(${pq(x.lk)} = ${pq(x.rk)}), suffix = c("", "_2"))`}`,
-    Py: `d2 = pd.read_csv("第二個檔案.csv")\n${how === "append" ? "d = pd.concat([d, d2], ignore_index=True)" : `d = d.merge(d2, how="${how === "full" ? "outer" : how}", left_on=${pq(x.lk)}, right_on=${pq(x.rk)}, suffixes=("", "_2"))`}` };
+    R: `d2 <- read.csv(${pq(fn)}, fileEncoding = "UTF-8", check.names = FALSE)\n${how === "append" ? "d <- dplyr::bind_rows(d, d2)" : `d <- dplyr::${hw}(d, d2, by = c(${pq(x.lk)} = ${pq(x.rk)}), suffix = c("", "_2"))`}`,
+    Py: `d2 = pd.read_csv(${pq(fn)})\n${how === "append" ? "d = pd.concat([d, d2], ignore_index=True)" : `d = d.merge(d2, how="${how === "full" ? "outer" : how}", left_on=${pq(x.lk)}, right_on=${pq(x.rk)}, suffixes=("", "_2"))`}` };
 }
 function renderL2W() {
-  const keep = { id: $("#lw-id")?.value, t: $("#lw-time")?.value };
-  $("#l2w-ui").innerHTML = `<div class="power-grid"><label class="f" for="lw-id">受試者編號<select id="lw-id">${varOptions("any", keep.id)}</select></label><label class="f" for="lw-time">時間或情境欄位<select id="lw-time">${varOptions("any", keep.t)}</select></label></div><div class="f" style="display:flex;flex-direction:column;gap:5px"><span class="hint" style="font-weight:500">要展開的測量值</span>${multiList("lw-vals", [], "num")}</div><button class="btn ghost" id="lw-go">轉成寬格式</button>`;
+  const keep = { id: $("#lw-id")?.value, t: $("#lw-time")?.value, vals: $$("#lw-vals input:checked").map(i => i.value).filter(v => varType(v) === "num") };
+  $("#l2w-ui").innerHTML = `<div class="power-grid"><label class="f" for="lw-id">受試者編號<select id="lw-id">${varOptions("any", keep.id)}</select></label><label class="f" for="lw-time">時間或情境欄位<select id="lw-time">${varOptions("any", keep.t)}</select></label></div><div class="f" style="display:flex;flex-direction:column;gap:5px"><span class="hint" style="font-weight:500">要展開的測量值</span>${multiList("lw-vals", keep.vals, "num")}</div><button class="btn ghost" id="lw-go">轉成寬格式</button>`;
 }
 function l2wPlan(x) {
   const id = x.idv, tv = x.tv, vals = x.vals || [];
@@ -4588,7 +4755,7 @@ function l2wApply(x) {
   const taken = new Set([id, ...others]), nm = (v, t) => { let n = vals.length === 1 ? String(t) : `${v}_${t}`; while (taken.has(n)) n += "_"; taken.add(n); return n; };
   const cols = []; vals.forEach(v => times.forEach(t => cols.push({ v, t, n: nm(v, t) })));
   const before = S.rows.length;
-  const out = order.map((k, i) => { const rs = by.get(k), o = { __id: `${x.id}:${i}`, [id]: k }; others.forEach(n => o[n] = rs[0][n]); cols.forEach(c => { const r = rs.find(z => z[tv] === c.t); o[c.n] = r ? r[c.v] : ""; }); return o; });
+  const out = order.map((k, i) => { const rs = by.get(k), o = mkRow(`${x.id}:${i}`); o[id] = k; others.forEach(n => o[n] = rs[0][n]); cols.forEach(c => { const r = rs.find(z => z[tv] === c.t); o[c.n] = r ? r[c.v] : ""; }); return o; });
   S.rows = out; S.vars = [S.vars.find(v => v.name === id), ...others.map(n => S.vars.find(v => v.name === n)), ...cols.map(c => ({ name: c.n, type: "num" }))];
   return { text: `長格式轉寬格式：${before} 列 → ${out.length} 人，新增 ${cols.map(c => c.n).join("、")}${varying.length ? `（${varying.join("、")} 在同一人不同列的值不一致，保留第一列）` : ""}`,
     R: `d <- tidyr::pivot_wider(d, id_cols = c(${[id, ...others].map(pq).join(", ")}), names_from = ${rq(tv)}, values_from = c(${vals.map(rq).join(", ")}))`,
@@ -4636,7 +4803,7 @@ function cleanStyle(st) {
   const c = { id: String(st.id || "u" + uid()).replace(/[^\w-]/g, "").slice(0, 40), group: "我的風格", name: String(st.name || "我的風格").slice(0, 30), desc: "自訂風格", custom: true };
   for (const k of ["bg", "panel", "pstroke", "grid", "axis", "yaxis", "text", "sub"]) c[k] = colOk(st[k]) ? st[k] : (k === "bg" || k === "text" ? (k === "bg" ? W_ : K_) : "none");
   if (!HEX.test(c.text)) c.text = K_; if (!HEX.test(c.sub)) c.sub = "#444444"; if (!HEX.test(c.bg)) c.bg = W_;
-  c.dash = st.dash === "3 3" ? "3 3" : "none"; c.gridW = 1; c.font = FONTS[st.font] ? st.font : "sans";
+  c.dash = st.dash === "3 3" ? "3 3" : "none"; c.gridW = 1; c.font = Object.prototype.hasOwnProperty.call(FONTS, st.font) ? st.font : "sans";
   c.pal = Array.from({ length: 6 }, (_, i) => (Array.isArray(st.pal) && HEX.test(st.pal[i]) ? st.pal[i] : PRESETS[0].pal[i]));
   return c;
 }
@@ -4709,10 +4876,20 @@ function exportSVG(svgEl) {
   const v = { ink: st.text, muted: st.sub, line: st.grid === "none" ? "#E5E5E5" : st.grid, surface: st.bg, bad: st.gray ? K_ : "#C62828", warn: st.gray ? "#555555" : "#B26A00", ok: "#1B7349", accent: st.pal[0] };
   st.pal.forEach((c, i) => v["c" + (i + 1)] = c);
   const vb = svgEl.getAttribute("viewBox").split(/\s+/).map(Number);
-  const inner = svgEl.innerHTML.replace(/var\(--([a-z0-9-]+)\)/g, (m, k) => v[k] || K_);
-  const style = `<style>.panel{fill:${st.panel};stroke:${st.pstroke}}.grid{stroke:${st.grid};stroke-width:${st.gridW || 1};stroke-dasharray:${st.dash}}.axis{stroke:${st.axis}}.yaxis{stroke:${st.yaxis}}.refline{stroke:${st.sub};stroke-width:1}.tk{fill:${st.sub};font-size:${(11 * s).toFixed(1)}px;font-family:${f.num}}.lbl{fill:${st.text};font-size:${(12 * s).toFixed(1)}px;font-family:${f.lbl}}.ttl{fill:${st.sub};font-size:${(12 * s).toFixed(1)}px;font-family:${f.lbl}}text{font-family:${f.lbl}}</style>`;
+  // Apply presentation attributes directly so styles survive even when HTML sanitizer strips <style>
+  const clone = svgEl.cloneNode(true);
+  clone.querySelectorAll(".panel").forEach(el => { el.setAttribute("fill", st.panel); el.setAttribute("stroke", st.pstroke); });
+  clone.querySelectorAll(".grid").forEach(el => { el.setAttribute("stroke", st.grid); el.setAttribute("stroke-width", String(st.gridW || 1)); if (st.dash && st.dash !== "none") el.setAttribute("stroke-dasharray", st.dash); });
+  clone.querySelectorAll(".axis").forEach(el => { el.setAttribute("stroke", st.axis); });
+  clone.querySelectorAll(".yaxis").forEach(el => { el.setAttribute("stroke", st.yaxis); });
+  clone.querySelectorAll(".refline").forEach(el => { el.setAttribute("stroke", st.sub); el.setAttribute("stroke-width", "1"); });
+  clone.querySelectorAll(".tk").forEach(el => { el.setAttribute("fill", st.sub); el.setAttribute("font-size", (11 * s).toFixed(1)); el.setAttribute("font-family", f.num); });
+  clone.querySelectorAll(".lbl").forEach(el => { el.setAttribute("fill", st.text); el.setAttribute("font-size", (12 * s).toFixed(1)); el.setAttribute("font-family", f.lbl); });
+  clone.querySelectorAll(".ttl").forEach(el => { el.setAttribute("fill", st.sub); el.setAttribute("font-size", (12 * s).toFixed(1)); el.setAttribute("font-family", f.lbl); });
+  clone.querySelectorAll("text:not(.tk):not(.lbl):not(.ttl)").forEach(el => { if (!el.getAttribute("font-family")) el.setAttribute("font-family", f.lbl); });
+  const inner = clone.innerHTML.replace(/var\(--([a-z0-9-]+)\)/g, (m, k) => v[k] || K_);
   const bg = CHART.bg === "white" ? `<rect x="0" y="0" width="${vb[2]}" height="${vb[3]}" fill="${st.bg}"/>` : "";
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.join(" ")}" width="${vb[2]}" height="${vb[3]}">${style}${bg}${inner}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.join(" ")}" width="${vb[2]}" height="${vb[3]}" font-family="${esc(f.lbl)}">${bg}${inner}</svg>`;
 }
 function svgToPng(svgStr, w, h, scale) {
   return new Promise((res, rej) => {
@@ -4736,8 +4913,8 @@ document.addEventListener("click", async e => {
 /* ------------------------------------------------------------------ team: shared data (live), presence, shared report */
 let DB = null, USER = null, ME = null, ROOM = null;
 const TEAM = { ready: false, off: false, err: "", list: [], listLoaded: false, pid: null, meta: null, base: null, baseVer: null, ops: [], seen: new Set(), feed: [], report: [], peers: [], room: null, unsubs: [], dirty: false, share: true, names: {}, loading: false, delArm: null, drafts: {}, saveT: {}, pendingRebuild: false, rbT: null, focusNew: null };
-const VIEWNAME = { data: "資料頁", advisor: "選方法", analyze: "分析頁", power: "樣本數", guide: "指南", log: "分析紀錄", team: "團隊頁" };
-const dbErr = e => ({ permission_denied: "你沒有寫入權限。請請頁面擁有者在「分享」中給你「可使用」以上的權限。", not_granted: "你沒有寫入權限。請請頁面擁有者在「分享」中給你「可使用」以上的權限。", quota_exceeded: "團隊資料庫已滿，請刪除不再使用的專案。", too_big: "資料太大（超過約 360 萬字元），無法共享。請先刪除不需要的欄位。", incomplete: "這個專案的資料還沒上傳完成，請稍後再試。", unavailable: "暫時連不上團隊資料庫，請稍後再試。" }[e && e.code] || `團隊資料庫發生錯誤${e && e.code ? `（${e.code}）` : ""}。`);
+const VIEWNAME = { data: "資料頁", advisor: "選方法", analyze: "分析頁", bio: "生統報告", power: "樣本數", guide: "指南", log: "分析紀錄", team: "團隊頁" };
+const dbErr = e => ({ permission_denied: "你沒有寫入權限。請頁面擁有者在「分享」中給你「可使用」以上的權限。", not_granted: "你沒有寫入權限。請頁面擁有者在「分享」中給你「可使用」以上的權限。", quota_exceeded: "團隊資料庫已滿，請刪除不再使用的專案。", too_big: "資料太大（超過約 360 萬字元），無法共享。請先刪除不需要的欄位。", incomplete: "這個專案的資料還沒上傳完成，請稍後再試。", unavailable: "暫時連不上團隊資料庫，請稍後再試。" }[e && e.code] || `團隊資料庫發生錯誤${e && e.code ? `（${e.code}）` : ""}。`);
 const who = id => (id && id === ME ? "你" : (TEAM.names[id] || "團隊成員"));
 const when = t => { if (!t) return ""; const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${d.toTimeString().slice(0, 5)}`; };
 const hashStr = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return h.toString(36); };
@@ -4759,30 +4936,38 @@ function teamPost(entry) { if (!DB || !TEAM.pid || !TEAM.share) return; DB.colle
 
 /* ---- shared data: a base snapshot (CSV in chunks) plus a live list of operations */
 async function writeData(ref, isNew, name, baseAt) {
-  const csv = toCSV(), CH = 60000, n = Math.max(1, Math.ceil(csv.length / CH)); if (n > 60) throw { code: "too_big" };
-  const ver = String(Date.now());
-  for (let i = 0; i < n; i++) await ref.collection("chunks").doc(`${ver}_${String(i).padStart(3, "0")}`).set({ ver, i, text: csv.slice(i * CH, (i + 1) * CH) });
-  const meta = { vars: S.vars.map(v => ({ name: v.name, type: v.type })), nRows: S.rows.length, nCols: S.vars.length, source: S.source.replace(/^團隊專案：/, ""), dataVer: ver, chunks: n, at: Date.now(), dataBy: ME, baseAt: isNew ? 0 : baseAt };
+  const payload = JSON.stringify({ v: 2, names: S.vars.map(v => v.name), rows: S.rows.map(r => S.vars.map(v => r[v.name] ?? "")), miss: [...S.missCodes], colMiss: [...S.colMiss.entries()].map(([k, s]) => [k, [...s]]) });
+  const CH = 60000, n = Math.max(1, Math.ceil(payload.length / CH)); if (n > 60) throw { code: "too_big" };
+  const ver = (typeof crypto !== "undefined" && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  const ts = Date.now();
+  for (let i = 0; i < n; i++) await ref.collection("chunks").doc(`${ver}_${String(i).padStart(3, "0")}`).set({ ver, i, at: ts, text: payload.slice(i * CH, (i + 1) * CH) });
+  const meta = { vars: S.vars.map(v => ({ name: v.name, type: v.type })), nRows: S.rows.length, nCols: S.vars.length, source: S.source.replace(/^團隊專案：/, ""), dataVer: ver, fmt: "json2", chunks: n, at: ts, dataBy: ME, baseAt: isNew ? 0 : baseAt };
   if (isNew) await ref.set({ ...meta, name, by: ME }); else await ref.update(meta);
-  try { const old = await ref.collection("chunks").where("ver", "!=", ver).get(); for (const d of old.docs) await ref.collection("chunks").doc(d.id).delete(); } catch (e) { }
+  // Only GC old chunks older than 10 minutes so concurrent writers never delete each other's active chunks
+  try { const old = await ref.collection("chunks").where("ver", "!=", ver).get(); for (const d of old.docs) { const cd = d.data(); if (!cd.at || ts - cd.at > 600000) await ref.collection("chunks").doc(d.id).delete(); } } catch (e) { }
   if (!isNew) { try { const q = await ref.collection("ops").get(); for (const d of q.docs) { const o = d.data(); if ((o.at || 0) <= baseAt) await ref.collection("ops").doc(d.id).delete(); } } catch (e) { } }
   return ver;
 }
 async function fetchBase(ref, meta) {
   const q = await ref.collection("chunks").where("ver", "==", meta.dataVer).get();
   const parts = q.docs.map(d => d.data()).sort((a, b) => a.i - b.i); if (parts.length !== meta.chunks) throw { code: "incomplete" };
-  const t = arrToTable(parseCSV(parts.map(p => p.text).join(""))); if (!t) throw { code: "incomplete" };
-  return { names: t.names, rows: t.rows.map(r => t.names.map(n => r[n])), vars: Array.isArray(meta.vars) ? meta.vars : [] };
+  const raw = parts.map(p => p.text).join("");
+  if (meta.fmt === "json2") {
+    const j = JSON.parse(raw);
+    return { names: j.names, rows: j.rows, vars: Array.isArray(meta.vars) ? meta.vars : [], miss: j.miss || [], colMiss: j.colMiss || [] };
+  }
+  const t = arrToTable(parseCSV(raw)); if (!t) throw { code: "incomplete" };
+  return { names: t.names, rows: t.rows.map(r => t.names.map(n => r[n])), vars: Array.isArray(meta.vars) ? meta.vars : [], miss: [], colMiss: [] };
 }
 function rebuild() {
   if (!TEAM.base || !TEAM.pid) return;
   if (EDIT) { TEAM.pendingRebuild = true; return; }
   const b = TEAM.base, typeOf = n => { const v = b.vars.find(z => z && z.name === n); return v && (v.type === "num" || v.type === "cat") ? v.type : null; };
   TEAM.loading = true;
-  S.rows = b.rows.map((r, i) => { const o = { __id: "b" + i }; b.names.forEach((n, j) => o[n] = r[j] ?? ""); return o; });
+  S.rows = b.rows.map((r, i) => { const o = mkRow("b" + i); b.names.forEach((n, j) => o[n] = r[j] ?? ""); return o; });
   S.vars = b.names.map(n => ({ name: n, type: typeOf(n) || "cat" }));
   b.names.forEach(n => { if (!typeOf(n)) S.vars.find(v => v.name === n).type = inferType(n); });
-  S.missCodes = new Set(); S.source = `團隊專案：${TEAM.meta.name}`;
+  S.missCodes = new Set(b.miss || []); S.colMiss = new Map((b.colMiss || []).map(([k, arr]) => [k, new Set(arr)])); S.datasetRev++; S.source = `團隊專案：${TEAM.meta.name}`;
   const cut = TEAM.meta.baseAt || 0;
   TEAM.ops.filter(o => (o.at || 0) > cut).forEach(o => { let res = null; try { res = applyOp(o); } catch (e) { } if (!TEAM.seen.has(o.id)) { TEAM.seen.add(o.id); if (res) addLog("資料", `${who(o.by)}：${res.text}`, res.R, res.Py); } });
   TEAM.loading = false; refreshAll(); renderReport();
@@ -4882,31 +5067,43 @@ function renderFeed() {
 }
 
 /* ---- shared report: text blocks and frozen analysis results, edited together */
+const SV_NS = "http://www.w3.org/2000/svg";
 const SV_EL = new Set(["svg", "g", "rect", "line", "circle", "path", "text", "title", "tspan"]);
-const SV_ATTR = /^(viewBox|class|x|y|x1|x2|y1|y2|cx|cy|r|rx|width|height|d|fill|stroke|stroke-width|stroke-dasharray|fill-opacity|stroke-opacity|text-anchor|transform|role|aria-label|style)$/;
+const SV_TEXT_EL = new Set(["text", "title", "tspan"]);
+const SV_ATTR = /^(viewBox|class|x|y|x1|x2|y1|y2|cx|cy|r|rx|width|height|d|fill|stroke|stroke-width|stroke-dasharray|fill-opacity|stroke-opacity|text-anchor|transform|role|aria-label|font-size|font-family)$/;
 function cleanSVG(str) {
   try {
     if (typeof str !== "string" || str.length > 150000) return "";
-    const doc = new DOMParser().parseFromString(str.replace(/^<svg /, '<svg xmlns="http://www.w3.org/2000/svg" '), "image/svg+xml");
+    const doc = new DOMParser().parseFromString(str.replace(/^<svg /, `<svg xmlns="${SV_NS}" `), "image/svg+xml");
     if (doc.getElementsByTagName("parsererror").length) return "";
-    const root = doc.documentElement; if (root.localName !== "svg") return "";
-    const walk = el => {
-      [...el.children].forEach(c => { if (!SV_EL.has(c.localName)) c.remove(); else walk(c); });
-      [...el.attributes].forEach(a => {
-        const n = a.name, v = a.value; let ok = SV_ATTR.test(n);
-        if (ok) {
-          if (n === "fill" || n === "stroke") ok = /^(var\(--[a-z0-9-]+\)|#[0-9a-fA-F]{3,8}|none)$/.test(v);
-          else if (n === "d") ok = /^[MLHVCZmlhvcz0-9.\s,-]+$/.test(v);
-          else if (n === "transform") ok = /^((translate|rotate)\([0-9.\s,-]+\)\s*)+$/.test(v);
-          else if (n === "style") ok = /^(\s*(fill|font-size)\s*:\s*(var\(--[a-z0-9-]+\)|[0-9.]+px)\s*;?)+$/.test(v);
-          else if (n === "class" || n === "role" || n === "aria-label" || n === "text-anchor") ok = /^[^<>"&]*$/.test(v);
-          else ok = /^[0-9.\s,%-]+$/.test(v);
+    const srcRoot = doc.documentElement;
+    if (srcRoot.localName !== "svg" || srcRoot.namespaceURI !== SV_NS) return "";
+    const outDoc = document.implementation.createDocument(SV_NS, "svg", null);
+    const rebuildNode = (src, target) => {
+      for (const a of [...src.attributes]) {
+        const n = a.name, v = a.value;
+        if (!SV_ATTR.test(n)) continue;
+        let ok = false;
+        if (n === "fill" || n === "stroke") ok = /^(var\(--[a-z0-9-]+\)|#[0-9a-fA-F]{3,8}|none)$/.test(v);
+        else if (n === "d") ok = /^[MLHVCZmlhvcz0-9.\s,-]+$/.test(v);
+        else if (n === "transform") ok = /^((translate|rotate)\([0-9.\s,-]+\)\s*)+$/.test(v);
+        else if (n === "class" || n === "role" || n === "aria-label" || n === "text-anchor" || n === "font-family") ok = /^[^<>&]*$/.test(v);
+        else ok = /^[0-9.\s,%-]+$/.test(v);
+        if (ok) target.setAttribute(n, v);
+      }
+      for (const child of [...src.childNodes]) {
+        if ((child.nodeType === 3 || child.nodeType === 4) && SV_TEXT_EL.has(src.localName)) {
+          target.appendChild(outDoc.createTextNode(child.nodeValue || ""));
+        } else if (child.nodeType === 1 && child.namespaceURI === SV_NS && SV_EL.has(child.localName) && child.localName !== "svg") {
+          const ne = outDoc.createElementNS(SV_NS, child.localName);
+          rebuildNode(child, ne);
+          target.appendChild(ne);
         }
-        if (!ok) el.removeAttribute(n);
-      });
+      }
     };
-    walk(root); root.setAttribute("class", "chart"); root.removeAttribute("xmlns");
-    return new XMLSerializer().serializeToString(root).replace(/ xmlns="[^"]*"/g, "");
+    rebuildNode(srcRoot, outDoc.documentElement);
+    outDoc.documentElement.setAttribute("class", "chart");
+    return new XMLSerializer().serializeToString(outDoc.documentElement);
   } catch (e) { return ""; }
 }
 function makeSnap(r) {
@@ -4917,7 +5114,13 @@ function makeSnap(r) {
   const txt = h => { const d = document.createElement("template"); d.innerHTML = h || ""; return d.content.textContent.trim(); };
   return { title: r.title, method: r.method, params: JSON.parse(JSON.stringify(r.params || {})), headline: txt(r.headline), apa: txt(r.apa), plan: txt(r.plan), tables, svgs: [...ch.querySelectorAll("svg.chart")].map(x => x.outerHTML), stamp: currentStamp(), n: r.n };
 }
-function snapSafe(snap) { if (JSON.stringify(snap).length > 220000) snap.svgs = []; return snap; }
+function snapSafe(snap) {
+  if (JSON.stringify(snap).length > 220000) {
+    snap.svgs = (snap.svgs || []).slice(0, 1);
+    if (JSON.stringify(snap).length > 220000) { snap.svgs = []; snap.svgDropped = true; toast("圖表體積超過單筆團隊上限（220 KB），已僅儲存表格與摘要"); }
+  }
+  return snap;
+}
 const arr = v => (Array.isArray(v) ? v : []);
 function tableFromSnap(t) {
   if (!t || typeof t !== "object") return "";
@@ -5003,8 +5206,8 @@ document.addEventListener("click", async e => {
     const p = validateRec(s.method, s.params || {}); if (!p) { toast("這個結果用到的變數在目前資料中找不到"); return; }
     try { const r = RUN[s.method](p); r.params = p; await DB.collection(`projects/${TEAM.pid}/report`).doc(blk.id).update({ snap: snapSafe(makeSnap(r)), at: Date.now(), editedBy: ME }); toast("已用目前資料更新"); } catch (x) { toast(x.message || dbErr(x)); }
   }
-  if (b.id === "rep-word") { const html = `<html><body style="font-family:'Times New Roman','PMingLiU',serif;font-size:12pt"><h1>${esc(TEAM.meta.name)}</h1>${reportHTML(false)}</body></html>`; const tmp = document.createElement("div"); tmp.innerHTML = reportHTML(false); copyRich(html, tmp.textContent); }
-  if (b.id === "rep-html") saveFile(`${TEAM.meta.name}_研究報告_${today()}.html`, `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>${esc(TEAM.meta.name)}</title><style>${REPORT_CSS}</style></head><body><h1>${esc(TEAM.meta.name)}</h1><p>匯出日期：${today()}｜資料指紋 ${fingerprint()}｜生律統計 BIORULE ${VERSION}</p>${reportHTML(true)}</body></html>`);
+  if (b.id === "rep-word") { const body = safeHTML(reportHTML(false)); const html = `<html><body style="font-family:'Times New Roman','PMingLiU',serif;font-size:12pt"><h1>${esc(TEAM.meta.name)}</h1>${body}</body></html>`; const tmp = document.createElement("div"); tmp.innerHTML = body; copyRich(html, tmp.textContent); }
+  if (b.id === "rep-html") saveFile(`${TEAM.meta.name}_研究報告_${today()}.html`, `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>${esc(TEAM.meta.name)}</title><style>${REPORT_CSS}</style></head><body>${safeHTML(`<h1>${esc(TEAM.meta.name)}</h1><p>匯出日期：${today()}｜資料指紋 ${fingerprint()}｜生律統計 BIORULE ${VERSION}</p>${reportHTML(true)}`)}</body></html>`);
 });
 
 /* ---- project actions */
@@ -5040,11 +5243,12 @@ function addLog(kind, text, R, Py) {
 function renderLog() {
   const el = $("#log-list"); if (!el) return;
   el.innerHTML = S.log.map(l => `<li><span class="t">${l.t}</span><span class="pill ${l.kind === "分析" ? "main" : l.kind === "資料" ? "info" : "ok"}">${l.kind}</span><span>${esc(l.text)}</span></li>`).join("") || `<li><span></span><span></span><span class="muted">尚無紀錄</span></li>`;
-  $("#repro").innerHTML = `<div><span class="muted">資料來源</span><br>${esc(S.source)}</div><div><span class="muted">資料大小</span><br><span class="mono">${S.rows.length} 列 × ${S.vars.length} 欄</span></div><div><span class="muted">資料指紋（變更資料後會改變）</span><br><span class="mono">${fingerprint()}</span></div><div><span class="muted">工具版本</span><br><span class="mono">生律統計 BIORULE ${VERSION}</span></div><p class="hint">把資料頁「複製目前資料」的內容存成 data.csv，與腳本放在同一個資料夾即可執行。</p>`;
+  $("#repro").innerHTML = `<div><span class="muted">資料來源</span><br>${esc(S.source)}</div><div><span class="muted">資料大小</span><br><span class="mono">${S.rows.length} 列 × ${S.vars.length} 欄</span></div><div><span class="muted">資料指紋（變更資料後會改變）</span><br><span class="mono">${fingerprint()}</span></div><div><span class="muted">工具版本</span><br><span class="mono">生律統計 BIORULE ${VERSION}</span></div><p class="hint">把資料頁「複製 CSV」或「下載 CSV」的內容存成 data.csv，與腳本放在同一個資料夾即可執行。</p>`;
 }
 function fullScript(lang) {
-  const head = lang === "R" ? `# 生律統計 BIORULE ${VERSION} 分析腳本\n# 產生時間：${new Date().toLocaleString("zh-TW")}\n# 資料：${S.source}（${S.rows.length} 列，指紋 ${fingerprint()}）\n# 註：資料變更步驟已套用於匯出的 data.csv，以下僅供記錄。\n\n${R0}\n` : `# 生律統計 BIORULE ${VERSION} 分析腳本\n# 產生時間：${new Date().toLocaleString("zh-TW")}\n# 資料：${S.source}（${S.rows.length} 列，指紋 ${fingerprint()}）\n\n${P0}\n`;
-  return head + S.log.filter(l => (lang === "R" ? l.R : l.Py)).map(l => `\n# ---- [${l.t}] ${l.kind}：${l.text}\n${(lang === "R" ? l.R : l.Py).split("\n").map(x => (l.kind === "資料" ? "# " + x : x)).join("\n")}`).join("\n");
+  const srcLine = cmtLines(`資料：${S.source}（${S.rows.length} 列，指紋 ${fingerprint()}）`, "# ");
+  const head = lang === "R" ? `# 生律統計 BIORULE ${VERSION} 分析腳本\n# 產生時間：${new Date().toLocaleString("zh-TW")}\n${srcLine}\n# 註：資料變更步驟已套用於匯出的 data.csv，以下僅供記錄。\n\n${R0}\n` : `# 生律統計 BIORULE ${VERSION} 分析腳本\n# 產生時間：${new Date().toLocaleString("zh-TW")}\n${srcLine}\n\n${P0}\n`;
+  return head + S.log.filter(l => (lang === "R" ? l.R : l.Py)).map(l => `\n${cmtLines(`---- [${l.t}] ${l.kind}：${l.text}`, "# ")}\n${(lang === "R" ? l.R : l.Py).split("\n").map(x => (l.kind === "資料" ? "# " + x : x)).join("\n")}`).join("\n");
 }
 $("#copy-r").addEventListener("click", e => copyText(fullScript("R"), e.currentTarget));
 $("#copy-py").addEventListener("click", e => copyText(fullScript("Py"), e.currentTarget));
@@ -5052,7 +5256,8 @@ $("#copy-py").addEventListener("click", e => copyText(fullScript("Py"), e.curren
 /* ------------------------------------------------------------------ utils, routing */
 function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 1800); }
 function copyText(text, btn) {
-  const fallback = () => { let ta = btn.parentElement.querySelector(".copy-fallback"); if (!ta) { ta = document.createElement("textarea"); ta.className = "copy-fallback"; ta.readOnly = true; btn.closest(".row, .stack, .apa-box, .fold-body, .view-head")?.appendChild(ta) || btn.after(ta); } ta.value = text; ta.focus(); ta.select(); toast("已選取文字，請按 Ctrl+C（⌘C）複製"); };
+  const host = (btn && btn.closest && btn.closest(".row, .stack, .apa-box, .fold-body, .view-head")) || document.body;
+  const fallback = () => { let ta = host.querySelector(".copy-fallback"); if (!ta) { ta = document.createElement("textarea"); ta.className = "copy-fallback"; ta.readOnly = true; host.appendChild(ta); } ta.value = text; ta.focus(); ta.select(); toast("已選取文字，請按 Ctrl+C（⌘C）複製"); };
   try { navigator.clipboard.writeText(text).then(() => toast("已複製"), fallback); } catch (e) { fallback(); }
 }
 const VIEWS = ["data", "advisor", "analyze", "bio", "power", "guide", "log", "team"];
@@ -5064,7 +5269,7 @@ function route() {
   $$("nav.tabs a").forEach(a => a.toggleAttribute("aria-current", false));
   const cur = $(`nav.tabs a[href="#${v}"]`); if (cur) { cur.setAttribute("aria-current", "page"); cur.scrollIntoView({ block: "nearest", inline: "nearest" }); }
   if (v === "log") renderLog();
-  if (v === "bio" && !BIO.run) renderBio();
+  if (v === "bio" && BIO.formRev !== S.datasetRev) { BIO.formRev = S.datasetRev; renderBio(); }
   window.scrollTo(0, 0);
   moveNavInd(); enterView(v);
 }
@@ -5292,25 +5497,35 @@ renderResults(); route();
     return new Float32Array([xx,yx,zx,0, xy,yy,zy,0, xz,yz,zz,0, -(xx*e[0]+xy*e[1]+xz*e[2]), -(yx*e[0]+yy*e[1]+yz*e[2]), -(zx*e[0]+zy*e[1]+zz*e[2]), 1]);
   };
 
-  let W = hero.clientWidth || innerWidth, H = hero.clientHeight || 340, dpr = 1;
+  let W = hero.clientWidth || innerWidth, H = hero.clientHeight || 340, dpr = 1, raf = 0, lastNow = 0, ctxLost = false;
+  let uncoiled = false, uncoilMix = 0, collapsed = false, inView = true;
+  const shouldRun = () => !ctxLost && !document.hidden && (document.documentElement.classList.contains("intro-on") || (!collapsed && inView));
+  const stopLoop = () => { if (raf) { cancelAnimationFrame(raf); raf = 0; } lastNow = 0; };
+  const startLoop = () => { if (RM) { if (shouldRun()) try { draw(performance.now()); } catch (e) {} return; } if (!raf && shouldRun()) raf = requestAnimationFrame(loop); };
   function size() {
     dpr = Math.min(1.75, devicePixelRatio || 1);
     const r = hero.getBoundingClientRect();
     W = Math.max(240, Math.round(r.width || innerWidth));
     H = Math.max(42, Math.round(r.height || 340));
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    gl.viewport(0, 0, cv.width, cv.height);
+    if (!ctxLost) gl.viewport(0, 0, cv.width, cv.height);
+    if (RM && shouldRun()) try { draw(performance.now()); } catch (e) {}
   }
   size();
   addEventListener("resize", size);
-  if (typeof ResizeObserver !== "undefined") new ResizeObserver(size).observe(hero);
+  if (typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(size).observe(hero);
+    const hdr = document.querySelector("header.top");
+    if (hdr) new ResizeObserver(() => document.documentElement.style.setProperty("--header-h", Math.round(hdr.getBoundingClientRect().height) + "px")).observe(hdr);
+  }
+  cv.addEventListener("webglcontextlost", e => { e.preventDefault(); ctxLost = true; stopLoop(); });
+  cv.addEventListener("webglcontextrestored", () => { ctxLost = false; size(); startLoop(); });
 
   let isDark = document.documentElement.dataset.theme === "dark";
-  const syncTheme = () => { isDark = document.documentElement.dataset.theme === "dark"; try { draw(performance.now()); } catch (e) {} };
+  const syncTheme = () => { isDark = document.documentElement.dataset.theme === "dark"; if (shouldRun()) try { draw(performance.now()); } catch (e) {} };
   isDark = document.documentElement.dataset.theme === "dark";
   new MutationObserver(syncTheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
-  let uncoiled = false, uncoilMix = 0, collapsed = false;
   let seqT0 = performance.now();
   let pulseT = -9999, pulseOriginX = -3.0;
   const cam = { yaw: -0.58, pitch: 0.16, tyaw: 0.22, tpitch: 0.14, dist: 2.5, tdist: 5.2, lookX: 0 };
@@ -5357,9 +5572,10 @@ renderResults(); route();
     }
   }, { passive: true });
   addEventListener("pointerup", () => {
-    if (ptr.dragging && ptr.moved < 8) { pulseT = performance.now(); pulseOriginX = ptr.tx * (HELIX_LEN * 0.45); }
+    if (ptr.dragging && ptr.moved < 8) { pulseT = performance.now(); pulseOriginX = ptr.tx * (HELIX_LEN * 0.45); startLoop(); }
     ptr.dragging = false;
   });
+  addEventListener("pointercancel", () => { ptr.dragging = false; });
   hero.addEventListener("pointerleave", () => { ptr.inside = false; ptr.tx = 0; ptr.ty = 0; });
 
   const btnUncoil = document.getElementById("hx-uncoil");
@@ -5369,54 +5585,61 @@ renderResults(); route();
   if (btnUncoil) btnUncoil.addEventListener("click", () => {
     uncoiled = !uncoiled;
     btnUncoil.classList.toggle("on", uncoiled);
+    btnUncoil.setAttribute("aria-pressed", String(uncoiled));
     btnUncoil.textContent = uncoiled ? "⇄ 捲回" : "⇄ 解旋";
     if (uncoiled) { cam.tyaw = 0; cam.tpitch = 0.08; }
+    startLoop();
   });
-  if (btnPulse) btnPulse.addEventListener("click", () => { pulseT = performance.now(); pulseOriginX = -HELIX_LEN * 0.5; });
+  if (btnPulse) btnPulse.addEventListener("click", () => { pulseT = performance.now(); pulseOriginX = -HELIX_LEN * 0.5; startLoop(); });
   if (btnCollapse) btnCollapse.addEventListener("click", () => {
     collapsed = !collapsed;
     hero.classList.toggle("collapsed", collapsed);
+    btnCollapse.setAttribute("aria-expanded", String(!collapsed));
     btnCollapse.textContent = collapsed ? "▾ 展開 3D" : "▴ 收合";
     if (hintEl) hintEl.textContent = collapsed ? "3D 基因螺旋舞台已收合" : "DRAG 360° 旋轉 ｜ HOVER 撥動波紋 ｜ CLICK 基因脈衝";
-    if (!collapsed) { size(); setTimeout(size, 260); setTimeout(size, 580); }
+    if (collapsed) stopLoop();
+    else { size(); startLoop(); setTimeout(size, 260); setTimeout(size, 580); }
   });
 
   window.__mxHelix = {
     replay() {
       collapsed = false; hero.classList.remove("collapsed");
-      if (btnCollapse) btnCollapse.textContent = "▴ 收合";
+      if (btnCollapse) { btnCollapse.textContent = "▴ 收合"; btnCollapse.setAttribute("aria-expanded", "true"); }
       uncoiled = false;
-      if (btnUncoil) { btnUncoil.classList.remove("on"); btnUncoil.textContent = "⇄ 解旋"; }
-      resetSequencing(false);
-      size();
+      if (btnUncoil) { btnUncoil.classList.remove("on"); btnUncoil.setAttribute("aria-pressed", "false"); btnUncoil.textContent = "⇄ 解旋"; }
+      resetSequencing(RM);
+      size(); startLoop();
     },
-    pulse() { pulseT = performance.now(); pulseOriginX = -HELIX_LEN * 0.5; },
+    pulse() { pulseT = performance.now(); pulseOriginX = -HELIX_LEN * 0.5; startLoop(); },
     resize: size
   };
 
-  let inView = true;
   if (typeof IntersectionObserver !== "undefined") {
-    new IntersectionObserver(entries => { inView = entries[0] ? entries[0].isIntersecting : true; }, { threshold: 0.01 }).observe(hero);
+    new IntersectionObserver(entries => { inView = entries[0] ? entries[0].isIntersecting : true; if (shouldRun()) startLoop(); else stopLoop(); }, { threshold: 0.01 }).observe(hero);
   }
   function draw(now) {
     const inIntro = document.documentElement.classList.contains("intro-on");
-    if (!inIntro && (collapsed || !inView)) return;
+    if (ctxLost || (!inIntro && (collapsed || !inView))) return;
+    const dt = lastNow ? Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000)) : 1 / 60;
+    lastNow = now;
+    const s60 = dt * 60;
+    const lerp = r => 1 - Math.pow(1 - r, s60);
     const t = RM ? 0 : now * 0.001;
     const elapsed = now - seqT0;
     const seqP = RM ? 2.0 : Math.min(1.4, elapsed / 1550);
 
-    ptr.x += (ptr.tx - ptr.x) * 0.06;
-    ptr.y += (ptr.ty - ptr.y) * 0.06;
-    uncoilMix += ((uncoiled ? 1 : 0) - uncoilMix) * 0.065;
+    ptr.x += (ptr.tx - ptr.x) * lerp(0.06);
+    ptr.y += (ptr.ty - ptr.y) * lerp(0.06);
+    uncoilMix += ((uncoiled ? 1 : 0) - uncoilMix) * lerp(0.065);
 
-    if (!ptr.dragging && !uncoiled) cam.tyaw += 0.0018;
+    if (!ptr.dragging && !uncoiled) cam.tyaw += 0.0018 * s60;
     const targetDist = inIntro ? 4.9 : (W < 760 ? 6.4 : 4.95);
     const targetLookX = (!inIntro && W > 820) ? -1.15 : 0.0;
 
-    cam.yaw += (cam.tyaw + (ptr.dragging ? 0 : ptr.x * 0.16) - cam.yaw) * 0.055;
-    cam.pitch += (cam.tpitch + (ptr.dragging ? 0 : ptr.y * 0.12) - cam.pitch) * 0.055;
-    cam.dist += (targetDist - cam.dist) * 0.05;
-    cam.lookX += (targetLookX - cam.lookX) * 0.06;
+    cam.yaw += (cam.tyaw + (ptr.dragging ? 0 : ptr.x * 0.16) - cam.yaw) * lerp(0.055);
+    cam.pitch += (cam.tpitch + (ptr.dragging ? 0 : ptr.y * 0.12) - cam.pitch) * lerp(0.055);
+    cam.dist += (targetDist - cam.dist) * lerp(0.05);
+    cam.lookX += (targetLookX - cam.lookX) * lerp(0.06);
 
     const spin = t * 0.42 * (1 - uncoilMix);
     const cs = Math.cos(spin), ss = Math.sin(spin);
@@ -5521,11 +5744,9 @@ renderResults(); route();
   }
 
   document.documentElement.classList.add("has3d");
-  if (RM) { draw(performance.now()); return; }
-  let raf = 0;
-  const loop = t => { draw(t); raf = requestAnimationFrame(loop); };
-  raf = requestAnimationFrame(loop);
-  document.addEventListener("visibilitychange", () => { if (document.hidden) cancelAnimationFrame(raf); else raf = requestAnimationFrame(loop); });
+  const loop = t => { raf = 0; if (!shouldRun()) { lastNow = 0; return; } draw(t); if (shouldRun()) raf = requestAnimationFrame(loop); };
+  startLoop();
+  document.addEventListener("visibilitychange", () => { if (document.hidden) stopLoop(); else startLoop(); });
 })();
 
 /* ------------------------------------------------------------------ sequencing opening sequence + replay hook */
@@ -5551,6 +5772,7 @@ renderResults(); route();
     function onKey() { clearTimeout(timer); finish(); }
     function finish() {
       if (done) return; done = true;
+      try { sessionStorage.setItem("mx-intro-seen", "1"); } catch (e) { }
       removeEventListener("keydown", onKey);
       const big = el.querySelector(".logo-mark"), small = document.querySelector(".brand .logo-mark");
       root.classList.add("intro-landing"); root.classList.remove("intro-on");

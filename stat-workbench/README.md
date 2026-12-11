@@ -1,4 +1,4 @@
-# 明析統計工作台（Stat Workbench）
+# 生律統計｜BIORULE Stat Studio（Stat Workbench）
 
 綜合三位統計專家對各統計軟體（SPSS、R、Python、SAS、Stata、JASP、jamovi、Excel 等）優缺點的整理，取長補短做成的單頁網頁統計工具。打開 `index.html` 即可使用，不需安裝。
 
@@ -17,8 +17,8 @@
 | 結果 | 自動檢查前提假設、效應量與信賴區間、白話解讀、APA 格式表格、同步產生 R／Python／SPSS 語法 |
 | 圖表 | 17 種風格（SPSS、ggplot2、base R、Stata、SAS、Excel、matplotlib、seaborn、APA、Nature、Lancet、Okabe-Ito、Viridis 等）＋自訂風格；字型、字級、配色、座標軸範圍與刻度間距皆可調整，可匯出 SVG／PNG |
 | 其他 | 檢定力與樣本數計算、統計教學說明、分析紀錄（可重現）、匯出 HTML 報告 |
-| 介面 | 藍色系 Apple 玻璃質感：背景有即時渲染的 3D 立體物件（three.js），會漂浮並隨滑鼠產生視差；玻璃面板有邊緣高光與層次陰影。開場動畫、滑動式導覽、圖表繪製動畫；日間／深色以圓形擴散切換 |
-| 我的 AI | 可連接自己的 ChatGPT（OpenAI）、Gemini、Grok（xAI）或任何 OpenAI 相容端點（如 OpenRouter）；金鑰只存在自己的瀏覽器，AI 只收到統計摘要，不收原始資料 |
+| 介面 | 東京白瓷朱紅（日間）／暗室香檳金（深色）編輯部美學：頂部內建原生 WebGL 1.0 即時渲染 3D 基因螺旋舞台（支援滑鼠旋轉、波紋互動、解旋與收合），開場動畫同次分頁僅播一次（可手動重播）；日夜間主題以圓形擴散切換 |
+| 我的 AI | 可連接自己的 ChatGPT（OpenAI）、Gemini、Grok（xAI）或任何 OpenAI 相容 HTTPS 端點（及本機 localhost Ollama）；金鑰預設僅存於本次分頁記憶體（可自行勾選記住），方法顧問預設僅傳欄位型態與類別數（不傳原始格值，可於設定中自行授權） |
 | 團隊（僅 claude.ai） | 多人即時同步資料、顯示線上成員、共同編輯研究報告 |
 
 ## 注意
