@@ -334,6 +334,8 @@ body{background:transparent;font-size:15px;-webkit-font-smoothing:antialiased;-m
 
 /* Full-screen intro -> settles into unobstructed 3D Genomic Helix Hero Stage above workbench */
 .helix-hero{position:relative;width:100%;height:clamp(260px,36vh,360px);border-bottom:1px solid var(--hair);background:var(--bg);overflow:hidden;user-select:none;touch-action:none;transition:height .55s var(--ease),background .4s}
+.helix-hero::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,color-mix(in srgb,var(--bg) 82%,transparent) 0%,color-mix(in srgb,var(--bg) 42%,transparent) 30%,transparent 58%);transition:opacity .45s var(--ease)}
+html.intro-on .helix-hero::after,.helix-hero.collapsed::after{opacity:0}
 .helix-hero.collapsed{height:42px}
 .helix-hero.collapsed canvas.scene3d,.helix-hero.collapsed .hx-copy,.helix-hero.collapsed .hx-hint{opacity:0;pointer-events:none}
 html.intro-on .helix-hero{position:fixed;inset:0;height:100vh;z-index:190;border-bottom:0}
@@ -367,7 +369,7 @@ h3{font-family:var(--f-display);font-weight:600;letter-spacing:.03em}
 .view-head p{font-size:14.5px;line-height:1.75;color:var(--muted)}
 
 /* ---------- architectural 1px bento surfaces ---------- */
-.gl,.panel,.result,.rec,.soft,.rblock,.q-card,.qcell,.source-chip,.peer,dialog.mx-dlg,.toast,.hdr-btn,.btn.ghost,.seg,.need-list label,.helix-dock{
+.gl,.panel,.result,.rec,.soft,.rblock,.q-card,.qcell,.source-chip,.peer,dialog.mx-dlg,.toast,.hdr-btn,.btn.ghost,.seg,.need-list label{
   -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .panel,.result,.rec,.soft,.rblock{background:var(--glass);border:1px solid var(--hair);border-radius:var(--r-lg);box-shadow:var(--spec),var(--depth)}
 .panel{padding:22px}
@@ -449,14 +451,14 @@ td.flash{animation:flash 1.6s var(--ease)}
 @keyframes load{from{transform:scaleX(0)}}
 .intro-pct{font-family:var(--f-mono);font-size:clamp(28px,4vw,42px);font-weight:300;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
 .intro-skip{font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;color:var(--muted);animation:fadeup .6s 1.1s both}
-.intro.out{opacity:0;transform:scale(1.02);pointer-events:none}
+.intro.out{opacity:0;pointer-events:none}
 .intro.out .intro-word,.intro.out .intro-tag,.intro.out .intro-bar,.intro.out .intro-top,.intro.out .intro-foot{opacity:0;transform:translateY(-8px);transition:opacity .4s,transform .5s var(--ease)}
 .intro.out .intro-logo .logo-mark{transition:transform .85s var(--ease),opacity .5s}
 html.intro-on header.top{opacity:0;transform:translateY(-10px)}
 header.top{transition:opacity .7s var(--ease),transform .8s var(--ease),background .4s,border-color .4s}
 html.intro-on .brand .logo-mark,html.intro-landing .brand .logo-mark{opacity:0}
-html.intro-on main,html.intro-on footer,html.intro-on .helix-dock{opacity:0;pointer-events:none}
-main,footer,.helix-dock{transition:opacity .75s var(--ease)}
+html.intro-on main,html.intro-on footer{opacity:0;pointer-events:none}
+main,footer{transition:opacity .75s var(--ease)}
 
 /* ---------- architectural 1px hairline header ---------- */
 header.top{background:var(--glass-clear);border-bottom:1px solid var(--hair);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);padding-top:0;animation:drop .75s var(--ease) both}
@@ -520,6 +522,9 @@ main{padding-block:34px 96px}
 
 /* fields: crisp archival inputs */
 select,input[type=number],input[type=text],input[type=password],input[type=url],textarea{background:color-mix(in srgb,var(--surface) 88%,transparent);border:1px solid var(--hair);border-radius:var(--r-sm);padding:8px 11px;box-shadow:none;transition:border-color .2s,background .2s}
+select option,select optgroup{background:var(--surface);color:var(--ink)}
+.err{border-radius:var(--r-sm);border:1px solid color-mix(in srgb,var(--bad) 32%,transparent)}
+.q-card .q-tick{border-radius:2px}
 input[type=password],input[type=url]{font:inherit;font-size:14px;color:var(--ink);width:100%;min-width:0}
 select:focus,input:focus,textarea:focus{outline:none;border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 18%,transparent)}
 :focus-visible{outline:1.5px solid var(--accent);outline-offset:2px}
@@ -616,7 +621,7 @@ dialog.mx-dlg::backdrop{background:rgba(10,10,12,.38);-webkit-backdrop-filter:bl
 @keyframes reveal{to{clip-path:circle(150vmax at var(--vx,50%) var(--vy,0))}}
 
 @media (prefers-reduced-transparency:reduce){
-  .panel,.result,.rec,.soft,.rblock,.q-card,.qcell,header.top,dialog.mx-dlg,.toast,.helix-dock{background:var(--surface)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .panel,.result,.rec,.soft,.rblock,.q-card,.qcell,header.top,dialog.mx-dlg,.toast{background:var(--surface)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 }
 @media (max-width:760px){.hdr-tools{margin-left:auto}nav.tabs{margin-inline:0}.panel{padding:18px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
@@ -649,7 +654,7 @@ dialog.mx-dlg::backdrop{background:rgba(10,10,12,.38);-webkit-backdrop-filter:bl
   </div>
   <div class="intro-foot"><span class="intro-skip">點一下或按任意鍵略過</span><span class="intro-pct" id="intro-pct">00</span></div>
 </div>
-<script>(function(){var i=document.getElementById("intro");if(i)window.__mxIntroHTML=i.outerHTML;try{if(matchMedia("(prefers-reduced-motion: reduce)").matches){i.remove();return;}}catch(e){}try{if(sessionStorage.getItem("mx-intro")){i.remove();return;}sessionStorage.setItem("mx-intro","1");}catch(e){}document.documentElement.classList.add("intro-on");window.__introT0=performance.now();})();</script>
+<script>(function(){var i=document.getElementById("intro");if(i)window.__mxIntroHTML=i.outerHTML;try{if(matchMedia("(prefers-reduced-motion: reduce)").matches){i.remove();return;}}catch(e){}document.documentElement.classList.add("intro-on");window.__introT0=performance.now();})();</script>
 
 <header class="top">
   <div class="wrap top-inner">
@@ -2381,7 +2386,7 @@ async function ownText(p, prompt, onText, json) {
   const body = { model: c.model, messages: [{ role: "user", content: prompt }], stream: !json };
   if (json && PROVIDERS[p].jsonMode) body.response_format = { type: "json_object" };
   const headers = { "Content-Type": "application/json", Authorization: "Bearer " + c.key };
-  if (p === "custom") { headers["HTTP-Referer"] = location.origin; headers["X-Title"] = "Mingxi Stat Workbench"; }
+  if (p === "custom") { headers["HTTP-Referer"] = location.origin; headers["X-Title"] = "BIORULE Stat Studio"; }
   const res = await safeFetch(c.base + "/chat/completions", { method: "POST", headers, body: JSON.stringify(body) }, p);
   if (!res.ok) throw await httpErr(res, p);
   if (json) { const j = await res.json(); return (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || ""; }
@@ -2643,7 +2648,7 @@ const REPORT_CSS = `body{font-family:'Times New Roman','PMingLiU',serif;max-widt
 $("#dl-html").addEventListener("click", () => {
   if (!S.results.length) { toast("還沒有分析結果"); return; }
   const css = REPORT_CSS;
-  const body = `<h1>統計分析報告</h1><p>產生日期：${today()}｜資料：${esc(S.source)}（${S.rows.length} 筆）｜資料指紋 ${fingerprint()}｜明析統計 ${VERSION}</p>` + [...S.results].reverse().map(r => resultFragment(r, true)).join("") + `<h2>分析步驟紀錄</h2><ol>${S.log.map(l => `<li>[${l.t}] ${esc(l.kind)}：${esc(l.text)}</li>`).join("")}</ol>`;
+  const body = `<h1>統計分析報告</h1><p>產生日期：${today()}｜資料：${esc(S.source)}（${S.rows.length} 筆）｜資料指紋 ${fingerprint()}｜生律統計 BIORULE ${VERSION}</p>` + [...S.results].reverse().map(r => resultFragment(r, true)).join("") + `<h2>分析步驟紀錄</h2><ol>${S.log.map(l => `<li>[${l.t}] ${esc(l.kind)}：${esc(l.text)}</li>`).join("")}</ol>`;
   saveFile(`統計報告_${today()}.html`, `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>統計分析報告</title><style>${css}</style></head><body>${safeHTML(body)}</body></html>`);
 });
 
@@ -3437,7 +3442,7 @@ function bioBuildDoc(X) {
   H(2, "7.4　統計方法");
   UL([`類別資料：Pearson χ² 與概似比 χ² 檢定；期望次數小於 5 的儲存格超過 20% 時，以 Monte Carlo 精確檢定（10,000 次重抽，固定亂數種子）判斷並合併類別重新檢定；效果量為 Cramér's V。`, `兩組比較：獨立樣本 t 檢定（假設與不假設變異數相等兩列），Levene 檢定以平均數為中心；效應大小為 Cohen's d（合併標準差）與 Hedges' g；多組兩兩比較以 Bonferroni 校正。`, `多組比較：單因子 ANOVA（η²）、Welch ANOVA、Kruskal–Wallis 檢定（ε²），事後以 Dunn 檢定（同分校正、Bonferroni 校正）。`, `線性迴歸：最小平方法，報告 y = ax + b、R² 與係數檢定。`, `存活分析：Kaplan–Meier 法，Greenwood 變異數與 log(−log) 信賴區間；log-rank 檢定（k 組），兩兩比較以 Bonferroni 校正。`, `Cox 比例風險迴歸：Newton–Raphson 最大化部分概似，同分事件採 Breslow 法；報告 B、SE、Wald、Exp(B) 與 95% CI，整體 Wald、Omnibus（概似比）與分數檢定、−2 對數概似、Harrell C-index。`, `比例風險假設：Schoenfeld 殘差與 Kaplan–Meier 轉換時間的相關檢定（Grambsch–Therneau），違反時以事件時間中位數為切點建立計數過程資料，估計切點前後的風險比。`]);
   H(2, "7.5　軟體與版本");
-  UL([`明析統計工作台 ${typeof VERSION !== "undefined" ? VERSION : ""}（瀏覽器內 JavaScript 運算）；瀏覽器：${((navigator.userAgent.match(/(Edg|Firefox|Chrome|Safari)\/\d+/) || ["未知"])[0]).replace("/", " ").replace("Edg", "Edge")}。`, `圖檔：瀏覽器繪製 SVG，匯出 PNG（3 倍解析度）與 SVG；交付檔另附 Python 3（pandas、scipy、statsmodels、lifelines、scikit-posthocs、matplotlib）重現程式。`, `獨立重算：報告數字以第二套獨立撰寫的程式重算（見 7.7），並另附 Python 程式供外部驗證。`]);
+  UL([`生律統計工作台 BIORULE ${typeof VERSION !== "undefined" ? VERSION : ""}（瀏覽器內 JavaScript 運算）；瀏覽器：${((navigator.userAgent.match(/(Edg|Firefox|Chrome|Safari)\/\d+/) || ["未知"])[0]).replace("/", " ").replace("Edg", "Edge")}。`, `圖檔：瀏覽器繪製 SVG，匯出 PNG（3 倍解析度）與 SVG；交付檔另附 Python 3（pandas、scipy、statsmodels、lifelines、scikit-posthocs、matplotlib）重現程式。`, `獨立重算：報告數字以第二套獨立撰寫的程式重算（見 7.7），並另附 Python 程式供外部驗證。`]);
   H(2, "7.6　在 SPSS 中重現");
   P(`將交付的「最終分析資料.xlsx」以「檔案 → 匯入資料 → Excel」讀入（工作表「分析資料」，第一列為變數名稱），再依下列步驟執行。完整語法另附於「SPSS語法.sps」。`);
   bioSpssSteps(cfg, C).forEach(s => { H(3, s.title); P(`選單：${s.menu}`); doc.push({ k: "code", t: s.syntax }); });
@@ -3535,7 +3540,7 @@ async function bioDocx(doc, title) {
   const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"';
   zip.file("[Content_Types].xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>`);
   zip.file("_rels/.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>`);
-  zip.file("docProps/core.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${xe(title)}</dc:title><dc:creator>明析統計工作台</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${new Date().toISOString().slice(0, 19)}Z</dcterms:created></cp:coreProperties>`);
+  zip.file("docProps/core.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${xe(title)}</dc:title><dc:creator>生律統計工作台 BIORULE</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${new Date().toISOString().slice(0, 19)}Z</dcterms:created></cp:coreProperties>`);
   zip.file("word/_rels/document.xml.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>${imgs.map(i => `<Relationship Id="${i.id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image${i.n}.png"/>`).join("")}</Relationships>`);
   imgs.forEach(i => zip.file(`word/media/image${i.n}.png`, i.bytes));
   const font = '<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Microsoft JhengHei" w:cs="Calibri"/>';
@@ -3701,7 +3706,7 @@ async function bioZip(X, onProg) {
   for (const f of figs) { i++; onProg && onProg(`圖 ${i}/${figs.length}`); const nm = `figures/${String(i).padStart(2, "0")}_${f.cap.replace(/^圖 \d+\s*/, "").replace(/[\\/:*?"<>|\s（）()]/g, "_").slice(0, 50)}`; zip.file(nm + ".svg", f.svg); zip.file(nm + ".png", (await bioFigPng(f.svg, 3)).bytes); }
   zip.file("code/analysis.py", bioPython(X)); zip.file("code/SPSS語法.sps", bioSpssSteps(X.cfg, X.C).map(s => `* ${s.title}.\n${s.syntax}`).join("\n\n"));
   zip.file("品質檢查.csv", "﻿項目,主程式,獨立程式,一致\n" + X.QC.map(q => [q.what, q.a, q.b, q.ok ? "是" : "否"].map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n"));
-  zip.file("README.txt", `${X.title}\n\n內容：\n- ${base}_統計報告.docx：完整報告（Word）\n- 最終分析資料.xlsx：分析資料（可匯入 SPSS）、變項說明、篩選流程、存活摘要、Cox 迴歸、品質檢查\n- figures/：所有圖檔（PNG 與 SVG）\n- code/analysis.py：Python 重現程式；code/SPSS語法.sps：SPSS 語法\n- 品質檢查.csv：關鍵數字的獨立重算結果\n\n產生日期：${new Date().toISOString().slice(0, 10)}｜明析統計工作台\n`);
+  zip.file("README.txt", `${X.title}\n\n內容：\n- ${base}_統計報告.docx：完整報告（Word）\n- 最終分析資料.xlsx：分析資料（可匯入 SPSS）、變項說明、篩選流程、存活摘要、Cox 迴歸、品質檢查\n- figures/：所有圖檔（PNG 與 SVG）\n- code/analysis.py：Python 重現程式；code/SPSS語法.sps：SPSS 語法\n- 品質檢查.csv：關鍵數字的獨立重算結果\n\n產生日期：${new Date().toISOString().slice(0, 10)}｜生律統計工作台 BIORULE\n`);
   return zip.generateAsync({ type: "blob" });
 }
 
@@ -4606,7 +4611,7 @@ const FONTS = {
 };
 const W_ = "#FFFFFF", K_ = "#000000";
 const PRESETS = [
-  { id: "default", group: "明析", name: "明析預設", desc: "跟隨頁面深淺色；下載時為淺色。", follow: true, bg: W_, panel: "none", pstroke: "none", grid: "#D6DCE4", dash: "none", axis: "#586374", yaxis: "none", text: "#17202B", sub: "#586374", font: "mono", pal: ["#1E58B8", "#C0571C", "#2A8466", "#7A4DB3", "#A3407A", "#5F7084"] },
+  { id: "default", group: "生律", name: "生律預設", desc: "跟隨頁面深淺色；下載時為東京白瓷朱紅淺色。", follow: true, bg: W_, panel: "none", pstroke: "none", grid: "#DDD9D0", dash: "none", axis: "#6E6A63", yaxis: "none", text: "#181817", sub: "#6E6A63", font: "mono", pal: ["#181817", "#B83B24", "#2E6B5B", "#284E7D", "#9E722E", "#7B766E"] },
   { id: "spss", group: "仿統計軟體", name: "SPSS 風格", desc: "白底、外框、無格線，SPSS 傳統預設色。", bg: W_, panel: W_, pstroke: "#4D4D4D", grid: "none", dash: "none", axis: "#4D4D4D", yaxis: "#4D4D4D", text: K_, sub: "#333333", font: "sans", pal: ["#3E58AC", "#2EB848", "#D3CE97", "#7C287D", "#FBF873", "#EF3338"] },
   { id: "ggplot", group: "仿統計軟體", name: "R ggplot2 預設", desc: "灰色繪圖區、白色格線、色相環配色。", bg: W_, panel: "#EBEBEB", pstroke: "none", grid: W_, gridW: 1.2, dash: "none", axis: "none", yaxis: "none", text: K_, sub: "#4D4D4D", font: "sans", pal: ["#F8766D", "#00BA38", "#619CFF", "#B79F00", "#F564E3", "#00BFC4"] },
   { id: "ggclassic", group: "仿統計軟體", name: "R ggplot2 classic", desc: "theme_classic：只有座標軸、無格線。", bg: W_, panel: "none", pstroke: "none", grid: "none", dash: "none", axis: K_, yaxis: K_, text: K_, sub: "#4D4D4D", font: "sans", pal: ["#F8766D", "#00BA38", "#619CFF", "#B79F00", "#F564E3", "#00BFC4"] },
@@ -4999,7 +5004,7 @@ document.addEventListener("click", async e => {
     try { const r = RUN[s.method](p); r.params = p; await DB.collection(`projects/${TEAM.pid}/report`).doc(blk.id).update({ snap: snapSafe(makeSnap(r)), at: Date.now(), editedBy: ME }); toast("已用目前資料更新"); } catch (x) { toast(x.message || dbErr(x)); }
   }
   if (b.id === "rep-word") { const html = `<html><body style="font-family:'Times New Roman','PMingLiU',serif;font-size:12pt"><h1>${esc(TEAM.meta.name)}</h1>${reportHTML(false)}</body></html>`; const tmp = document.createElement("div"); tmp.innerHTML = reportHTML(false); copyRich(html, tmp.textContent); }
-  if (b.id === "rep-html") saveFile(`${TEAM.meta.name}_研究報告_${today()}.html`, `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>${esc(TEAM.meta.name)}</title><style>${REPORT_CSS}</style></head><body><h1>${esc(TEAM.meta.name)}</h1><p>匯出日期：${today()}｜資料指紋 ${fingerprint()}｜明析統計 ${VERSION}</p>${reportHTML(true)}</body></html>`);
+  if (b.id === "rep-html") saveFile(`${TEAM.meta.name}_研究報告_${today()}.html`, `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>${esc(TEAM.meta.name)}</title><style>${REPORT_CSS}</style></head><body><h1>${esc(TEAM.meta.name)}</h1><p>匯出日期：${today()}｜資料指紋 ${fingerprint()}｜生律統計 BIORULE ${VERSION}</p>${reportHTML(true)}</body></html>`);
 });
 
 /* ---- project actions */
@@ -5035,10 +5040,10 @@ function addLog(kind, text, R, Py) {
 function renderLog() {
   const el = $("#log-list"); if (!el) return;
   el.innerHTML = S.log.map(l => `<li><span class="t">${l.t}</span><span class="pill ${l.kind === "分析" ? "main" : l.kind === "資料" ? "info" : "ok"}">${l.kind}</span><span>${esc(l.text)}</span></li>`).join("") || `<li><span></span><span></span><span class="muted">尚無紀錄</span></li>`;
-  $("#repro").innerHTML = `<div><span class="muted">資料來源</span><br>${esc(S.source)}</div><div><span class="muted">資料大小</span><br><span class="mono">${S.rows.length} 列 × ${S.vars.length} 欄</span></div><div><span class="muted">資料指紋（變更資料後會改變）</span><br><span class="mono">${fingerprint()}</span></div><div><span class="muted">工具版本</span><br><span class="mono">明析統計 ${VERSION}</span></div><p class="hint">把資料頁「複製目前資料」的內容存成 data.csv，與腳本放在同一個資料夾即可執行。</p>`;
+  $("#repro").innerHTML = `<div><span class="muted">資料來源</span><br>${esc(S.source)}</div><div><span class="muted">資料大小</span><br><span class="mono">${S.rows.length} 列 × ${S.vars.length} 欄</span></div><div><span class="muted">資料指紋（變更資料後會改變）</span><br><span class="mono">${fingerprint()}</span></div><div><span class="muted">工具版本</span><br><span class="mono">生律統計 BIORULE ${VERSION}</span></div><p class="hint">把資料頁「複製目前資料」的內容存成 data.csv，與腳本放在同一個資料夾即可執行。</p>`;
 }
 function fullScript(lang) {
-  const head = lang === "R" ? `# 明析統計 ${VERSION} 分析腳本\n# 產生時間：${new Date().toLocaleString("zh-TW")}\n# 資料：${S.source}（${S.rows.length} 列，指紋 ${fingerprint()}）\n# 註：資料變更步驟已套用於匯出的 data.csv，以下僅供記錄。\n\n${R0}\n` : `# 明析統計 ${VERSION} 分析腳本\n# 產生時間：${new Date().toLocaleString("zh-TW")}\n# 資料：${S.source}（${S.rows.length} 列，指紋 ${fingerprint()}）\n\n${P0}\n`;
+  const head = lang === "R" ? `# 生律統計 BIORULE ${VERSION} 分析腳本\n# 產生時間：${new Date().toLocaleString("zh-TW")}\n# 資料：${S.source}（${S.rows.length} 列，指紋 ${fingerprint()}）\n# 註：資料變更步驟已套用於匯出的 data.csv，以下僅供記錄。\n\n${R0}\n` : `# 生律統計 BIORULE ${VERSION} 分析腳本\n# 產生時間：${new Date().toLocaleString("zh-TW")}\n# 資料：${S.source}（${S.rows.length} 列，指紋 ${fingerprint()}）\n\n${P0}\n`;
   return head + S.log.filter(l => (lang === "R" ? l.R : l.Py)).map(l => `\n# ---- [${l.t}] ${l.kind}：${l.text}\n${(lang === "R" ? l.R : l.Py).split("\n").map(x => (l.kind === "資料" ? "# " + x : x)).join("\n")}`).join("\n");
 }
 $("#copy-r").addEventListener("click", e => copyText(fullScript("R"), e.currentTarget));
@@ -5092,7 +5097,7 @@ renderResults(); route();
   cv.setAttribute("aria-hidden", "true");
   hero.prepend(cv);
 
-  const gl = cv.getContext("webgl", { antialias: true, alpha: true, powerPreference: "high-performance" });
+  const gl = cv.getContext("webgl", { antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: "high-performance" });
   if (!gl) { document.documentElement.classList.add("no3d"); hero.hidden = true; return; }
 
   const PALETTE = {
@@ -5301,8 +5306,8 @@ renderResults(); route();
   if (typeof ResizeObserver !== "undefined") new ResizeObserver(size).observe(hero);
 
   let isDark = document.documentElement.dataset.theme === "dark";
-  const syncTheme = () => { isDark = document.documentElement.dataset.theme === "dark"; };
-  syncTheme();
+  const syncTheme = () => { isDark = document.documentElement.dataset.theme === "dark"; try { draw(performance.now()); } catch (e) {} };
+  isDark = document.documentElement.dataset.theme === "dark";
   new MutationObserver(syncTheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
   let uncoiled = false, uncoilMix = 0, collapsed = false;
@@ -5373,6 +5378,7 @@ renderResults(); route();
     hero.classList.toggle("collapsed", collapsed);
     btnCollapse.textContent = collapsed ? "▾ 展開 3D" : "▴ 收合";
     if (hintEl) hintEl.textContent = collapsed ? "3D 基因螺旋舞台已收合" : "DRAG 360° 旋轉 ｜ HOVER 撥動波紋 ｜ CLICK 基因脈衝";
+    if (!collapsed) { size(); setTimeout(size, 260); setTimeout(size, 580); }
   });
 
   window.__mxHelix = {
@@ -5388,12 +5394,16 @@ renderResults(); route();
     resize: size
   };
 
+  let inView = true;
+  if (typeof IntersectionObserver !== "undefined") {
+    new IntersectionObserver(entries => { inView = entries[0] ? entries[0].isIntersecting : true; }, { threshold: 0.01 }).observe(hero);
+  }
   function draw(now) {
-    if (collapsed && !document.documentElement.classList.contains("intro-on")) return;
+    const inIntro = document.documentElement.classList.contains("intro-on");
+    if (!inIntro && (collapsed || !inView)) return;
     const t = RM ? 0 : now * 0.001;
     const elapsed = now - seqT0;
     const seqP = RM ? 2.0 : Math.min(1.4, elapsed / 1550);
-    const inIntro = document.documentElement.classList.contains("intro-on");
 
     ptr.x += (ptr.tx - ptr.x) * 0.06;
     ptr.y += (ptr.ty - ptr.y) * 0.06;
@@ -5538,11 +5548,16 @@ renderResults(); route();
     };
     requestAnimationFrame(tickPct);
 
+    function onKey() { clearTimeout(timer); finish(); }
     function finish() {
       if (done) return; done = true;
+      removeEventListener("keydown", onKey);
       const big = el.querySelector(".logo-mark"), small = document.querySelector(".brand .logo-mark");
       root.classList.add("intro-landing"); root.classList.remove("intro-on");
-      if (window.__mxHelix && window.__mxHelix.resize) setTimeout(window.__mxHelix.resize, 20);
+      if (window.__mxHelix && window.__mxHelix.resize) {
+        window.__mxHelix.resize();
+        requestAnimationFrame(window.__mxHelix.resize);
+      }
       if (big && small) {
         const a = big.getBoundingClientRect(), b = small.getBoundingClientRect();
         const dx = (b.left + b.width / 2) - (a.left + a.width / 2), dy = (b.top + b.height / 2) - (a.top + a.height / 2), sc = b.width / a.width;
@@ -5553,7 +5568,7 @@ renderResults(); route();
     }
     const timer = setTimeout(finish, 2500);
     el.addEventListener("click", () => { clearTimeout(timer); finish(); });
-    addEventListener("keydown", function k() { removeEventListener("keydown", k); clearTimeout(timer); finish(); });
+    addEventListener("keydown", onKey);
   }
 
   if (intro) runIntro(intro);
@@ -5562,6 +5577,7 @@ renderResults(); route();
   if (btnReplay && introHTML) {
     btnReplay.addEventListener("click", () => {
       if (document.getElementById("intro")) return;
+      try { window.scrollTo({ top: 0, behavior: "instant" }); } catch (e) { window.scrollTo(0, 0); }
       root.classList.add("intro-on");
       const wrap = document.createElement("div");
       wrap.innerHTML = introHTML;
