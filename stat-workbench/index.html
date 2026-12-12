@@ -2,43 +2,44 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+Hei+HK:wght@400;500;600;700&family=Chiron+Sung+HK:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+Hei+HK:wght@400;500;600;700&family=Chiron+Sung+HK:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap">
 <style>
-/* Layout: architectural 1px hairline top bar; centered editorial workspace (max 1180px); Tokyo Porcelain (Day) / Obsidian Champagne Gold (Night) */
+/* Layout: architectural 1px hairline top bar; centered editorial workspace (max 1180px); Iridescent Bio-Plume Pearl (Day) / Abyssal Bioluminescence (Night) */
 :root{
-  --bg:#ECE8DF; --surface:#F8F6F0; --sunk:#E3DFD4; --ink:#171716; --muted:#5B5750; --line:rgba(23,23,22,.13); --rule:#171716;
-  --glass:rgba(248,246,240,.84); --glass-hi:rgba(255,254,251,.95); --glass-edge:rgba(23,23,22,.14); --hair:rgba(23,23,22,.13);
-  --spec:inset 0 1px 0 rgba(255,255,255,.78); --shadow:0 1px 2px rgba(23,23,22,.04),0 12px 32px -10px rgba(23,23,22,.08);
-  --shadow-sm:0 1px 2px rgba(23,23,22,.05),0 4px 12px rgba(23,23,22,.04); --glow:rgba(184,59,36,.07);
-  --accent:#B63922; --accent-2:#D2583F; --accent-deep:#8C2917; --accent-ink:#FAF8F3; --accent-soft:rgba(182,57,34,.09);
-  --amb1:#DDD8CC; --amb2:#E5E0D5; --amb3:#D6CFC2;
-  --ok:#286B4B; --ok-soft:#DFEFE6; --warn:#995C11; --warn-soft:#F6E9D5; --bad:#B63922; --bad-soft:#F7E2DE; --info:#494640; --info-soft:#E7E2D9;
-  --c1:#171716; --c2:#B63922; --c3:#2B6858; --c4:#264C7B; --c5:#9B702D; --c6:#78736B;
+  --bg:#F2F0F8; --surface:#FAF9FE; --sunk:#E9E6F3; --ink:#191B2E; --muted:#565972; --line:rgba(36,40,78,.13); --rule:#222642;
+  --glass:rgba(250,249,254,.84); --glass-hi:rgba(255,255,255,.95); --glass-edge:rgba(56,64,122,.15); --hair:rgba(36,40,78,.13);
+  --spec:inset 0 1px 0 rgba(255,255,255,.88); --shadow:0 1px 2px rgba(28,32,68,.04),0 14px 36px -12px rgba(72,68,148,.12);
+  --shadow-sm:0 1px 2px rgba(28,32,68,.05),0 4px 14px rgba(72,68,148,.07); --glow:rgba(130,118,242,.12);
+  --accent:#564BC6; --accent-2:#7E72E8; --accent-deep:#3F35A3; --accent-ink:#FAF9FF; --accent-soft:rgba(86,75,198,.10);
+  --amb1:#DCD9F6; --amb2:#F3DDF0; --amb3:#D6ECFA;
+  --ok:#1F7458; --ok-soft:#DCF2EA; --warn:#9B5D18; --warn-soft:#F8EAD7; --bad:#B83B5E; --bad-soft:#FBE3EA; --info:#464A66; --info-soft:#E7E6F4;
+  --c1:#23284A; --c2:#6256D4; --c3:#2B8272; --c4:#C24D82; --c5:#3D7BB8; --c6:#797C99;
+  --f-editorial:"Cormorant Garamond","Newsreader","Chiron Sung HK",Georgia,serif;
   --f-display:"Newsreader","Chiron Sung HK","Noto Serif TC","Yu Mincho","Hiragino Mincho ProN","Songti TC",Georgia,serif;
   --f-body:"IBM Plex Sans","Chiron Hei HK","Noto Sans TC","PingFang TC","Hiragino Kaku Gothic ProN","Microsoft JhengHei UI",system-ui,sans-serif;
   --f-mono:"IBM Plex Mono","SF Mono",ui-monospace,Menlo,Consolas,monospace;
   --cf-num:var(--f-mono); --cf-lbl:var(--f-body); --cfs:1;
-  --r-xl:6px; --r-lg:4px; --r-md:3px; --r-sm:2px;
+  --r-xl:8px; --r-lg:6px; --r-md:4px; --r-sm:3px;
   --spring:cubic-bezier(.16,1,.3,1); --ease:cubic-bezier(.16,1,.3,1);
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0A0B0E; --surface:#121418; --sunk:#0D0F13; --ink:#F0EDE7; --muted:#9DA1AA; --line:rgba(240,237,231,.13); --rule:#F0EDE7;
-  --glass:rgba(18,20,24,.82); --glass-hi:rgba(28,31,37,.94); --glass-edge:rgba(240,237,231,.15); --hair:rgba(240,237,231,.13);
-  --spec:inset 0 1px 0 rgba(255,255,255,.06); --shadow:0 1px 0 rgba(255,255,255,.03) inset,0 16px 40px rgba(0,0,0,.52);
-  --shadow-sm:0 4px 14px rgba(0,0,0,.38); --glow:rgba(216,185,130,.11);
-  --accent:#D8B982; --accent-2:#ECD7AC; --accent-deep:#F6E9CE; --accent-ink:#0A0B0E; --accent-soft:rgba(216,185,130,.13);
-  --amb1:#1A1D24; --amb2:#14171D; --amb3:#201C15;
-  --ok:#65BC97; --ok-soft:rgba(101,188,151,.14); --warn:#E5B563; --warn-soft:rgba(229,181,99,.15); --bad:#E37066; --bad-soft:rgba(227,112,102,.15); --info:#B5B8C0; --info-soft:rgba(181,184,192,.12);
-  --c1:#F0EDE7; --c2:#D8B982; --c3:#81AB9D; --c4:#8DABD3; --c5:#D97C6A; --c6:#7E8189; color-scheme:dark}}
+  --bg:#080B18; --surface:#101426; --sunk:#0B0E1D; --ink:#F0F2FC; --muted:#9CA4C2; --line:rgba(196,208,255,.15); --rule:#DDE3FF;
+  --glass:rgba(16,20,38,.80); --glass-hi:rgba(24,30,54,.92); --glass-edge:rgba(180,196,255,.18); --hair:rgba(196,208,255,.14);
+  --spec:inset 0 1px 0 rgba(255,255,255,.07); --shadow:0 1px 0 rgba(255,255,255,.04) inset,0 18px 46px rgba(2,4,14,.58);
+  --shadow-sm:0 4px 16px rgba(2,4,14,.42); --glow:rgba(154,174,255,.14);
+  --accent:#A9B5FF; --accent-2:#D6B8FF; --accent-deep:#EBF0FF; --accent-ink:#090C1A; --accent-soft:rgba(169,181,255,.15);
+  --amb1:#161E3D; --amb2:#221738; --amb3:#10293B;
+  --ok:#64CBA5; --ok-soft:rgba(100,203,165,.15); --warn:#E9BA6A; --warn-soft:rgba(233,186,106,.16); --bad:#F07D9E; --bad-soft:rgba(240,125,158,.16); --info:#B6BED8; --info-soft:rgba(182,190,216,.13);
+  --c1:#F0F2FC; --c2:#A9B5FF; --c3:#7CE0CE; --c4:#EC9CD4; --c5:#83C4FF; --c6:#8E96B5; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#0A0B0E; --surface:#121418; --sunk:#0D0F13; --ink:#F0EDE7; --muted:#9DA1AA; --line:rgba(240,237,231,.13); --rule:#F0EDE7;
-  --glass:rgba(18,20,24,.82); --glass-hi:rgba(28,31,37,.94); --glass-edge:rgba(240,237,231,.15); --hair:rgba(240,237,231,.13);
-  --spec:inset 0 1px 0 rgba(255,255,255,.06); --shadow:0 1px 0 rgba(255,255,255,.03) inset,0 16px 40px rgba(0,0,0,.52);
-  --shadow-sm:0 4px 14px rgba(0,0,0,.38); --glow:rgba(216,185,130,.11);
-  --accent:#D8B982; --accent-2:#ECD7AC; --accent-deep:#F6E9CE; --accent-ink:#0A0B0E; --accent-soft:rgba(216,185,130,.13);
-  --amb1:#1A1D24; --amb2:#14171D; --amb3:#201C15;
-  --ok:#65BC97; --ok-soft:rgba(101,188,151,.14); --warn:#E5B563; --warn-soft:rgba(229,181,99,.15); --bad:#E37066; --bad-soft:rgba(227,112,102,.15); --info:#B5B8C0; --info-soft:rgba(181,184,192,.12);
-  --c1:#F0EDE7; --c2:#D8B982; --c3:#81AB9D; --c4:#8DABD3; --c5:#D97C6A; --c6:#7E8189; color-scheme:dark}
+  --bg:#080B18; --surface:#101426; --sunk:#0B0E1D; --ink:#F0F2FC; --muted:#9CA4C2; --line:rgba(196,208,255,.15); --rule:#DDE3FF;
+  --glass:rgba(16,20,38,.80); --glass-hi:rgba(24,30,54,.92); --glass-edge:rgba(180,196,255,.18); --hair:rgba(196,208,255,.14);
+  --spec:inset 0 1px 0 rgba(255,255,255,.07); --shadow:0 1px 0 rgba(255,255,255,.04) inset,0 18px 46px rgba(2,4,14,.58);
+  --shadow-sm:0 4px 16px rgba(2,4,14,.42); --glow:rgba(154,174,255,.14);
+  --accent:#A9B5FF; --accent-2:#D6B8FF; --accent-deep:#EBF0FF; --accent-ink:#090C1A; --accent-soft:rgba(169,181,255,.15);
+  --amb1:#161E3D; --amb2:#221738; --amb3:#10293B;
+  --ok:#64CBA5; --ok-soft:rgba(100,203,165,.15); --warn:#E9BA6A; --warn-soft:rgba(233,186,106,.16); --bad:#F07D9E; --bad-soft:rgba(240,125,158,.16); --info:#B6BED8; --info-soft:rgba(182,190,216,.13);
+  --c1:#F0F2FC; --c2:#A9B5FF; --c3:#7CE0CE; --c4:#EC9CD4; --c5:#83C4FF; --c6:#8E96B5; color-scheme:dark}
 
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.65}
@@ -310,84 +311,94 @@ footer.foot{border-top:1px solid var(--line);padding-block:18px;color:var(--mute
 [hidden]{display:none!important}
 html,body{margin:0;overflow-x:clip}
 :root{
-  --glass:rgba(248,246,240,.86); --glass-thick:rgba(248,246,240,.95); --glass-hi:rgba(255,254,251,.97); --glass-clear:rgba(248,246,240,.78);
-  --rim-a:rgba(23,23,22,.15); --rim-b:rgba(23,23,22,.08); --rim-c:rgba(23,23,22,.14);
-  --spec:inset 0 1px 0 rgba(255,255,255,.80);
+  --glass:rgba(250,249,254,.84); --glass-thick:rgba(250,249,254,.95); --glass-hi:rgba(255,255,255,.97); --glass-clear:rgba(250,249,254,.74);
+  --rim-a:rgba(48,54,110,.15); --rim-b:rgba(48,54,110,.07); --rim-c:rgba(130,118,242,.22);
+  --spec:inset 0 1px 0 rgba(255,255,255,.88);
   --sheen:none;
-  --depth:0 1px 2px rgba(23,23,22,.04),0 12px 32px -12px rgba(23,23,22,.09);
-  --depth-hi:0 2px 6px rgba(23,23,22,.06),0 20px 44px -14px rgba(23,23,22,.14);
-  --depth-sm:0 1px 2px rgba(23,23,22,.05);
-  --glow:rgba(182,57,34,.06); --hair:rgba(23,23,22,.13);
-  --grid-ink:rgba(23,23,22,.028);
-  --page:radial-gradient(1200px 760px at 82% 8%,rgba(255,253,248,.78) 0%,transparent 65%),radial-gradient(900px 600px at 14% 88%,rgba(182,57,34,.035) 0%,transparent 65%),linear-gradient(to right,var(--grid-ink) 1px,transparent 1px),linear-gradient(to bottom,var(--grid-ink) 1px,transparent 1px),#ECE8DF;
+  --depth:0 1px 2px rgba(28,32,72,.04),0 14px 36px -12px rgba(84,76,168,.11);
+  --depth-hi:0 2px 6px rgba(28,32,72,.06),0 22px 48px -14px rgba(84,76,168,.18);
+  --depth-sm:0 1px 2px rgba(28,32,72,.05);
+  --glow:rgba(146,132,248,.11); --hair:rgba(42,46,92,.13);
+  --grid-ink:rgba(70,68,142,.028);
+  --page:radial-gradient(1200px 760px at 84% 6%,rgba(202,216,255,.46) 0%,transparent 62%),radial-gradient(960px 620px at 14% 22%,rgba(246,208,236,.38) 0%,transparent 62%),radial-gradient(900px 600px at 72% 88%,rgba(186,238,236,.28) 0%,transparent 64%),linear-gradient(to right,var(--grid-ink) 1px,transparent 1px),linear-gradient(to bottom,var(--grid-ink) 1px,transparent 1px),#F2F0F8;
 }
 :root[data-theme="dark"]{
-  --glass:rgba(18,20,24,.84); --glass-thick:rgba(16,18,22,.95); --glass-hi:rgba(28,31,37,.95); --glass-clear:rgba(14,16,20,.80);
-  --rim-a:rgba(240,237,231,.16); --rim-b:rgba(240,237,231,.07); --rim-c:rgba(216,185,130,.24);
-  --spec:inset 0 1px 0 rgba(255,255,255,.06);
+  --glass:rgba(15,19,36,.82); --glass-thick:rgba(12,16,32,.94); --glass-hi:rgba(24,30,54,.95); --glass-clear:rgba(10,14,28,.76);
+  --rim-a:rgba(196,210,255,.16); --rim-b:rgba(196,210,255,.07); --rim-c:rgba(169,181,255,.28);
+  --spec:inset 0 1px 0 rgba(255,255,255,.07);
   --sheen:none;
-  --depth:0 1px 2px rgba(0,0,0,.38),0 18px 46px -14px rgba(0,0,0,.64);
-  --depth-hi:0 2px 6px rgba(0,0,0,.48),0 26px 58px -14px rgba(0,0,0,.74);
-  --depth-sm:0 2px 8px rgba(0,0,0,.40);
-  --glow:rgba(216,185,130,.10); --hair:rgba(240,237,231,.13);
-  --grid-ink:rgba(240,237,231,.024);
-  --page:radial-gradient(1100px 680px at 78% 8%,rgba(44,39,28,.52) 0%,transparent 62%),radial-gradient(860px 560px at 16% 86%,rgba(216,185,130,.045) 0%,transparent 64%),linear-gradient(to right,var(--grid-ink) 1px,transparent 1px),linear-gradient(to bottom,var(--grid-ink) 1px,transparent 1px),#0A0B0E;
+  --depth:0 1px 2px rgba(0,2,12,.42),0 18px 48px -14px rgba(2,4,16,.68);
+  --depth-hi:0 2px 6px rgba(0,2,12,.52),0 26px 60px -14px rgba(2,4,16,.78);
+  --depth-sm:0 2px 8px rgba(0,2,12,.42);
+  --glow:rgba(162,182,255,.14); --hair:rgba(196,210,255,.14);
+  --grid-ink:rgba(182,198,255,.026);
+  --page:radial-gradient(1100px 680px at 80% 8%,rgba(52,72,148,.42) 0%,transparent 62%),radial-gradient(920px 580px at 18% 24%,rgba(116,52,138,.28) 0%,transparent 62%),radial-gradient(860px 560px at 66% 86%,rgba(34,108,128,.22) 0%,transparent 64%),linear-gradient(to right,var(--grid-ink) 1px,transparent 1px),linear-gradient(to bottom,var(--grid-ink) 1px,transparent 1px),#080B18;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --glass:rgba(18,20,24,.84); --glass-thick:rgba(16,18,22,.95); --glass-hi:rgba(28,31,37,.95); --glass-clear:rgba(14,16,20,.80);
-  --rim-a:rgba(240,237,231,.16); --rim-b:rgba(240,237,231,.07); --rim-c:rgba(216,185,130,.24);
-  --spec:inset 0 1px 0 rgba(255,255,255,.06);
+  --glass:rgba(15,19,36,.82); --glass-thick:rgba(12,16,32,.94); --glass-hi:rgba(24,30,54,.95); --glass-clear:rgba(10,14,28,.76);
+  --rim-a:rgba(196,210,255,.16); --rim-b:rgba(196,210,255,.07); --rim-c:rgba(169,181,255,.28);
+  --spec:inset 0 1px 0 rgba(255,255,255,.07);
   --sheen:none;
-  --depth:0 1px 2px rgba(0,0,0,.38),0 18px 46px -14px rgba(0,0,0,.64);
-  --depth-hi:0 2px 6px rgba(0,0,0,.48),0 26px 58px -14px rgba(0,0,0,.74);
-  --depth-sm:0 2px 8px rgba(0,0,0,.40); --glow:rgba(216,185,130,.10); --hair:rgba(240,237,231,.13);
-  --grid-ink:rgba(240,237,231,.024);
-  --page:radial-gradient(1100px 680px at 78% 8%,rgba(44,39,28,.52) 0%,transparent 62%),radial-gradient(860px 560px at 16% 86%,rgba(216,185,130,.045) 0%,transparent 64%),linear-gradient(to right,var(--grid-ink) 1px,transparent 1px),linear-gradient(to bottom,var(--grid-ink) 1px,transparent 1px),#0A0B0E}}
+  --depth:0 1px 2px rgba(0,2,12,.42),0 18px 48px -14px rgba(2,4,16,.68);
+  --depth-hi:0 2px 6px rgba(0,2,12,.52),0 26px 60px -14px rgba(2,4,16,.78);
+  --depth-sm:0 2px 8px rgba(0,2,12,.42); --glow:rgba(162,182,255,.14); --hair:rgba(196,210,255,.14);
+  --grid-ink:rgba(182,198,255,.026);
+  --page:radial-gradient(1100px 680px at 80% 8%,rgba(52,72,148,.42) 0%,transparent 62%),radial-gradient(920px 580px at 18% 24%,rgba(116,52,138,.28) 0%,transparent 62%),radial-gradient(860px 560px at 66% 86%,rgba(34,108,128,.22) 0%,transparent 64%),linear-gradient(to right,var(--grid-ink) 1px,transparent 1px),linear-gradient(to bottom,var(--grid-ink) 1px,transparent 1px),#080B18}}
 
-html{background:var(--page);background-size:auto,auto,28px 28px,28px 28px,auto;background-attachment:fixed,fixed,fixed,fixed,fixed;background-color:var(--bg);scrollbar-width:thin;scrollbar-color:var(--hair) transparent}
+html{background:var(--page);background-size:auto,auto,auto,28px 28px,28px 28px,auto;background-attachment:fixed,fixed,fixed,fixed,fixed,fixed;background-color:var(--bg);scrollbar-width:thin;scrollbar-color:var(--hair) transparent}
 body{background:transparent;font-size:15px;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;letter-spacing:.012em}
 ::selection{background:color-mix(in srgb,var(--accent) 24%,transparent)}
 *{scrollbar-width:thin;scrollbar-color:var(--hair) transparent}
 
 /* Subtle archival tactile paper/film micro-grain */
-.film-grain{position:fixed;inset:0;z-index:45;pointer-events:none;opacity:.028;background-image:radial-gradient(currentColor .55px,transparent .55px);background-size:3px 3px}
+.film-grain{position:fixed;inset:0;z-index:45;pointer-events:none;opacity:.024;background-image:radial-gradient(currentColor .55px,transparent .55px);background-size:3px 3px}
 
-/* Full-screen intro -> settles into unobstructed 3D Genomic Helix Hero Stage above workbench */
-.helix-hero{position:relative;width:100%;height:clamp(264px,36vh,364px);border-bottom:1px solid var(--hair);background:var(--bg);overflow:hidden;user-select:none;touch-action:pan-y pinch-zoom;transition:height .55s var(--ease),background .4s}
+/* Full-screen intro -> settles into Iridescent Bio-Plume & 3D DNA Helix Editorial Stage */
+.helix-hero{position:relative;width:100%;height:clamp(310px,44vh,432px);border-bottom:1px solid var(--hair);background:var(--bg);overflow:hidden;user-select:none;touch-action:pan-y pinch-zoom;transition:height .55s var(--ease),background .4s}
 .helix-hero::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
-  background:linear-gradient(90deg,color-mix(in srgb,var(--bg) 97%,transparent) 0%,color-mix(in srgb,var(--bg) 90%,transparent) 26%,color-mix(in srgb,var(--bg) 48%,transparent) 48%,transparent 74%),linear-gradient(180deg,color-mix(in srgb,var(--bg) 28%,transparent) 0%,transparent 22%,transparent 78%,color-mix(in srgb,var(--bg) 72%,transparent) 100%);
+  background:radial-gradient(920px 360px at 26% 52%,color-mix(in srgb,var(--bg) 34%,transparent) 0%,transparent 72%),linear-gradient(180deg,color-mix(in srgb,var(--bg) 16%,transparent) 0%,transparent 24%,transparent 78%,color-mix(in srgb,var(--bg) 88%,transparent) 100%);
   transition:opacity .45s var(--ease)}
 html.intro-on .helix-hero::after,.helix-hero.collapsed::after{opacity:0}
-.helix-hero.collapsed{height:auto;min-height:46px;padding-block:7px;background:color-mix(in srgb,var(--surface) 80%,var(--bg))}
+.helix-hero.collapsed{height:auto;min-height:46px;padding-block:7px;background:color-mix(in srgb,var(--surface) 84%,var(--bg))}
 .helix-hero.collapsed canvas.scene3d,.helix-hero.collapsed .hx-copy{opacity:0;pointer-events:none}
 html.intro-on .helix-hero{position:fixed;inset:0;height:100vh;z-index:190;border-bottom:0}
 html.intro-on .hx-copy,html.intro-on .hx-bar,html.intro-on .hx-hint{opacity:0;pointer-events:none}
-canvas.scene3d{position:absolute;inset:0;width:100%;height:100%;z-index:1;cursor:grab;transition:opacity .45s var(--ease)}
+canvas.scene3d{position:absolute;inset:0;width:100%;height:100%;z-index:1;cursor:crosshair;transition:opacity .45s var(--ease)}
 canvas.scene3d:active{cursor:grabbing}
-.hx-ui{position:relative;z-index:2;max-width:1180px;height:100%;margin:0 auto;padding:18px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
-.hx-copy{max-width:460px;margin-top:auto;margin-bottom:auto;padding:10px 14px 10px 0;transition:opacity .4s var(--ease)}
-.hx-kicker{font-family:var(--f-mono);font-size:10.5px;font-weight:500;letter-spacing:.24em;color:var(--accent);text-transform:uppercase;display:flex;align-items:center;gap:8px}
-.hx-kicker i{width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 20%,transparent)}
-.hx-title{font-family:var(--f-display);font-optical-sizing:auto;font-size:clamp(24px,3vw,38px);font-weight:600;letter-spacing:.10em;line-height:1.22;margin-top:9px;color:var(--ink);text-shadow:0 1px 18px color-mix(in srgb,var(--bg) 92%,transparent)}
-.hx-sub{font-size:13.5px;line-height:1.75;color:var(--muted);margin-top:8px;max-width:36ch;text-shadow:0 1px 12px color-mix(in srgb,var(--bg) 90%,transparent)}
+.hx-ui{position:relative;z-index:2;max-width:1180px;height:100%;margin:0 auto;padding:22px max(16px,env(safe-area-inset-left,0px)) 16px;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+.hx-copy{width:100%;margin-top:auto;margin-bottom:auto;padding:4px 0;transition:opacity .4s var(--ease)}
+.hx-lead-row{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.hx-lead{font-family:var(--f-editorial);font-style:italic;font-weight:400;font-size:clamp(19px,2.2vw,30px);line-height:1.18;letter-spacing:.015em;color:color-mix(in srgb,var(--ink) 86%,var(--accent))}
+.hx-lead span{display:block;padding-left:1.4em}
+.hx-kicker{font-family:var(--f-mono);font-size:10.5px;font-weight:500;letter-spacing:.24em;color:color-mix(in srgb,var(--ink) 74%,var(--accent));text-transform:uppercase;display:inline-flex;align-items:center;gap:8px;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--surface) 58%,transparent);border:1px solid color-mix(in srgb,var(--surface) 72%,var(--hair));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.hx-kicker i{width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 26%,transparent)}
+.hx-giant{font-family:var(--f-editorial);font-style:italic;font-weight:300;font-size:clamp(54px,9.6vw,136px);letter-spacing:-.028em;line-height:.88;margin:4px 0 0 -0.03em;
+  background:linear-gradient(125deg,#FFFFFF 0%,rgba(255,255,255,.94) 46%,rgba(232,238,255,.88) 78%,rgba(255,232,246,.92) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 6px 26px rgba(64,58,148,.24)) drop-shadow(0 1px 2px rgba(26,28,64,.16))}
+:root[data-theme="dark"] .hx-giant{background:linear-gradient(125deg,#FFFFFF 0%,#E2E9FF 48%,#F8DDF4 82%,#C7F4FA 100%);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 8px 34px rgba(102,148,255,.32))}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .hx-giant{background:linear-gradient(125deg,#FFFFFF 0%,#E2E9FF 48%,#F8DDF4 82%,#C7F4FA 100%);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 8px 34px rgba(102,148,255,.32))}}
+.hx-title-row{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-top:12px}
+.hx-title{font-family:var(--f-display);font-optical-sizing:auto;font-size:clamp(17px,1.8vw,22px);font-weight:600;letter-spacing:.16em;line-height:1.3;color:var(--ink);text-shadow:0 1px 16px color-mix(in srgb,var(--surface) 88%,transparent)}
+.hx-sub{font-size:13px;line-height:1.65;color:color-mix(in srgb,var(--ink) 72%,var(--muted));margin:0;max-width:44ch;text-shadow:0 1px 12px color-mix(in srgb,var(--surface) 88%,transparent)}
 .hx-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}
-.hx-hint{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.12em;color:var(--muted);transition:opacity .35s;padding:3px 8px 3px 0;border-radius:2px;background:color-mix(in srgb,var(--bg) 65%,transparent)}
+.hx-hint{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.12em;color:color-mix(in srgb,var(--ink) 74%,var(--muted));transition:opacity .35s;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--surface) 58%,transparent);border:1px solid color-mix(in srgb,var(--surface) 70%,var(--hair));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .hx-bar{display:flex;flex-wrap:wrap;align-items:center;gap:5px;pointer-events:auto;margin-left:auto}
-.hx-bar button{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;padding:5px 10px;border:1px solid var(--hair);border-radius:2px;background:var(--glass-thick);color:var(--muted);cursor:pointer;transition:color .2s,background .2s,border-color .2s,transform .15s;white-space:nowrap;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.hx-bar button:hover{color:var(--ink);border-color:var(--ink)}
+.hx-bar button{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;padding:5px 11px;border:1px solid color-mix(in srgb,var(--surface) 64%,var(--hair));border-radius:999px;background:color-mix(in srgb,var(--surface) 76%,transparent);color:var(--ink);cursor:pointer;transition:color .2s,background .2s,border-color .2s,transform .15s;white-space:nowrap;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.hx-bar button:hover{color:var(--accent-ink);background:var(--accent);border-color:var(--accent)}
 .hx-bar button:active{transform:scale(.97)}
 .hx-bar button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
 .helix-hero.collapsed .hx-ui{padding-block:0;justify-content:center}
 .helix-hero.collapsed .hx-copy{display:none}
 .helix-hero.collapsed .hx-foot{width:100%}
-.helix-hero.collapsed .hx-hint{display:block;opacity:.85;pointer-events:none;background:transparent;padding:0}
+.helix-hero.collapsed .hx-hint{display:block;opacity:.85;pointer-events:none;background:transparent;border-color:transparent;padding:0;-webkit-backdrop-filter:none;backdrop-filter:none}
 .ambient{display:none}
 @media (max-width:760px){
-  .helix-hero{height:232px}
-  .helix-hero::after{background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 82%,transparent) 0%,color-mix(in srgb,var(--bg) 70%,transparent) 52%,color-mix(in srgb,var(--bg) 86%,transparent) 100%)}
+  .helix-hero{height:256px}
   .hx-copy{padding:0}
-  .hx-sub,.hx-hint{display:none}
-  .hx-bar button{padding:4px 8px;font-size:10.5px}
+  .hx-giant{font-size:clamp(44px,13.5vw,76px)}
+  .hx-sub,.hx-hint,.hx-kicker{display:none}
+  .hx-bar button{padding:4px 9px;font-size:10.5px}
   .helix-hero.collapsed{padding-block:8px}
   .helix-hero.collapsed .hx-foot{justify-content:space-between;gap:6px 8px}
   .helix-hero.collapsed .hx-bar{margin-left:0}
@@ -706,7 +717,7 @@ html{scroll-padding-top:calc(var(--header-h, 74px) + 12px)}
       </svg>
     </div>
     <div class="intro-word"><span style="--i:0">生</span><span class="acc" style="--i:1">律</span></div>
-    <p class="intro-tag">BIORULE · BIOSTATISTICS STUDIO</p>
+    <p class="intro-tag" style="font-family:var(--f-editorial);font-style:italic;font-size:clamp(18px,2.4vw,26px);letter-spacing:.08em;text-transform:none">Biostatistics · Living Data</p>
     <div class="intro-bar"><i></i></div>
   </div>
   <div class="intro-foot"><span class="intro-skip">點一下或按任意鍵略過</span><span class="intro-pct" id="intro-pct">00</span></div>
@@ -742,20 +753,26 @@ html{scroll-padding-top:calc(var(--header-h, 74px) + 12px)}
     <div class="hdr-tools">
       <label class="teach-toggle"><input type="checkbox" id="teach-mode" checked> 教學模式</label>
       <button class="hdr-btn" id="ai-open" type="button" title="設定要使用的 AI"><i class="ai-dot" id="ai-dot"></i><span id="ai-label">我的 AI</span></button>
-      <button class="hdr-btn" id="theme-btn" type="button" aria-label="切換日間／深色模式">☾ 暗室</button>
+      <button class="hdr-btn" id="theme-btn" type="button" aria-label="切換日間／深色模式">☾ 深海</button>
     </div>
   </div>
 </header>
 
-<section class="helix-hero" id="helix-hero" aria-label="3D 基因螺旋視覺舞台">
+<section class="helix-hero" id="helix-hero" aria-label="3D 虹彩生物羽翼與基因螺旋視覺舞台">
   <div class="hx-ui">
     <div class="hx-copy">
-      <div class="hx-kicker"><i></i>BIORULE · STAT STUDIO</div>
-      <div class="hx-title">生律統計工作台</div>
-      <p class="hx-sub">雙材質 3D 基因雙螺旋雕塑舞台——直接拖曳 360° 旋轉、滑過撥動分子波紋，下方即為完整統計與生統分析工作區。</p>
+      <div class="hx-lead-row">
+        <div class="hx-lead">The rhythm<span>of living data</span></div>
+        <div class="hx-kicker"><i></i>BIORULE · BIO-PLUME × DNA HELIX</div>
+      </div>
+      <div class="hx-giant">Biostatistics</div>
+      <div class="hx-title-row">
+        <div class="hx-title">生律統計工作台</div>
+        <p class="hx-sub">虹彩生物羽絲薄膜 × 3D 雙螺旋雕塑——滑動游標撥開流光波紋、拖曳 360° 旋轉基因軸，下方即為完整統計分析工作區。</p>
+      </div>
     </div>
     <div class="hx-foot">
-      <span class="hx-hint" id="hx-hint">DRAG 360° 旋轉 ｜ HOVER 撥動波紋 ｜ CLICK 基因脈衝</span>
+      <span class="hx-hint" id="hx-hint">HOVER 撥動虹彩流光 ｜ DRAG 360° 旋轉雙螺旋 ｜ CLICK 生物脈衝</span>
       <div class="hx-bar">
         <button type="button" id="hx-uncoil" title="在 3D 雙螺旋與平行存活軸之間切換">⇄ 解旋</button>
         <button type="button" id="hx-pulse" title="釋放基因螺旋傳導脈衝波">✦ 脈衝</button>
@@ -2643,7 +2660,7 @@ function applyTheme(t) {
   const sysDark = matchMedia("(prefers-color-scheme: dark)").matches;
   const dark = t ? t === "dark" : sysDark;
   document.documentElement.dataset.theme = dark ? "dark" : "light";
-  const b = $("#theme-btn"); if (b) { b.textContent = dark ? "☀ 白瓷" : "☾ 暗室"; b.title = dark ? "切換為日間模式（東京白瓷朱紅）" : "切換為深色模式（暗室香檳金）"; }
+  const b = $("#theme-btn"); if (b) { b.textContent = dark ? "☀ 晨光" : "☾ 深海"; b.title = dark ? "切換為日間模式（晨光珠羽）" : "切換為深色模式（深海螢羽）"; }
 }
 applyTheme(ls.get("mx-theme"));
 $("#theme-btn").addEventListener("click", e => {
@@ -5639,24 +5656,24 @@ renderResults(); route();
   if (!gl) { document.documentElement.classList.add("no3d"); hero.hidden = true; return; }
 
   const PALETTE = {
-    light: { // 03 東京白瓷朱紅
-      bg: [0.925, 0.914, 0.882],
-      strandA: [0.985, 0.976, 0.948], // Pure Tokyo porcelain
-      strandB: [0.22, 0.215, 0.205],  // Sumi ink ceramic
-      rung:    [0.58, 0.56, 0.52],
-      acc:     [0.722, 0.231, 0.141], // Traditional Vermilion (#B83B24)
-      dust:    [0.48, 0.46, 0.42],
-      lineCol: [0.14, 0.135, 0.125, 0.18],
+    light: { // 晨光珠羽 (Iridescent Pearl Bio-Plume)
+      bg: [0.945, 0.941, 0.976],
+      strandA: [0.99, 0.985, 1.0],     // Translucent opalescent pearl
+      strandB: [0.36, 0.42, 0.78],     // Glacial periwinkle indigo
+      rung:    [0.72, 0.74, 0.92],     // Soft lavender silk
+      acc:     [0.86, 0.44, 0.72],     // Rose-quartz orchid focal pair
+      dust:    [0.64, 0.70, 0.96],     // Bioluminescent spores
+      lineCol: [0.38, 0.42, 0.78, 0.24],
       dark: 0.0
     },
-    dark: { // 02 暗室香檳金
-      bg: [0.043, 0.047, 0.055],
-      strandA: [0.89, 0.87, 0.83],    // Pearl silver
-      strandB: [0.23, 0.25, 0.29],    // Brushed dark titanium
-      rung:    [0.52, 0.49, 0.44],
-      acc:     [0.831, 0.706, 0.486], // Champagne gold (#D4B47C)
-      dust:    [0.64, 0.58, 0.46],
-      lineCol: [0.831, 0.706, 0.486, 0.22],
+    dark: { // 深海螢羽 (Abyssal Bioluminescence)
+      bg: [0.031, 0.043, 0.094],
+      strandA: [0.88, 0.93, 1.0],      // Bioluminescent pearl cyan
+      strandB: [0.42, 0.46, 0.86],     // Deep abyssal violet-blue
+      rung:    [0.54, 0.64, 0.92],
+      acc:     [0.92, 0.58, 0.88],     // Glowing jellyfish orchid-rose
+      dust:    [0.56, 0.84, 0.98],
+      lineCol: [0.64, 0.76, 1.0, 0.26],
       dark: 1.0
     }
   };
@@ -5750,6 +5767,136 @@ renderResults(); route();
     pIdx++;
   }
 
+  const VS_BG = `attribute vec2 aQuad; varying vec2 vUv; void main(){ vUv = aQuad * 0.5 + 0.5; gl_Position = vec4(aQuad, 0.0, 1.0); }`;
+  const FS_BG = `
+    precision highp float;
+    varying vec2 vUv;
+    uniform float uTime;
+    uniform vec2 uRes;
+    uniform float uDark;
+    uniform vec3 uTrail[14];
+    uniform vec3 uPulse;
+
+    float hash21(vec2 p){
+      p = fract(p * vec2(123.34, 456.21));
+      p += dot(p, p + 45.32);
+      return fract(p.x * p.y);
+    }
+    float vnoise(vec2 p){
+      vec2 i = floor(p), f = fract(p);
+      f = f * f * (3.0 - 2.0 * f);
+      float a = hash21(i), b = hash21(i + vec2(1.0, 0.0));
+      float c = hash21(i + vec2(0.0, 1.0)), d = hash21(i + vec2(1.0, 1.0));
+      return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+    }
+    float fbm(vec2 p){
+      float v = 0.0, a = 0.52;
+      mat2 rot = mat2(0.80, -0.60, 0.60, 0.80);
+      for (int i = 0; i < 4; i++) {
+        v += a * vnoise(p);
+        p = rot * p * 2.04 + vec2(1.7, 9.2);
+        a *= 0.5;
+      }
+      return v;
+    }
+    vec3 iridPalette(float t, float dark){
+      if (dark > 0.5) {
+        vec3 a = vec3(0.18, 0.26, 0.56);
+        vec3 b = vec3(0.32, 0.30, 0.42);
+        vec3 c = vec3(1.0, 0.9, 1.0);
+        vec3 d = vec3(0.55, 0.18, 0.82);
+        return a + b * cos(6.28318 * (c * t + d));
+      }
+      vec3 sky = vec3(0.54, 0.68, 0.98);
+      vec3 lav = vec3(0.76, 0.64, 0.97);
+      vec3 rose = vec3(0.97, 0.76, 0.88);
+      vec3 aqua = vec3(0.66, 0.92, 0.94);
+      float k = fract(t);
+      if (k < 0.33) return mix(sky, lav, k * 3.0);
+      if (k < 0.66) return mix(lav, rose, (k - 0.33) * 3.0);
+      return mix(rose, aqua, (k - 0.66) * 3.0);
+    }
+    void main(){
+      float asp = uRes.x / max(1.0, uRes.y);
+      vec2 uv = vUv;
+      vec2 p = (uv - 0.5) * vec2(asp, 1.0);
+
+      // Tactile cursor iridescent fluid trail & filament warp
+      vec2 warp = vec2(0.0);
+      float trailGlow = 0.0;
+      float trailHue = 0.0;
+      for (int i = 0; i < 14; i++) {
+        vec3 tr = uTrail[i];
+        if (tr.z > 0.004) {
+          vec2 tp = (tr.xy - 0.5) * vec2(asp, 1.0);
+          vec2 d = p - tp;
+          float dist2 = dot(d, d);
+          float w = exp(-dist2 * 18.0) * tr.z;
+          float swirl = exp(-dist2 * 7.5) * tr.z;
+          warp += d * swirl * 0.22 + vec2(-d.y, d.x) * swirl * 0.09;
+          trailGlow += w;
+          trailHue += w * (float(i) * 0.075);
+        }
+      }
+
+      // Click bioluminescent refraction ripple
+      float pulseGlow = 0.0;
+      if (uPulse.z < 2.2) {
+        vec2 pp = (uPulse.xy - 0.5) * vec2(asp, 1.0);
+        float pr = length(p - pp);
+        float rd = (pr - uPulse.z * 0.68) * 14.0;
+        float ring = exp(-rd * rd) * exp(-uPulse.z * 1.35);
+        warp += normalize(p - pp + vec2(1e-4, 0.0)) * ring * 0.055;
+        pulseGlow = ring;
+      }
+
+      vec2 q = p + warp;
+      float t = uTime * 0.16;
+
+      // Sweeping bio-feather rachis & organic cellular veil filaments
+      float f1 = fbm(q * 2.1 + vec2(t, -t * 0.6));
+      float f2 = fbm(q * 3.6 + vec2(f1 * 1.6 - t * 0.4, f1 * 1.2 + t * 0.5));
+      float rachisY = 0.14 * sin(q.x * 1.55 - 0.3 + t * 0.7) + q.x * 0.22 - 0.04;
+      float ds = q.y - rachisY;
+      float plumeEnv = exp(-abs(ds) * 2.35) * (1.0 - smoothstep(0.0, 1.35, abs(q.x - 0.08)));
+
+      // Delicate diagonal feather barbs / bioluminescent membrane cilia
+      float barbCoord = q.x * 24.0 - abs(ds) * 34.0 + f2 * 7.5 + sin(q.y * 5.0 - t) * 1.4;
+      float barbs = 0.5 + 0.5 * sin(barbCoord);
+      barbs = pow(max(0.0001, barbs), 2.2) * plumeEnv;
+
+      // Secondary translucent cellular caustics
+      float veil = smoothstep(0.24, 0.84, f2) * (0.48 + 0.52 * plumeEnv);
+      float rachisGlow = exp(-abs(ds) * 26.0) * (1.0 - smoothstep(0.1, 1.1, abs(q.x - 0.05))) * (0.65 + 0.35 * sin(q.x * 8.0 - uTime * 1.1));
+
+      // Base iridescent silk sky / abyssal bioluminescent field
+      float hue = 0.18 * q.x + 0.32 * q.y + f1 * 0.68 + f2 * 0.36 + uTime * 0.025;
+      vec3 irid = iridPalette(hue, uDark);
+      vec3 irid2 = iridPalette(hue + 0.34, uDark);
+
+      vec3 col;
+      if (uDark < 0.5) {
+        vec3 baseSky = mix(vec3(0.68, 0.78, 0.99), vec3(0.95, 0.86, 0.96), smoothstep(-0.6, 0.7, q.y + q.x * 0.35 + f1 * 0.35));
+        baseSky = mix(baseSky, vec3(0.94, 0.93, 0.98), (1.0 - smoothstep(-0.48, 0.32, q.y)) * 0.52);
+        col = mix(baseSky, irid, veil * 0.72);
+        col = mix(col, vec3(1.0, 0.98, 1.0), barbs * 0.42);
+        col += vec3(0.98, 0.94, 1.0) * rachisGlow * 0.38;
+        // Tactile pearlescent fluid shimmer on mouse hover
+        vec3 cursorTint = iridPalette(hue + 0.48 + trailHue, 0.0);
+        col = mix(col, mix(cursorTint, vec3(1.0, 0.96, 0.99), 0.58), clamp(trailGlow * 0.72, 0.0, 0.82));
+        col += vec3(1.0, 0.96, 1.0) * pulseGlow * 0.35;
+      } else {
+        vec3 abyss = mix(vec3(0.032, 0.044, 0.105), vec3(0.08, 0.055, 0.165), smoothstep(-0.5, 0.6, q.y + f1 * 0.4));
+        col = mix(abyss, irid, veil * 0.68);
+        col += irid2 * barbs * 0.42;
+        col += vec3(0.66, 0.88, 1.0) * rachisGlow * 0.46;
+        vec3 cursorTint = iridPalette(hue + 0.45 + trailHue, 1.0) + vec3(0.28, 0.24, 0.34);
+        col += cursorTint * clamp(trailGlow * 0.68, 0.0, 0.95);
+        col += vec3(0.76, 0.88, 1.0) * pulseGlow * 0.48;
+      }
+      gl_FragColor = vec4(col, 1.0);
+    }
+  `;
   const VS_PTS = `
     attribute vec3 aPos; attribute float aRole; attribute float aSize;
     uniform mat4 uMVP; uniform float uScale; uniform float uMaxPt;
@@ -5774,25 +5921,27 @@ renderResults(); route();
       vec2 p = gl_PointCoord * 2.0 - 1.0; p.y = -p.y;
       float r2 = dot(p, p); if (r2 > 1.0) discard;
       if (vRole > 3.5) {
-        float soft = smoothstep(1.0, 0.25, r2);
-        gl_FragColor = vec4(mix(uDust, uBg, 0.38 + vDepth * 0.42), soft * 0.38 * uAlpha);
+        float soft = 1.0 - smoothstep(0.18, 1.0, r2);
+        gl_FragColor = vec4(mix(uDust, vec3(1.0, 0.98, 1.0), 0.35), soft * 0.44 * uAlpha);
         return;
       }
       float z = sqrt(1.0 - r2);
       vec3 N = normalize(vec3(p.x, p.y, z));
       vec3 L = normalize(uLight);
       vec3 L2 = normalize(vec3(-0.65, -0.5, 0.35));
-      vec3 alb = uA; float metal = 0.12;
-      if (vRole > 2.5) { alb = uAcc; metal = uDark > 0.5 ? 0.55 : 0.22; }
-      else if (vRole > 1.5) { alb = uRung; metal = 0.26; }
-      else if (vRole > 0.5) { alb = uB; metal = uDark > 0.5 ? 0.35 : 0.10; }
-      float diff = max(dot(N, L), 0.0) * 0.88 + max(dot(N, L2), 0.0) * 0.22;
-      float spec = pow(max(dot(N, normalize(L + vec3(0.0, 0.0, 1.0))), 0.0), 38.0) * mix(0.42, 0.90, metal);
-      float rim  = pow(1.0 - max(N.z, 0.0), 3.0) * (uDark > 0.5 ? 0.34 : 0.18);
-      float ao   = mix(0.72, 1.0, z) * clamp(0.78 + vW.y * 0.20, 0.68, 1.08);
-      vec3 col = alb * (0.34 + diff) * ao + vec3(1.0, 0.99, 0.96) * spec + alb * rim;
-      col = mix(col, uBg, vDepth * 0.46);
-      gl_FragColor = vec4(col, uAlpha);
+      vec3 alb = uA; float metal = 0.24;
+      if (vRole > 2.5) { alb = uAcc; metal = 0.48; }
+      else if (vRole > 1.5) { alb = uRung; metal = 0.32; }
+      else if (vRole > 0.5) { alb = uB; metal = 0.30; }
+      float diff = max(dot(N, L), 0.0) * 0.85 + max(dot(N, L2), 0.0) * 0.28;
+      float spec = pow(max(dot(N, normalize(L + vec3(0.0, 0.0, 1.0))), 0.0), 34.0) * mix(0.55, 0.96, metal);
+      float rim  = pow(1.0 - max(N.z, 0.0), 2.6) * (uDark > 0.5 ? 0.52 : 0.36);
+      float ao   = mix(0.76, 1.0, z) * clamp(0.82 + vW.y * 0.18, 0.72, 1.08);
+      vec3 iridRim = mix(vec3(0.72, 0.84, 1.0), vec3(1.0, 0.78, 0.94), 0.5 + 0.5 * sin(vW.x * 1.4 + N.x * 2.5));
+      vec3 col = alb * (0.38 + diff) * ao + vec3(1.0, 0.99, 1.0) * spec + iridRim * rim;
+      col = mix(col, uBg, vDepth * 0.34);
+      float edgeSoft = 1.0 - smoothstep(0.82, 1.0, r2);
+      gl_FragColor = vec4(col, edgeSoft * 0.86 * uAlpha);
     }
   `;
   const VS_LINE = `attribute vec3 aPos; uniform mat4 uMVP; void main(){ gl_Position = uMVP * vec4(aPos, 1.0); }`;
@@ -5802,14 +5951,23 @@ renderResults(); route();
     const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
     const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p); return p;
   };
-  let progPts, progLine, maxPt = 32, bufPos, bufRole, bufSize, bufLine, locP = {}, locL = {};
+  const QUAD_VERTS = new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]);
+  const TRAIL_N = 14;
+  const trailPts = Array.from({ length: TRAIL_N }, () => ({ x: 0.5, y: 0.5, v: 0 }));
+  const trailFlat = new Float32Array(TRAIL_N * 3);
+  let trailHead = 0, lastTrailX = -9, lastTrailY = -9, pulseUvX = 0.5, pulseUvY = 0.5;
+  let progBg, progPts, progLine, maxPt = 32, bufQuad, bufPos, bufRole, bufSize, bufLine, locBg = {}, locP = {}, locL = {};
   function initGL() {
+    progBg = mk(VS_BG, FS_BG);
     progPts = mk(VS_PTS, FS_PTS); progLine = mk(VS_LINE, FS_LINE);
     const ptR = gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE);
     maxPt = Math.min(44, ptR ? ptR[1] : 32);
+    bufQuad = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufQuad); gl.bufferData(gl.ARRAY_BUFFER, QUAD_VERTS, gl.STATIC_DRAW);
     bufPos = gl.createBuffer(); bufRole = gl.createBuffer(); bufSize = gl.createBuffer(); bufLine = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, bufRole); gl.bufferData(gl.ARRAY_BUFFER, roles, gl.STATIC_DRAW);
     gl.bindBuffer(gl.ARRAY_BUFFER, bufSize); gl.bufferData(gl.ARRAY_BUFFER, sizes, gl.STATIC_DRAW);
+    locBg = { aQuad: gl.getAttribLocation(progBg, "aQuad"), uTime: gl.getUniformLocation(progBg, "uTime"), uRes: gl.getUniformLocation(progBg, "uRes"), uDark: gl.getUniformLocation(progBg, "uDark"), uTrail: gl.getUniformLocation(progBg, "uTrail"), uPulse: gl.getUniformLocation(progBg, "uPulse") };
     locP = {}; locL = {};
     ["aPos","aRole","aSize"].forEach(k => locP[k] = gl.getAttribLocation(progPts, k));
     ["uMVP","uScale","uMaxPt","uA","uB","uRung","uAcc","uDust","uBg","uLight","uDark","uAlpha"].forEach(k => locP[k] = gl.getUniformLocation(progPts, k));
@@ -5894,8 +6052,15 @@ renderResults(); route();
     const r = hero.getBoundingClientRect();
     if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
       ptr.inside = true;
-      ptr.tx = ((e.clientX - r.left) / Math.max(1, r.width)) * 2 - 1;
-      ptr.ty = -(((e.clientY - r.top) / Math.max(1, r.height)) * 2 - 1);
+      const ux = (e.clientX - r.left) / Math.max(1, r.width);
+      const uy = 1.0 - (e.clientY - r.top) / Math.max(1, r.height);
+      ptr.tx = ux * 2 - 1;
+      ptr.ty = uy * 2 - 1;
+      if (Math.hypot(ux - lastTrailX, uy - lastTrailY) > 0.012) {
+        trailPts[trailHead].x = ux; trailPts[trailHead].y = uy; trailPts[trailHead].v = 1.0;
+        trailHead = (trailHead + 1) % TRAIL_N;
+        lastTrailX = ux; lastTrailY = uy;
+      }
     } else ptr.inside = false;
     if (ptr.dragging) {
       const dx = e.clientX - ptr.lx, dy = e.clientY - ptr.ly;
@@ -5906,7 +6071,7 @@ renderResults(); route();
     }
   }, { passive: true });
   addEventListener("pointerup", () => {
-    if (ptr.dragging && ptr.moved < 8) { pulseT = performance.now(); pulseOriginX = ptr.tx * (HELIX_LEN * 0.45); startLoop(); }
+    if (ptr.dragging && ptr.moved < 8) { pulseT = performance.now(); pulseOriginX = ptr.tx * (HELIX_LEN * 0.45); pulseUvX = ptr.tx * 0.5 + 0.5; pulseUvY = ptr.ty * 0.5 + 0.5; startLoop(); }
     ptr.dragging = false;
   });
   addEventListener("pointercancel", () => { ptr.dragging = false; });
@@ -5924,13 +6089,13 @@ renderResults(); route();
     if (uncoiled) { cam.tyaw = 0; cam.tpitch = 0.08; }
     startLoop();
   });
-  if (btnPulse) btnPulse.addEventListener("click", () => { pulseT = performance.now(); pulseOriginX = -HELIX_LEN * 0.5; startLoop(); });
+  if (btnPulse) btnPulse.addEventListener("click", () => { pulseT = performance.now(); pulseOriginX = -HELIX_LEN * 0.5; pulseUvX = 0.5; pulseUvY = 0.5; startLoop(); });
   if (btnCollapse) btnCollapse.addEventListener("click", () => {
     collapsed = !collapsed;
     hero.classList.toggle("collapsed", collapsed);
     btnCollapse.setAttribute("aria-expanded", String(!collapsed));
     btnCollapse.textContent = collapsed ? "▾ 展開 3D" : "▴ 收合";
-    if (hintEl) hintEl.textContent = collapsed ? "3D 基因螺旋舞台已收合" : "DRAG 360° 旋轉 ｜ HOVER 撥動波紋 ｜ CLICK 基因脈衝";
+    if (hintEl) hintEl.textContent = collapsed ? "虹彩生物羽翼與 3D 雙螺旋舞台已收合" : "HOVER 撥動虹彩流光 ｜ DRAG 360° 旋轉雙螺旋 ｜ CLICK 生物脈衝";
     if (collapsed) stopLoop();
     else { size(); startLoop(); setTimeout(size, 260); setTimeout(size, 580); }
   });
@@ -5967,8 +6132,8 @@ renderResults(); route();
     uncoilMix += ((uncoiled ? 1 : 0) - uncoilMix) * lerp(0.065);
 
     if (!ptr.dragging && !uncoiled) cam.tyaw += 0.0018 * s60;
-    const targetDist = inIntro ? 4.9 : (W < 760 ? 6.4 : 4.95);
-    const targetLookX = (!inIntro && W > 820) ? -1.42 : ((!inIntro && W > 600) ? -0.72 : 0.0);
+    const targetDist = inIntro ? 4.9 : (W < 760 ? 6.4 : 5.05);
+    const targetLookX = (!inIntro && W > 820) ? -0.85 : ((!inIntro && W > 600) ? -0.45 : 0.0);
 
     cam.yaw += (cam.tyaw + (ptr.dragging ? 0 : ptr.x * 0.16) - cam.yaw) * lerp(0.055);
     cam.pitch += (cam.tpitch + (ptr.dragging ? 0 : ptr.y * 0.12) - cam.pitch) * lerp(0.055);
@@ -6030,9 +6195,36 @@ renderResults(); route();
     }
 
     const T = isDark ? PALETTE.dark : PALETTE.light;
+    const decay = Math.pow(0.935, s60);
+    for (let i = 0; i < TRAIL_N; i++) {
+      const tr = trailPts[i];
+      tr.v = tr.v > 0.002 ? tr.v * decay : 0;
+      trailFlat[i * 3] = tr.x; trailFlat[i * 3 + 1] = tr.y; trailFlat[i * 3 + 2] = tr.v;
+    }
+
     gl.clearColor(T.bg[0], T.bg[1], T.bg[2], 1.0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
+    // 1) Iridescent Bio-Plume / Cellular-Membrane Fluid Shader backdrop
+    gl.disable(gl.DEPTH_TEST);
+    gl.depthMask(false);
+    if (locP.aRole >= 0) gl.disableVertexAttribArray(locP.aRole);
+    if (locP.aSize >= 0) gl.disableVertexAttribArray(locP.aSize);
+    gl.useProgram(progBg);
+    gl.uniform1f(locBg.uTime, t);
+    gl.uniform2f(locBg.uRes, W, H);
+    gl.uniform1f(locBg.uDark, T.dark);
+    gl.uniform3fv(locBg.uTrail, trailFlat);
+    gl.uniform3f(locBg.uPulse, pulseUvX, pulseUvY, Math.min(9.9, Math.max(0, pulseAge)));
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufQuad);
+    gl.enableVertexAttribArray(locBg.aQuad);
+    gl.vertexAttribPointer(locBg.aQuad, 2, gl.FLOAT, false, 0, 0);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    if (locBg.aQuad >= 0) gl.disableVertexAttribArray(locBg.aQuad);
+
+    // 2) 3D DNA Double Helix & Bioluminescent Spores floating above the bio-plume
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthMask(true);
     const eye = [
       cam.lookX + Math.sin(cam.yaw)*Math.cos(cam.pitch)*cam.dist,
       Math.sin(cam.pitch)*cam.dist,
@@ -6049,6 +6241,7 @@ renderResults(); route();
     gl.enableVertexAttribArray(locL.aPos);
     gl.vertexAttribPointer(locL.aPos, 3, gl.FLOAT, false, 0, 0);
     gl.drawArrays(gl.LINES, 0, RUNGS * 2);
+    if (locL.aPos >= 0) gl.disableVertexAttribArray(locL.aPos);
 
     gl.useProgram(progPts);
     gl.uniformMatrix4fv(locP.uMVP, false, mvp);
