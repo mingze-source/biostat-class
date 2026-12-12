@@ -602,24 +602,36 @@ main{position:relative;padding-block:34px 96px}
 
 /* Harmonized 00:08 vivid pastel plume slow fade-out over <main> on tab switches (top 3D particle morph stays 100% unobstructed!) */
 .main-mist{position:absolute;inset:-8px -24px 0;min-height:66vh;z-index:15;pointer-events:none;opacity:0;border-radius:var(--r-lg);overflow:hidden;will-change:opacity,transform;
+  display:flex;align-items:flex-start;justify-content:center;padding-top:clamp(54px,12vh,120px);
   -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 76%,transparent 100%);mask-image:linear-gradient(180deg,#000 0%,#000 76%,transparent 100%)}
 .main-mist::before,.main-mist::after{content:"";position:absolute;inset:-8%}
-.main-mist::before{background:var(--hero-art,none) center top/cover no-repeat;filter:blur(18px) saturate(1.26) contrast(1.05);opacity:.92}
-.main-mist::after{background:radial-gradient(64% 52% at 22% 20%,rgba(255,172,226,.54),transparent 68%),
-  radial-gradient(62% 50% at 78% 24%,rgba(148,186,255,.56),transparent 68%),
-  linear-gradient(180deg,rgba(218,210,252,.42) 0%,rgba(238,224,250,.28) 55%,transparent 100%)}
-:root[data-theme="dark"] .main-mist::after{background:radial-gradient(64% 52% at 22% 20%,rgba(166,94,248,.58),transparent 68%),
-  radial-gradient(62% 50% at 78% 24%,rgba(68,184,246,.52),transparent 68%),
-  linear-gradient(180deg,rgba(12,16,42,.52) 0%,rgba(10,14,34,.36) 55%,transparent 100%)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .main-mist::after{background:radial-gradient(64% 52% at 22% 20%,rgba(166,94,248,.58),transparent 68%),
-  radial-gradient(62% 50% at 78% 24%,rgba(68,184,246,.52),transparent 68%),
-  linear-gradient(180deg,rgba(12,16,42,.52) 0%,rgba(10,14,34,.36) 55%,transparent 100%)}}
+.main-mist::before{background:var(--hero-art,none) center top/cover no-repeat;filter:blur(16px) saturate(1.28) contrast(1.05);opacity:.94}
+.main-mist::after{background:radial-gradient(64% 52% at 22% 20%,var(--mm-a,rgba(255,172,226,.58)),transparent 68%),
+  radial-gradient(62% 50% at 78% 24%,var(--mm-b,rgba(148,186,255,.60)),transparent 68%),
+  linear-gradient(180deg,rgba(218,210,252,.44) 0%,rgba(238,224,250,.28) 55%,transparent 100%)}
+:root[data-theme="dark"] .main-mist::after{background:radial-gradient(64% 52% at 22% 20%,var(--mm-a,rgba(166,94,248,.60)),transparent 68%),
+  radial-gradient(62% 50% at 78% 24%,var(--mm-b,rgba(68,184,246,.54)),transparent 68%),
+  linear-gradient(180deg,rgba(12,16,42,.54) 0%,rgba(10,14,34,.36) 55%,transparent 100%)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .main-mist::after{background:radial-gradient(64% 52% at 22% 20%,var(--mm-a,rgba(166,94,248,.60)),transparent 68%),
+  radial-gradient(62% 50% at 78% 24%,var(--mm-b,rgba(68,184,246,.54)),transparent 68%),
+  linear-gradient(180deg,rgba(12,16,42,.54) 0%,rgba(10,14,34,.36) 55%,transparent 100%)}}
+.main-mist .mm-lbl{position:relative;z-index:2;font-family:var(--f-editorial);font-style:italic;font-weight:300;
+  font-size:clamp(32px,4.8vw,64px);letter-spacing:.03em;color:#FFFFFF;text-align:center;padding:0 20px;
+  text-shadow:0 8px 30px rgba(58,48,136,.36),0 2px 8px rgba(32,26,88,.22)}
 .main-mist.dissolve{animation:mist-dissolve 1.68s cubic-bezier(.22,.61,.36,1) forwards}
+.main-mist.dissolve .mm-lbl{animation:mm-word 1.68s cubic-bezier(.22,.61,.36,1) forwards}
 @keyframes mist-dissolve{
   0%{opacity:0;transform:scale(1.01)}
   15%{opacity:1;transform:scale(1)}
   38%{opacity:.98;transform:scale(1.01)}
   100%{opacity:0;transform:scale(1.05)}
+}
+@keyframes mm-word{
+  0%{opacity:0;transform:translateY(14px) scale(.96)}
+  18%{opacity:1;transform:translateY(0) scale(1)}
+  44%{opacity:1;transform:translateY(0) scale(1)}
+  82%{opacity:0;transform:translateY(-14px) scale(1.03)}
+  100%{opacity:0;transform:translateY(-16px) scale(1.04)}
 }
 
 .view-veil{position:fixed;left:0;right:0;top:var(--header-h,52px);height:0;z-index:140;pointer-events:none;opacity:0}
@@ -905,7 +917,7 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{tr
 </dialog>
 
 <main class="wrap">
-<div class="main-mist" id="main-mist" aria-hidden="true"></div>
+<div class="main-mist" id="main-mist" aria-hidden="true"><span class="mm-lbl" id="mm-lbl"></span></div>
 
 <!-- ===================== DATA ===================== -->
 <section data-view="data" hidden>
@@ -5735,6 +5747,16 @@ function swapHeroCopy(v, immediate) {
 }
 const currentView = () => { const h = location.hash.slice(1); return VIEWS.includes(h) ? h : (S.vars.length ? "analyze" : "data"); };
 let LAST_VIEW = "";
+const VIEW_MIST = {
+  data:    ["rgba(255,172,226,.62)", "rgba(148,186,255,.64)"],
+  advisor: ["rgba(182,146,255,.64)", "rgba(126,216,255,.60)"],
+  analyze: ["rgba(246,158,218,.62)", "rgba(138,166,255,.64)"],
+  bio:     ["rgba(130,234,226,.58)", "rgba(156,178,255,.62)"],
+  power:   ["rgba(255,186,204,.62)", "rgba(184,162,255,.62)"],
+  guide:   ["rgba(170,196,255,.62)", "rgba(232,174,252,.60)"],
+  log:     ["rgba(164,212,255,.60)", "rgba(196,166,255,.62)"],
+  team:    ["rgba(248,176,226,.60)", "rgba(152,208,255,.62)"]
+};
 function route() {
   const v = currentView(), switched = LAST_VIEW && LAST_VIEW !== v;
   LAST_VIEW = v;
@@ -5752,10 +5774,16 @@ function route() {
   window.scrollTo(0, 0);
   moveNavInd(); enterView(v);
   if (switched) {
-    const veil = $("#view-veil"), lbl = $("#view-veil-lbl"), mist = $("#main-mist");
+    const veil = $("#view-veil"), lbl = $("#view-veil-lbl"), mist = $("#main-mist"), mLbl = $("#mm-lbl");
     if (lbl) lbl.textContent = VIEW_TITLES[v] || "";
+    if (mLbl) mLbl.textContent = VIEW_TITLES[v] || "";
     if (veil) { veil.classList.remove("sweep"); void veil.offsetWidth; veil.classList.add("sweep"); }
-    if (mist) { mist.classList.remove("dissolve"); void mist.offsetWidth; mist.classList.add("dissolve"); }
+    if (mist) {
+      const pair = VIEW_MIST[v] || VIEW_MIST.data;
+      mist.style.setProperty("--mm-a", pair[0]);
+      mist.style.setProperty("--mm-b", pair[1]);
+      mist.classList.remove("dissolve"); void mist.offsetWidth; mist.classList.add("dissolve");
+    }
     swapHeroCopy(v, false);
     if (window.__mxHelix && window.__mxHelix.morph) window.__mxHelix.morph(v);
   }
@@ -6823,9 +6851,11 @@ renderResults(); route();
         if (settled) return; settled = true;
         root.classList.remove("intro-on");
         if (el && el.parentNode) el.remove();
+        if (curV && curV !== "data" && typeof swapHeroCopy === "function") swapHeroCopy(curV, true);
         if (window.__mxHelix) {
           if (window.__mxHelix.resize) { window.__mxHelix.resize(); requestAnimationFrame(window.__mxHelix.resize); }
-          if (window.__mxHelix.brushSweep) window.__mxHelix.brushSweep();
+          if (window.__mxHelix.morph && curV && curV !== "analyze" && curV !== "data") window.__mxHelix.morph(curV);
+          else if (window.__mxHelix.brushSweep) window.__mxHelix.brushSweep();
         }
       };
       const revealNow = () => {
