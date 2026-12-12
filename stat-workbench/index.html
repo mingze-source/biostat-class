@@ -354,7 +354,7 @@ body{background:transparent;font-size:15px;-webkit-font-smoothing:antialiased;-m
 .film-grain{position:fixed;inset:0;z-index:45;pointer-events:none;opacity:.024;background-image:radial-gradient(currentColor .55px,transparent .55px);background-size:3px 3px}
 
 /* Full-screen intro -> settles into Luxury Iridescent Bio-Plume Editorial Stage */
-.helix-hero{position:relative;width:100%;height:auto;min-height:clamp(360px,50vh,520px);display:flex;flex-direction:column;border-bottom:1px solid var(--hair);background:var(--bg);overflow:hidden;user-select:none;touch-action:pan-y pinch-zoom;transition:min-height .55s var(--ease),background .4s}
+.helix-hero{position:relative;width:100%;height:auto;min-height:clamp(310px,42vh,430px);display:flex;flex-direction:column;border-bottom:1px solid var(--hair);background:var(--bg);overflow:hidden;user-select:none;touch-action:pan-y pinch-zoom;transition:min-height .55s var(--ease),background .4s}
 .helix-hero::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
   background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 10%,transparent) 0%,transparent 22%,transparent 76%,color-mix(in srgb,var(--bg) 82%,transparent) 100%);
   transition:opacity .45s var(--ease)}
@@ -365,16 +365,16 @@ html.intro-on .helix-hero{position:fixed;inset:0;height:100vh;min-height:100vh;z
 html.intro-on .hx-copy,html.intro-on .hx-bar,html.intro-on .hx-hint{opacity:0;pointer-events:none}
 canvas.scene3d{position:absolute;inset:0;width:100%;height:100%;z-index:1;cursor:crosshair;transition:opacity .45s var(--ease)}
 canvas.scene3d:active{cursor:grabbing}
-.hx-ui{position:relative;z-index:2;flex:1 0 auto;width:100%;max-width:1180px;margin:0 auto;padding:26px max(20px,env(safe-area-inset-left,0px)) 20px;display:flex;flex-direction:column;justify-content:space-between;gap:20px;pointer-events:none}
-.hx-copy{width:100%;margin-top:auto;margin-bottom:auto;padding:8px 0;transition:opacity .4s var(--ease)}
+.hx-ui{position:relative;z-index:2;flex:1 0 auto;width:100%;max-width:1180px;margin:0 auto;padding:26px max(20px,env(safe-area-inset-left,0px)) 18px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;pointer-events:none}
+.hx-copy{width:100%;margin-top:auto;margin-bottom:auto;padding:4px 0;transition:opacity .4s var(--ease)}
 .hx-lead-row{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.hx-lead{font-family:var(--f-editorial);font-style:italic;font-weight:400;font-size:clamp(20px,2.3vw,32px);line-height:1.18;letter-spacing:.012em;color:color-mix(in srgb,var(--ink) 88%,var(--accent));text-shadow:0 2px 18px color-mix(in srgb,var(--surface) 75%,transparent)}
+.hx-lead{font-family:var(--f-editorial);font-style:italic;font-weight:400;font-size:clamp(17px,1.9vw,26px);line-height:1.18;letter-spacing:.012em;color:color-mix(in srgb,var(--ink) 88%,var(--accent));text-shadow:0 2px 18px color-mix(in srgb,var(--surface) 75%,transparent)}
 :root[data-theme="dark"] .hx-lead{color:rgba(240,244,255,.88);text-shadow:0 2px 22px rgba(6,10,24,.7)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .hx-lead{color:rgba(240,244,255,.88);text-shadow:0 2px 22px rgba(6,10,24,.7)}}
 .hx-lead span{display:block;padding-left:1.5em}
 .hx-kicker{font-family:var(--f-mono);font-size:10.5px;font-weight:500;letter-spacing:.22em;color:color-mix(in srgb,var(--ink) 78%,var(--accent));text-transform:uppercase;display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;background:color-mix(in srgb,var(--surface) 54%,transparent);border:1px solid color-mix(in srgb,var(--surface) 75%,var(--hair));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .hx-kicker i{width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 26%,transparent)}
-.hx-giant{font-family:var(--f-editorial);font-style:italic;font-weight:300;font-size:clamp(56px,9.6vw,140px);letter-spacing:-.026em;line-height:.92;margin:8px 0 0 -0.03em;
+.hx-giant{font-family:var(--f-editorial);font-style:italic;font-weight:300;font-size:clamp(48px,8.2vw,122px);letter-spacing:-.026em;line-height:.94;margin:4px 0 0 -0.025em;
   background:linear-gradient(125deg,#FFFFFF 0%,rgba(255,255,255,.97) 52%,rgba(238,242,255,.92) 82%,rgba(255,238,248,.96) 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 8px 28px rgba(48,46,120,.26)) drop-shadow(0 1px 3px rgba(24,26,64,.16))}
@@ -548,14 +548,25 @@ nav.tabs a[aria-current="page"] .step{opacity:1;color:var(--accent)}
 
 /* ---------- motion & particle-reassembly page transitions ---------- */
 main{padding-block:34px 96px}
-.view-veil{position:fixed;inset:0;z-index:42;pointer-events:none;opacity:0;
-  background:radial-gradient(900px 520px at 50% 30%,color-mix(in srgb,var(--accent-2) 22%,transparent),transparent 70%),linear-gradient(115deg,color-mix(in srgb,var(--surface) 42%,transparent),color-mix(in srgb,var(--accent-soft) 55%,transparent),color-mix(in srgb,var(--surface) 38%,transparent));
-  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.view-veil.sweep{animation:veil-sweep .58s var(--ease) both}
+.view-veil{position:fixed;inset:0;z-index:140;pointer-events:none;opacity:0;display:grid;place-items:center;
+  background:radial-gradient(900px 520px at 30% 35%,rgba(248,200,232,.72),transparent 65%),radial-gradient(900px 560px at 76% 65%,rgba(164,196,255,.72),transparent 68%),color-mix(in srgb,var(--surface) 86%,transparent);
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+:root[data-theme="dark"] .view-veil{background:radial-gradient(900px 520px at 30% 35%,rgba(130,86,214,.42),transparent 65%),radial-gradient(900px 560px at 76% 65%,rgba(66,164,224,.36),transparent 68%),rgba(8,11,24,.88)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .view-veil{background:radial-gradient(900px 520px at 30% 35%,rgba(130,86,214,.42),transparent 65%),radial-gradient(900px 560px at 76% 65%,rgba(66,164,224,.36),transparent 68%),rgba(8,11,24,.88)}}
+.view-veil span{font-family:var(--f-editorial);font-style:italic;font-weight:300;font-size:clamp(34px,5.2vw,68px);letter-spacing:.04em;color:var(--ink);opacity:0;transform:translateY(14px) scale(.96)}
+.view-veil.sweep{animation:veil-sweep .72s var(--ease) both}
+.view-veil.sweep span{animation:veil-word .72s var(--ease) both}
 @keyframes veil-sweep{
   0%{opacity:0;clip-path:inset(0 100% 0 0)}
-  38%{opacity:.82;clip-path:inset(0 0 0 0)}
+  34%{opacity:1;clip-path:inset(0 0 0 0)}
+  62%{opacity:1;clip-path:inset(0 0 0 0)}
   100%{opacity:0;clip-path:inset(0 0 0 100%)}
+}
+@keyframes veil-word{
+  0%{opacity:0;transform:translateY(18px) scale(.95)}
+  36%{opacity:.92;transform:translateY(0) scale(1)}
+  64%{opacity:.92;transform:translateY(0) scale(1)}
+  100%{opacity:0;transform:translateY(-14px) scale(1.03)}
 }
 [data-view].enter > *{animation:crystallize .72s var(--ease) both}
 [data-view].enter > *:nth-child(2){animation-delay:.07s}
@@ -564,7 +575,7 @@ main{padding-block:34px 96px}
 [data-view].enter > *:nth-child(n+5){animation-delay:.25s}
 [data-view].enter .cols > *:nth-child(2){animation:crystallize .76s .11s var(--ease) both}
 @keyframes crystallize{
-  from{opacity:0;transform:translateY(22px) scale(.986);filter:blur(7px)}
+  from{opacity:0;transform:translateY(26px) scale(.985);filter:blur(9px)}
   to{opacity:1;transform:none;filter:blur(0)}
 }
 @keyframes rise{from{opacity:0;transform:translateY(16px)}}
@@ -710,7 +721,7 @@ html{scroll-padding-top:calc(var(--header-h, 74px) + 12px)}
 }
 </style></head><body>
 <div class="film-grain" aria-hidden="true"></div>
-<div class="view-veil" id="view-veil" aria-hidden="true"></div>
+<div class="view-veil" id="view-veil" aria-hidden="true"><span id="view-veil-lbl"></span></div>
 <div class="ambient" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="intro" id="intro" aria-hidden="true">
   <div class="intro-top"><span>BIORULE · STAT STUDIO</span><span>SEQUENCING HELIX</span></div>
@@ -5616,6 +5627,7 @@ function copyText(text, btn, onDone) {
   } catch (e) { fallback(); }
 }
 const VIEWS = ["data", "advisor", "analyze", "bio", "power", "guide", "log", "team"];
+const VIEW_TITLES = { data: "01 · Data & Quality", advisor: "02 · Method Advisor", analyze: "03 · Analysis & Report", bio: "Biostatistics Report", power: "Power & Sample Size", guide: "Methods & Software", log: "Reproducible Log", team: "Team Studio" };
 const currentView = () => { const h = location.hash.slice(1); return VIEWS.includes(h) ? h : (S.vars.length ? "analyze" : "data"); };
 let LAST_VIEW = "";
 function route() {
@@ -5624,13 +5636,19 @@ function route() {
   presenceSet({ view: v });
   $$("[data-view]").forEach(s => s.hidden = s.dataset.view !== v);
   $$("nav.tabs a").forEach(a => a.toggleAttribute("aria-current", false));
-  const cur = $(`nav.tabs a[href="#${v}"]`); if (cur) { cur.setAttribute("aria-current", "page"); cur.scrollIntoView({ block: "nearest", inline: "nearest" }); }
+  const cur = $(`nav.tabs a[href="#${v}"]`);
+  if (cur) {
+    cur.setAttribute("aria-current", "page");
+    const nav = cur.parentElement;
+    if (nav && nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: Math.max(0, cur.offsetLeft - 24), behavior: "smooth" });
+  }
   if (v === "log") renderLog();
   if (v === "bio" && BIO.formRev !== S.datasetRev) { BIO.formRev = S.datasetRev; renderBio(); }
   window.scrollTo(0, 0);
   moveNavInd(); enterView(v);
   if (switched && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    const veil = $("#view-veil");
+    const veil = $("#view-veil"), lbl = $("#view-veil-lbl");
+    if (lbl) lbl.textContent = VIEW_TITLES[v] || "";
     if (veil) { veil.classList.remove("sweep"); void veil.offsetWidth; veil.classList.add("sweep"); }
     if (window.__mxHelix && window.__mxHelix.morph) window.__mxHelix.morph(VIEWS.indexOf(v));
   }
@@ -6193,17 +6211,17 @@ renderResults(); route();
       for (let i = 0; i < TOTAL; i++) {
         const i3 = i * 3;
         const a = (i * 2.39996 + idx * 1.1) % (Math.PI * 2);
-        const burst = roles[i] > 3.5 ? 0.16 : 0.22;
-        vel[i3]     += Math.cos(a) * burst * (0.6 + (i % 7) * 0.1);
-        vel[i3 + 1] += Math.sin(a) * burst * (0.6 + (i % 5) * 0.12);
-        vel[i3 + 2] += ((i % 2 ? 1 : -1) * 0.18) * (0.5 + (i % 3) * 0.2);
+        const burst = roles[i] > 3.5 ? 0.28 : 0.42;
+        vel[i3]     += Math.cos(a) * burst * (0.65 + (i % 7) * 0.12);
+        vel[i3 + 1] += Math.sin(a) * burst * (0.65 + (i % 5) * 0.14);
+        vel[i3 + 2] += ((i % 2 ? 1 : -1) * 0.34) * (0.55 + (i % 3) * 0.22);
       }
-      cam.tyaw += 0.65;
+      cam.tyaw += 1.05;
       pulseT = performance.now();
       pulseOriginX = -HELIX_LEN * 0.45;
       // Sweep a light watercolor brushstroke across the feather during page transition
-      brush.ax = 0.18; brush.ay = 0.35; brush.bx = 0.82; brush.by = 0.68;
-      brush.vx = 0.08; brush.vy = 0.04; brush.speed = 0.055; brush.hue = (idx * 0.19) % 1.0;
+      brush.ax = 0.14; brush.ay = 0.32; brush.bx = 0.86; brush.by = 0.70;
+      brush.vx = 0.09; brush.vy = 0.045; brush.speed = 0.07; brush.hue = (idx * 0.19) % 1.0;
       startLoop();
     },
     pulse() { pulseT = performance.now(); pulseOriginX = -HELIX_LEN * 0.5; startLoop(); },
@@ -6329,11 +6347,15 @@ renderResults(); route();
     }
 
     // 2) Composite pure Nano Banana feather + silky watercolor wisps to main screen
+    // CRITICAL: re-enable depthMask(true) BEFORE gl.clear(DEPTH_BUFFER_BIT) so stale depth never occludes the 3D helix!
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, cv.width, cv.height);
-    gl.enable(gl.BLEND);
+    gl.depthMask(true);
     gl.clearColor(T.bg[0], T.bg[1], T.bg[2], 1.0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.disable(gl.DEPTH_TEST);
+    gl.depthMask(false);
+    gl.enable(gl.BLEND);
     gl.useProgram(progBg);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texDay);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, texNight);
