@@ -600,31 +600,31 @@ main{position:relative;padding-block:34px 96px}
 }
 @keyframes dv-drift{from{transform:scale(1.06) translate3d(-2%,-1.2%,0)}to{transform:scale(1.14) translate3d(2%,1.4%,0)}}
 
-/* Harmonized 00:08 vivid pastel plume slow fade-out over <main> on tab switches (top 3D particle morph stays 100% unobstructed!) */
-.main-mist{position:absolute;inset:-8px -24px 0;min-height:66vh;z-index:15;pointer-events:none;opacity:0;border-radius:var(--r-lg);overflow:hidden;will-change:opacity,transform;
-  display:flex;align-items:flex-start;justify-content:center;padding-top:clamp(54px,12vh,120px);
-  -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 76%,transparent 100%);mask-image:linear-gradient(180deg,#000 0%,#000 76%,transparent 100%)}
+/* Harmonized 00:08 vivid pastel plume FULL-BLEED slow fade-out below the 3D Hero stage (edge-to-edge 100vw, zero side gaps!) */
+.main-mist{position:fixed;left:0;right:0;top:var(--hero-bottom,390px);bottom:0;z-index:18;pointer-events:none;opacity:0;overflow:hidden;will-change:opacity,transform;
+  display:flex;align-items:center;justify-content:center;padding-bottom:6vh;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 7%,#000 100%);mask-image:linear-gradient(180deg,transparent 0%,#000 7%,#000 100%)}
 .main-mist::before,.main-mist::after{content:"";position:absolute;inset:-8%}
-.main-mist::before{background:var(--hero-art,none) center top/cover no-repeat;filter:blur(16px) saturate(1.28) contrast(1.05);opacity:.94}
-.main-mist::after{background:radial-gradient(64% 52% at 22% 20%,var(--mm-a,rgba(255,172,226,.58)),transparent 68%),
-  radial-gradient(62% 50% at 78% 24%,var(--mm-b,rgba(148,186,255,.60)),transparent 68%),
-  linear-gradient(180deg,rgba(218,210,252,.44) 0%,rgba(238,224,250,.28) 55%,transparent 100%)}
-:root[data-theme="dark"] .main-mist::after{background:radial-gradient(64% 52% at 22% 20%,var(--mm-a,rgba(166,94,248,.60)),transparent 68%),
-  radial-gradient(62% 50% at 78% 24%,var(--mm-b,rgba(68,184,246,.54)),transparent 68%),
-  linear-gradient(180deg,rgba(12,16,42,.54) 0%,rgba(10,14,34,.36) 55%,transparent 100%)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .main-mist::after{background:radial-gradient(64% 52% at 22% 20%,var(--mm-a,rgba(166,94,248,.60)),transparent 68%),
-  radial-gradient(62% 50% at 78% 24%,var(--mm-b,rgba(68,184,246,.54)),transparent 68%),
-  linear-gradient(180deg,rgba(12,16,42,.54) 0%,rgba(10,14,34,.36) 55%,transparent 100%)}}
+.main-mist::before{background:var(--hero-art,none) center/cover no-repeat;filter:blur(18px) saturate(1.28) contrast(1.05);opacity:.94}
+.main-mist::after{background:radial-gradient(64% 58% at 22% 28%,var(--mm-a,rgba(255,172,226,.58)),transparent 68%),
+  radial-gradient(62% 56% at 78% 32%,var(--mm-b,rgba(148,186,255,.60)),transparent 68%),
+  linear-gradient(180deg,rgba(218,210,252,.42) 0%,rgba(234,224,252,.52) 100%)}
+:root[data-theme="dark"] .main-mist::after{background:radial-gradient(64% 58% at 22% 28%,var(--mm-a,rgba(166,94,248,.60)),transparent 68%),
+  radial-gradient(62% 56% at 78% 32%,var(--mm-b,rgba(68,184,246,.54)),transparent 68%),
+  linear-gradient(180deg,rgba(12,16,42,.56) 0%,rgba(10,14,34,.68) 100%)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .main-mist::after{background:radial-gradient(64% 58% at 22% 28%,var(--mm-a,rgba(166,94,248,.60)),transparent 68%),
+  radial-gradient(62% 56% at 78% 32%,var(--mm-b,rgba(68,184,246,.54)),transparent 68%),
+  linear-gradient(180deg,rgba(12,16,42,.56) 0%,rgba(10,14,34,.68) 100%)}}
 .main-mist .mm-lbl{position:relative;z-index:2;font-family:var(--f-editorial);font-style:italic;font-weight:300;
-  font-size:clamp(32px,4.8vw,64px);letter-spacing:.03em;color:#FFFFFF;text-align:center;padding:0 20px;
-  text-shadow:0 8px 30px rgba(58,48,136,.36),0 2px 8px rgba(32,26,88,.22)}
+  font-size:clamp(34px,5.2vw,72px);letter-spacing:.03em;color:#FFFFFF;text-align:center;padding:0 24px;
+  text-shadow:0 8px 34px rgba(58,48,136,.38),0 2px 10px rgba(32,26,88,.24)}
 .main-mist.dissolve{animation:mist-dissolve 1.68s cubic-bezier(.22,.61,.36,1) forwards}
 .main-mist.dissolve .mm-lbl{animation:mm-word 1.68s cubic-bezier(.22,.61,.36,1) forwards}
 @keyframes mist-dissolve{
   0%{opacity:0;transform:scale(1.01)}
   15%{opacity:1;transform:scale(1)}
   38%{opacity:.98;transform:scale(1.01)}
-  100%{opacity:0;transform:scale(1.05)}
+  100%{opacity:0;transform:scale(1.04)}
 }
 @keyframes mm-word{
   0%{opacity:0;transform:translateY(14px) scale(.96)}
@@ -638,14 +638,9 @@ main{position:relative;padding-block:34px 96px}
 .view-veil::before{content:"";position:fixed;left:0;right:0;top:var(--header-h,52px);height:3px;
   background:linear-gradient(90deg,transparent 0%,rgba(167,139,250,.92) 24%,rgba(244,114,182,.96) 52%,rgba(96,165,250,.92) 78%,transparent 100%);
   box-shadow:0 0 18px rgba(167,139,250,.65);opacity:0;transform:translateX(-100%)}
-.view-veil span{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px) scale(.95);
-  font-family:var(--f-editorial);font-style:italic;font-weight:400;font-size:clamp(15px,1.6vw,20px);letter-spacing:.08em;
-  padding:8px 20px;border-radius:999px;color:var(--ink);white-space:nowrap;opacity:0;
-  background:color-mix(in srgb,var(--surface) 78%,transparent);border:1px solid color-mix(in srgb,var(--accent) 30%,var(--hair));
-  box-shadow:0 12px 34px rgba(32,36,84,.16);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.view-veil span{display:none}
 .view-veil.sweep{opacity:1}
 .view-veil.sweep::before{animation:veil-beam .95s var(--ease) both}
-.view-veil.sweep span{animation:veil-word 1.25s var(--ease) both}
 @keyframes veil-beam{
   0%{opacity:0;transform:translateX(-100%)}
   20%{opacity:1}
@@ -5779,6 +5774,9 @@ function route() {
     if (mLbl) mLbl.textContent = VIEW_TITLES[v] || "";
     if (veil) { veil.classList.remove("sweep"); void veil.offsetWidth; veil.classList.add("sweep"); }
     if (mist) {
+      const hEl = $("#helix-hero");
+      const topPx = hEl ? Math.max(0, Math.round(hEl.getBoundingClientRect().bottom) - 10) : 52;
+      mist.style.top = topPx + "px";
       const pair = VIEW_MIST[v] || VIEW_MIST.data;
       mist.style.setProperty("--mm-a", pair[0]);
       mist.style.setProperty("--mm-b", pair[1]);
