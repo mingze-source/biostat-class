@@ -6514,16 +6514,27 @@ renderResults(); route();
   const btnPulse = document.getElementById("hx-pulse");
   const btnCollapse = document.getElementById("hx-collapse");
   const hintEl = document.getElementById("hx-hint");
+  const SHAPE_LABELS = { helix: "雙螺旋", survival: "解旋", cell: "細胞球", tree: "演化樹", bell: "檢定力", plasmid: "質體環" };
+  let pageShapeKey = "survival";
+  function getAltShape() {
+    const v = (typeof currentView === "function") ? currentView() : "analyze";
+    const s = VIEW_SHAPE[v];
+    return (s && s !== "helix") ? s : (pageShapeKey && pageShapeKey !== "helix" ? pageShapeKey : "survival");
+  }
   function syncUncoilBtn() {
     if (!btnUncoil) return;
     const isHelix = activeKey === "helix";
+    const altKey = getAltShape();
     uncoiled = activeKey === "survival";
     btnUncoil.classList.toggle("on", !isHelix);
     btnUncoil.setAttribute("aria-pressed", String(!isHelix));
-    btnUncoil.textContent = isHelix ? "⇄ 解旋" : "⇄ 雙螺旋";
+    btnUncoil.textContent = isHelix ? `⇄ ${SHAPE_LABELS[altKey] || "解旋"}` : "⇄ 雙螺旋";
+    btnUncoil.title = isHelix ? `切換為「${SHAPE_LABELS[altKey] || "解旋"}」3D 造型` : "切回 3D DNA 雙股螺旋（再按一次可切回本頁造型）";
   }
+  syncUncoilBtn();
   function triggerMorphBurst(targetKey, strength = 1.0, seedIdx = 0) {
     activeKey = SHAPES[targetKey] ? targetKey : "helix";
+    if (activeKey !== "helix") pageShapeKey = activeKey;
     syncUncoilBtn();
     morphT0 = performance.now();
     // Dramatic 00:16-00:18 Particle Dispersion -> Swirling Stardust Vortex -> Magnetic Reassembly!
@@ -6550,8 +6561,9 @@ renderResults(); route();
     startLoop();
   }
   if (btnUncoil) btnUncoil.addEventListener("click", () => {
-    const next = activeKey === "helix" ? "survival" : "helix";
-    triggerMorphBurst(next, 0.78, next === "helix" ? 2 : 3);
+    const altKey = getAltShape();
+    const next = activeKey === "helix" ? altKey : "helix";
+    triggerMorphBurst(next, 0.82, next === "helix" ? 2 : 5);
   });
   if (btnPulse) btnPulse.addEventListener("click", () => { pulseT = performance.now(); pulseOriginX = -HELIX_LEN * 0.5; startLoop(); });
   if (btnCollapse) btnCollapse.addEventListener("click", () => {
