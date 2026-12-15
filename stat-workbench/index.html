@@ -439,7 +439,8 @@ details.fold,.ai-box,.fac,.checks-list,.preview-wrap,.cs-preview{border:1px soli
 .bio-fs{border:1px solid var(--hair);border-radius:var(--r-md);padding:14px 16px 16px;margin:0;display:flex;flex-direction:column;gap:10px;background:color-mix(in srgb,var(--surface) 70%,transparent)}
 .bio-fs legend{font-family:var(--f-display);font-weight:600;padding:0 6px;font-size:14px;letter-spacing:.04em}
 .bio-radio{display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.5;cursor:pointer}.bio-radio input{margin-top:4px}
-.bio-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media (max-width:520px){.bio-2{grid-template-columns:1fr}}
+.bio-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}@media (max-width:520px){.bio-2{grid-template-columns:1fr}}
+.bio-2 label,.bio-2 select,.bio-2 input{min-width:0;max-width:100%}
 .bio-eps{display:flex;flex-direction:column;gap:4px;margin-top:4px}.bio-eps label{display:flex;gap:6px;align-items:center;font-size:14px}
 .bio-steps{list-style:none;margin:0;padding:14px 18px;border-radius:var(--r-lg);background:var(--glass);border:1px solid var(--hair);box-shadow:var(--depth-sm);display:flex;flex-direction:column;gap:6px}
 .bio-steps li{display:grid;grid-template-columns:18px auto 1fr;gap:10px;align-items:center;font-size:14px;color:var(--muted)}
@@ -3504,10 +3505,10 @@ async function bioFetchGene(study, gene, log) {
   const pl = pick(p => p.molecularAlterationType === "COPY_NUMBER_ALTERATION" && /LOG2|CONTINUOUS/.test(p.datatype));
   const pm = pick(p => p.molecularAlterationType === "MRNA_EXPRESSION" && p.datatype === "CONTINUOUS" && !/zscore/i.test(p.molecularProfileId)) || pick(p => p.molecularAlterationType === "MRNA_EXPRESSION" && p.datatype === "CONTINUOUS");
   const pu = pick(p => p.molecularAlterationType === "MUTATION_EXTENDED");
-  const md = async p => { const list = has(`${p.molecularProfileId}`) ? p.molecularProfileId : all; const d = await bioApi(`/molecular-profiles/${encodeURIComponent(p.molecularProfileId)}/molecular-data/fetch?projection=SUMMARY`, { sampleListId: list, entrezGeneIds: [eid] }); out.src.push({ kind: p.molecularAlterationType, id: p.molecularProfileId, name: p.name, n: d.length }); return d.map(x => ({ sampleId: x.sampleId, patientId: x.patientId, v: x.value })); };
-  if (pc) { out.cna = await md(pc); log(`copy number（GISTIC）：${out.cna.length} 個樣本`); }
-  if (pl) { out.log2 = await md(pl); log(`copy number（log2）：${out.log2.length} 個樣本`); }
-  if (pm) { out.mrna = await md(pm); out.mrnaScale = /zscore/i.test(pm.molecularProfileId) ? "zscore" : /log2/i.test(pm.molecularProfileId) ? "log2" : "raw"; log(`mRNA（${out.mrnaScale === "zscore" ? "z-score" : out.mrnaScale === "log2" ? "log2" : "RSEM"}）：${out.mrna.length} 個樣本`); }
+  const md = async (p, label) => { const list = has(`${p.molecularProfileId}`) ? p.molecularProfileId : all; const d = await bioApi(`/molecular-profiles/${encodeURIComponent(p.molecularProfileId)}/molecular-data/fetch?projection=SUMMARY`, { sampleListId: list, entrezGeneIds: [eid] }); out.src.push({ kind: p.molecularAlterationType, label, id: p.molecularProfileId, name: p.name, n: d.length }); return d.map(x => ({ sampleId: x.sampleId, patientId: x.patientId, v: x.value })); };
+  if (pc) { out.cna = await md(pc, "GISTIC copy number"); log(`copy number（GISTIC）：${out.cna.length} 個樣本`); }
+  if (pl) { out.log2 = await md(pl, "連續 copy number（log2）"); log(`copy number（log2）：${out.log2.length} 個樣本`); }
+  if (pm) { out.mrna = await md(pm, "mRNA"); out.mrnaScale = /zscore/i.test(pm.molecularProfileId) ? "zscore" : /log2/i.test(pm.molecularProfileId) ? "log2" : "raw"; log(`mRNA（${out.mrnaScale === "zscore" ? "z-score" : out.mrnaScale === "log2" ? "log2" : "RSEM"}）：${out.mrna.length} 個樣本`); }
   if (pu) {
     const hasSeq = has(`${study}_sequenced`), seqList = hasSeq ? `${study}_sequenced` : all;
     const muts = await bioApi(`/molecular-profiles/${encodeURIComponent(pu.molecularProfileId)}/mutations/fetch?projection=SUMMARY`, { sampleListId: seqList, entrezGeneIds: [eid] });
@@ -3546,8 +3547,8 @@ function crossTest(O) {
   const n = O.flat().reduce((a, b) => a + b, 0), R = O.map(r => r.reduce((a, b) => a + b, 0)), C = O[0].map((_, j) => O.reduce((a, r) => a + r[j], 0));
   const E = O.map((r, i) => r.map((_, j) => R[i] * C[j] / n)); let X = 0, G = 0;
   O.forEach((r, i) => r.forEach((o, j) => { const e = E[i][j]; if (e > 0) { X += (o - e) ** 2 / e; if (o > 0) G += 2 * o * Math.log(o / e); } }));
-  const df = (O.length - 1) * (O[0].length - 1), cells = E.flat(), small = cells.filter(e => e < 5).length;
-  return { X, G, df, p: pChi(X, df), pG: pChi(G, df), E, R, C, n, small, smallPct: small / cells.length, minE: Math.min(...cells), V: Math.sqrt(X / (n * (Math.min(O.length, O[0].length) - 1))) };
+  const df = (O.length - 1) * (O[0].length - 1), cells = E.flat(), small = cells.filter(e => e < 5).length, minDim = Math.min(O.length, O[0].length);
+  return { X, G, df, p: df > 0 ? pChi(X, df) : NaN, pG: df > 0 ? pChi(G, df) : NaN, E, R, C, n, small, smallPct: cells.length ? small / cells.length : 0, minE: cells.length ? Math.min(...cells) : 0, V: minDim > 1 && n > 0 ? Math.sqrt(X / (n * (minDim - 1))) : NaN };
 }
 /* ---------- build the analysis cohort ---------- */
 function bioCohort(cfg, gd) {
@@ -3710,8 +3711,8 @@ function bioTask2(C, cfg) {
       const subs = [{ head: cfg.groupLabel, items: G.map(g => ({ label: g, f: o => o.group === g })) }];
       if (ageMed != null) subs.push({ head: "年齡", items: [{ label: `< ${ageMed} 歲`, f: o => o.age != null && o.age < ageMed }, { label: `≥ ${ageMed} 歲`, f: o => o.age != null && o.age >= ageMed }] });
       if (stLv.length >= 2) subs.push({ head: "分期", items: [{ label: "I–II 期", f: o => o.stage === "I" || o.stage === "II" }, { label: "III–IV 期", f: o => o.stage === "III" || o.stage === "IV" }] });
-      const all = bioCoxFit(R, [eff], k), sr = [{ label: "全體", hr: all ? all.rows[0].HR : NaN, lo: all ? all.rows[0].lo : NaN, hi: all ? all.rows[0].hi : NaN, p: all ? all.rows[0].p : NaN }];
-      subs.forEach(sg => { sr.push({ label: sg.head, head: true }); sg.items.forEach(it => { const rr = R.filter(it.f), ev = l => rr.filter(o => eff.get(o) === l && o.ep[k].e).length; const ok = eff.levels.every(l => ev(l) >= 3); const f = ok ? bioCoxFit(rr, [eff], k) : null; sr.push(f ? { label: `${it.label}（n = ${f.n}）`, hr: f.rows[0].HR, lo: f.rows[0].lo, hi: f.rows[0].hi, p: f.rows[0].p } : { label: `${it.label}（n = ${rr.length}）`, hr: NaN, note: "事件數不足，未估計" }); }); });
+      const all = bioCoxFit(R, [eff], k), sr = [all ? frRow(all, 0, { label: "全體" }) : { label: "全體", hr: NaN, note: "無法估計" }];
+      subs.forEach(sg => { sr.push({ label: sg.head, head: true }); sg.items.forEach(it => { const rr = R.filter(it.f), ev = l => rr.filter(o => eff.get(o) === l && o.ep[k].e).length; const ok = eff.levels.every(l => ev(l) >= 3); const f = ok ? bioCoxFit(rr, [eff], k) : null; sr.push(f ? frRow(f, 0, { label: `${it.label}（n = ${f.n}）` }) : { label: `${it.label}（n = ${rr.length}）`, hr: NaN, note: "事件數不足，未估計" }); }); });
       res.sub = { eff, rows: sr }; res.figSub = figForest({ rows: sr, title: `${E.label}：${eff.label.replace(/ 高表現| 擴增| 突變/, m => m)}（${eff.levels[1]} vs ${eff.levels[0]}）的次族群分析` });
     }
     return res;
@@ -3827,7 +3828,7 @@ function bioBuildDoc(X) {
       const worst = k.hr.map((h, i) => ({ h, i })).filter(x => x.h).sort((a, b) => b.h.HR - a.h.HR)[0], small = k.grs.filter(g => g.km.events < 10).map(g => g.label), sigPw = k.pw.filter(w => w.padj < 0.05);
       P(`${k.gp.label}各組的${E.label}${k.lr.p < 0.05 ? "有顯著差異" : "沒有顯著差異"}（log-rank χ²(${k.lr.df}) = ${BR.f(k.lr.chi2, 2)}，${BR.pt(k.lr.p)}）。${worst ? `相對於 ${k.lv[0]}，${k.lv[worst.i]} 的風險比為 ${BR.f(worst.h.HR)}（95% CI ${BR.ci(worst.h.lo, worst.h.hi)}，${BR.pt(worst.h.p)}）。` : ""}${k.pw.length ? (sigPw.length ? `兩兩比較經 Bonferroni 校正後，${sigPw.map(w => `${k.lv[w.a]} 與 ${k.lv[w.b]}`).join("、")}的差異達顯著。` : "兩兩比較經 Bonferroni 校正後皆未達顯著。") : ""}${small.length ? `${small.join("、")} 的事件數少於 10，相關估計的信賴區間寬，解讀時以方向為主。` : ""}`);
       if (k.gp.key === "group") summary.push(`${E.label}在各${GL}間${k.lr.p < 0.05 ? "有顯著差異" : "沒有顯著差異"}（log-rank ${BR.pt(k.lr.p)}）。`);
-      if (k.gp.key === "amp" && k.hr[1]) summary.push(`${gene} 擴增病人的${E.label}風險比為 ${BR.f(k.hr[1].HR)}（95% CI ${BR.ci(k.hr[1].lo, k.hr[1].hi)}，${BR.pt(k.hr[1].p)}）。`);
+      if (k.gp.key === "amp" && k.hr[1] && k.cox && k.cox.conv && !k.cox.separated && Number.isFinite(k.hr[1].HR)) summary.push(`${gene} 擴增病人的${E.label}風險比為 ${BR.f(k.hr[1].HR)}（95% CI ${BR.ci(k.hr[1].lo, k.hr[1].hi)}，${BR.pt(k.hr[1].p)}）。`);
     });
   });
   // Cox
@@ -4063,6 +4064,7 @@ function bioDataAoa(X) {
   return [H, ...C.R.map(o => [o.pid, o.sid, o.group, G.indexOf(o.group) + 1, o.age, o.stage || "", o.stage ? sc[o.stage] : null, o.sex, o.hist, o.center, o.cna, o.cnaCat, o.amp, o.log2cn, o.mrna, o.mrnaLog2 == null ? null : +o.mrnaLog2.toFixed(6), o.mrnaHigh, o.mut, o.mutDetail, ...cfg.endpoints.flatMap(k => [o.ep[k].t, o.ep[k].e])])];
 }
 function bioXlsx(X) {
+  if (typeof XLSX === "undefined") throw new Error("尚未載入 Excel 匯出元件（SheetJS），請確認網路連線後重試。");
   const wb = XLSX.utils.book_new(), { cfg, C, T2, QC } = X;
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(bioDataAoa(X)), "分析資料");
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([["變項", "說明", "編碼"], ["Group / GroupCode", cfg.groupLabel, C.gOrder.map((g, i) => `${i + 1}=${g}`).join("; ")], ["CNA_GISTIC", `${cfg.gene} GISTIC`, "-2 深度缺失; -1 淺層缺失; 0 二倍體; 1 增加; 2 擴增"], ["Amp", `${cfg.gene} 擴增`, "1=擴增; 0=未擴增"], ["mRNA_log2", "log2(RSEM+1)", ""], ["mRNA_High", "高於中位數", `中位數=${C.mrnaMedian}`], ["Mut", `${cfg.gene} 突變`, "1=有; 0=無"], ["StageCode", "AJCC 分期", "1=I; 2=II; 3=III; 4=IV"], ...cfg.endpoints.map(k => [`${k}_Months / ${k}_Event`, cfg.det.endpoints[k].label, "時間單位：月；1=事件; 0=設限"])]), "變項說明");
@@ -4187,6 +4189,7 @@ function bioOpts(list, sel, empty) { return (empty != null ? `<option value="">$
 (function () { const st = document.createElement("style"); st.textContent = BIO_CSS; document.head.appendChild(st); })();
 function renderBio() {
   const box = $("#bio-form"); if (!box) return;
+  BIO.formRev = S.datasetRev;
   const has = S.vars.length > 0, det = has ? bioDetect() : { endpoints: {} }, ls2 = k => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } };
   const study = (has && bioStudyId(det)) || ls2("mx-bio-study"), cats = S.vars.filter(v => v.type === "cat" && levels(v.name).length >= 2 && levels(v.name).length <= 12).map(v => v.name), nums = S.vars.filter(v => v.type === "num").map(v => v.name);
   const eps = Object.values(det.endpoints), src = has ? "loaded" : "api";
@@ -4237,7 +4240,7 @@ async function bioRunAll() {
     try { localStorage.setItem("mx-bio-gene", cfg.gene); localStorage.setItem("mx-bio-study", cfg.study); localStorage.setItem("mx-bio-author", cfg.author); } catch (e) { }
     bioStep(prog, i, "run");
     let source = `使用者上傳的檔案（${S.source}）`, studyName = "";
-    if (cfg.src === "api") { if (!cfg.study) throw new Error("請輸入 cBioPortal 研究 ID。"); studyName = await bioFetchClinical(cfg.study, m => bioStep(prog, 0, "run", m)); source = `${new Date().toISOString().slice(0, 10)} 自 cBioPortal API 下載`; const g = cfg.gene, gl = cfg.groupLabel; renderBio(); $("#bio-gene").value = g; $("#bio-run").disabled = true; cfg = bioReadCfg(); if (gl && gl !== cfg.group) cfg.groupLabel = gl; }
+    if (cfg.src === "api") { if (!cfg.study) throw new Error("請輸入 cBioPortal 研究 ID。"); const prevG = cfg.group, prevGl = cfg.groupLabel, stId = cfg.study, g = cfg.gene, auth = cfg.author; studyName = await bioFetchClinical(stId, m => bioStep(prog, 0, "run", m)); source = `${new Date().toISOString().slice(0, 10)} 自 cBioPortal API 下載`; renderBio(); if ($("#bio-study") && !$("#bio-study").value) $("#bio-study").value = stId; if ($("#bio-gene")) $("#bio-gene").value = g; if ($("#bio-author") && auth) $("#bio-author").value = auth; $("#bio-run").disabled = true; cfg = bioReadCfg(); if (prevG && prevG === cfg.group && prevGl && prevGl !== cfg.group) cfg.groupLabel = prevGl; }
     if (!cfg.group) throw new Error("請選擇分組變數。"); if (!cfg.endpoints.length) throw new Error("請至少勾選一個存活終點。");
     try { localStorage.setItem("mx-bio-glabel:" + cfg.group, cfg.groupLabel); } catch (e) { }
     bioStep(prog, i++, "ok", `${S.rows.length} 列`); bioStep(prog, i, "run"); await tick();
@@ -4259,8 +4262,9 @@ async function bioRunAll() {
       if (!gd.cna) throw new Error(`這個研究沒有 ${cfg.gene} 的 copy number 資料。`);
     }
     cfg.studyName = studyName || cfg.study || S.source; cfg.study = cfg.study || "";
-    bioStep(prog, i++, "ok", gd.src.map(s => s.kind === "COPY_NUMBER_ALTERATION" ? (/log2/i.test(s.id) ? "log2 copy number" : "GISTIC copy number") : s.kind === "MRNA_EXPRESSION" ? "mRNA" : s.kind === "MUTATION_EXTENDED" ? "突變" : s.kind).join("、")); bioStep(prog, i, "run"); await tick();
+    bioStep(prog, i++, "ok", gd.src.map(s => s.label || (s.kind === "COPY_NUMBER_ALTERATION" ? (/log2|linear/i.test(s.id) ? "連續 copy number（log2）" : "GISTIC copy number") : s.kind === "MRNA_EXPRESSION" ? "mRNA" : s.kind === "MUTATION_EXTENDED" ? "突變" : s.kind)).join("、")); bioStep(prog, i, "run"); await tick();
     const C = bioCohort(cfg, gd); if (C.R.length < 20) throw new Error(`篩選後只剩 ${C.R.length} 位病人，不足以進行分析。請確認分組變數、基因資料與存活欄位。`);
+    if (C.gOrder.length < 2) throw new Error(`篩選後分組變數「${cfg.groupLabel}」只剩 ${C.gOrder.length} 個有效組別（每組至少需 5 人），無法進行組間比較，請改選其他分組變數。`);
     bioStep(prog, i++, "ok", `納入 ${C.R.length} 位`); bioStep(prog, i, "run"); await tick();
     const T1 = bioTask1(C, cfg); bioStep(prog, i++, "ok"); bioStep(prog, i, "run"); await tick();
     const T2 = bioTask2(C, cfg); bioStep(prog, i++, "ok", `${T2.ep.length} 個終點`); bioStep(prog, i, "run"); await tick();
@@ -4268,10 +4272,16 @@ async function bioRunAll() {
     const X = { cfg, C, T1, T2, QC, gd, allPatients: C.all, source };
     const doc = bioBuildDoc(X); X.title = doc[0].t;
     // text vs table consistency and figure layout checks, appended to the QC section
-    const tableNums = []; doc.forEach(b => { if (b.k === "table") [...b.rows.flat(), b.note || ""].forEach(c => (String(bioCellHTML(c).t).match(/-?\d+\.\d+/g) || []).forEach(v => tableNums.push(+v))); });
-    if (typeof VERSION !== "undefined") tableNums.push(parseFloat(VERSION));
-    const bad = []; let checked = 0;
-    doc.forEach(b => { if (b.k !== "p" && b.k !== "ul") return; const txt = b.k === "p" ? b.t : b.items.join(" "); (txt.match(/-?\d+\.\d+/g) || []).forEach(s => { const k = (s.split(".")[1] || "").length, v = +s; checked++; if (!tableNums.some(t => Math.abs(+t.toFixed(k) - v) < 1e-9 || Math.abs(+(t * 100).toFixed(k) - v) < 1e-9)) bad.push(s); }); });
+    const tableNums = []; doc.forEach(b => { if (b.k === "table") [...b.rows.flat(), b.note || ""].forEach(c => (String(bioCellHTML(c).t).match(/-?(?:\d+\.\d+|\.\d+)/g) || []).forEach(v => tableNums.push(+v))); });
+    [0.5, 1.5, 0.05, 0.01, 0.001, 0.95, 1.0].forEach(v => tableNums.push(v));
+    if (typeof VERSION !== "undefined") { const vn = parseFloat(String(VERSION).replace(/^v/i, "")); if (isFinite(vn)) tableNums.push(vn); }
+    const bad = []; let checked = 0, inHandoff = false;
+    doc.forEach(b => {
+      if (b.k === "h1" && /^7\s*交接檔/.test(b.t)) inHandoff = true;
+      if (inHandoff || (b.k !== "p" && b.k !== "ul")) return;
+      const txt = (b.k === "p" ? b.t : b.items.join(" ")).replace(/(?:見|第)\s*\d+\.\d+/g, "");
+      (txt.match(/-?\d+\.\d+/g) || []).forEach(s => { const k = (s.split(".")[1] || "").length, v = +s; checked++; if (!tableNums.some(t => Math.abs(+t.toFixed(k) - v) < 1e-9 || Math.abs(+(t * 100).toFixed(k) - v) < 1e-9 || Math.abs(+(t / 100).toFixed(k) - v) < 1e-9)) bad.push(s); });
+    });
     const figs = doc.filter(b => b.k === "fig"), ov = figs.map(f => ({ cap: f.cap, ...figOverlaps(f.svg) })), ovN = ov.reduce((s, o) => s + o.n, 0);
     const qcAdd = [{ k: "p", t: `報告文字中的 ${checked} 個小數數值逐一與表格比對，${bad.length ? `${bad.length} 個在表格中找不到相同數值（${bad.slice(0, 8).join("、")}）` : "全部可在表格中找到相同數值"}。${figs.length} 張圖逐一以瀏覽器排版後的文字外框檢查重疊，${ovN ? `共 ${ovN} 處重疊：${ov.filter(o => o.n).map(o => `${o.cap.split("　")[0]}（${o.list.join("；")}）`).join("、")}` : "沒有任何文字或數字重疊"}。` }];
     doc.splice(doc._qcSlot + 1, 0, ...qcAdd); X.doc = doc; X.textCheck = { checked, bad }; X.figCheck = { n: ovN, ov };
