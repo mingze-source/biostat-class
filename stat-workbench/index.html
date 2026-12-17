@@ -238,6 +238,7 @@ tr:hover .delrow,.delrow:focus-visible,.delrow[data-armed]{opacity:1}
 /* data page */
 .quality{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
 #results svg.bfig{max-width:100%;height:auto}
+.pk-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}.pk-cat{border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:1px}.pk-cat>b{font-size:13px;color:var(--muted);margin-bottom:3px}.pk-item{display:flex;gap:8px;align-items:flex-start;font-size:14px;padding:3px 4px;border-radius:5px;cursor:pointer;line-height:1.35}.pk-item:hover{background:var(--sunk)}.pk-item input{margin-top:3px}
 .qcell .v small{font-size:12px;color:var(--muted);margin-left:5px;font-weight:400}
 @media (max-width:960px){.quality{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:520px){.quality{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -1068,9 +1069,9 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{tr
       <div id="ai-rec"></div>
     </div>
     <div class="panel stack" id="adv-pick-panel">
-      <div class="row" style="justify-content:space-between"><h2>已經知道要用哪個方法？</h2><span class="hint">共 <span id="adv-pick-n"></span> 種，依類別分組</span></div>
-      <div class="row" style="align-items:flex-end"><label class="f" for="adv-pick" style="flex:1 1 320px">直接從清單選方法<select id="adv-pick"></select></label><button class="btn" id="adv-pick-go" type="button">設定變數並分析</button></div>
-      <p class="hint" id="adv-pick-what" style="margin:0"></p>
+      <div class="row" style="justify-content:space-between"><h2>已經知道要用哪些方法？</h2><span class="hint">共 <span id="adv-pick-n"></span> 種，可複選；已選 <b id="adv-pick-c">0</b> 種</span></div>
+      <details class="fold" id="pk-fold" open><summary>從清單勾選方法（依類別分組）</summary><div class="fold-body"><div class="pk-cats" id="pk-cats"></div><div class="row"><button class="btn quiet sm" id="pk-clear" type="button">全部取消</button></div></div></details>
+      <div id="pk-blocks" class="stack"></div>
     </div>
     <div class="panel stack">
       <h2>或一步步選擇：你想回答什麼問題？<span class="hint" style="font-weight:400;margin-left:8px">可複選；依目前資料只開放適用的問題</span></h2>
@@ -5958,13 +5959,50 @@ function advForms(s) {
     surv: () => { const E = Object.entries(P.det.endpoints || {}); const ep = s.ep && (P.det.endpoints || {})[s.ep] ? s.ep : (E[0] || [""])[0]; return `<div class="stack"><div class="power-grid"><label class="f" for="adv-ep">存活終點<select id="adv-ep">${E.map(([k, e]) => `<option value="${esc(k)}"${k === ep ? " selected" : ""}>${esc(e.label)}（${esc(e.time)}／${esc(e.status)}）</option>`).join("")}</select></label><label class="f" for="adv-sg">比較哪個分組（可不選）<select id="adv-sg">${varOptions("cat", s.sg || "", "（不分組，只看整體）", [2, 12])}</select></label></div><div class="f" style="display:flex;flex-direction:column;gap:5px"><span class="hint" style="font-weight:500">要同時控制的變數（可不選；勾選後改用 Cox 迴歸）</span>${multiList("adv-scovs", s.scovs || [])}</div><p class="hint" style="margin:0">想把連續變數（例如基因表現）分成高低組，可先到「資料」頁的「連續變數切分」。基因 copy number／突變的完整報告請用「生統報告」頁。</p></div>`; }
   };
 }
-function renderPick() {
-  const sel = $("#adv-pick"); if (!sel) return; const cur = sel.value || formState.method, ordered = [...METHOD_ORDER.filter(k => METHODS[k]), ...Object.keys(METHODS).filter(k => !METHOD_ORDER.includes(k))];
-  sel.innerHTML = METHOD_CATS.map(([c, label]) => { const ks = ordered.filter(k => (METHODS[k].cat || "desc") === c); return ks.length ? `<optgroup label="${label}">${ks.map(k => `<option value="${k}"${k === cur ? " selected" : ""}>${METHODS[k].name}</option>`).join("")}</optgroup>` : ""; }).join("");
-  $("#adv-pick-n").textContent = Object.keys(METHODS).length; const t = TEACH[sel.value]; $("#adv-pick-what").innerHTML = t ? `${esc(t.what)}<br><span class="muted">適用：${esc(t.when)}</span>` : "";
+// multi-select method list on 選方法: each checked method gets its own variable form; run one or all
+const PK = { sel: [], p: {} };
+function pkFieldHTML(m, f, v, pre) {
+  const id = `${pre}${f.k}`;
+  if (f.factors) return `<div class="f" style="display:flex;flex-direction:column;gap:5px"><span class="hint" style="font-weight:500">題項（視為單一因素；多因素請到分析頁設定）</span>${multiList(id, (v && v[0] && v[0].items) || [], "num")}</div>`;
+  if (f.input) { const val = v != null && !Array.isArray(v) ? String(v) : f.def ?? "";
+    return f.input === "select" ? `<label class="f" for="${id}">${f.label}<select id="${id}">${f.opts.map(([k, l]) => `<option value="${k}"${k === (val || f.def) ? " selected" : ""}>${l}</option>`).join("")}</select></label>` : `<label class="f" for="${id}">${f.label}<input type="text" id="${id}" value="${esc(val)}"></label>`; }
+  return f.multi ? `<div class="f" style="display:flex;flex-direction:column;gap:5px"><span class="hint" style="font-weight:500">${f.label}</span>${multiList(id, v || [], f.type)}</div>`
+    : `<label class="f" for="${id}">${f.label}<select id="${id}">${varOptions(f.type, v, f.optional ? "（不使用）" : undefined, LV_RULE[m + "." + f.k])}</select></label>`;
 }
-document.addEventListener("change", e => { if (e.target.id === "adv-pick") renderPick(); });
-document.addEventListener("click", e => { if (e.target.id !== "adv-pick-go") return; const m = $("#adv-pick").value; if (!METHODS[m]) return; const old = readForm(); formState = { method: m, p: old }; renderForm(); $("#m-err").hidden = true; location.hash = "analyze"; setTimeout(() => { const f = $("#m-method"); if (f) f.scrollIntoView({ behavior: RMOT() ? "auto" : "smooth", block: "center" }); }, 350); });
+function pkRead(m) {
+  const pre = `pk-${m}-`; if (!$(`#pkb-${m}`)) return PK.p[m] || {}; const p = {};
+  METHODS[m].fields.forEach(f => { const id = pre + f.k;
+    if (f.factors) { const it = $$(`#${id} input:checked`).map(i => i.value); p.factors = [{ name: "因素1", items: it }]; }
+    else if (f.multi) p[f.k] = $$(`#${id} input:checked`).map(i => i.value);
+    else { const el = $("#" + id); p[f.k] = el ? el.value : ""; } });
+  return (PK.p[m] = p);
+}
+function pkReadAll() { PK.sel.forEach(pkRead); }
+function renderPick() {
+  const box = $("#pk-cats"); if (!box) return; pkReadAll();
+  const ordered = [...METHOD_ORDER.filter(k => METHODS[k]), ...Object.keys(METHODS).filter(k => !METHOD_ORDER.includes(k))];
+  PK.sel = PK.sel.filter(k => METHODS[k]);
+  box.innerHTML = METHOD_CATS.map(([c, label]) => { const ks = ordered.filter(k => (METHODS[k].cat || "desc") === c); return ks.length ? `<div class="pk-cat"><b>${label}</b>${ks.map(k => `<label class="pk-item" title="${esc((TEACH[k] || {}).what || "")}"><input type="checkbox" value="${k}"${PK.sel.includes(k) ? " checked" : ""}> ${METHODS[k].name}</label>`).join("")}</div>` : ""; }).join("");
+  $("#adv-pick-n").textContent = Object.keys(METHODS).length; $("#adv-pick-c").textContent = PK.sel.length;
+  const blocks = $("#pk-blocks"); if (!PK.sel.length) { blocks.innerHTML = `<p class="hint" style="margin:0">勾選後，下方會出現每個方法的變數設定，可以一次依序執行全部。</p>`; return; }
+  const has = S.vars.length > 0;
+  blocks.innerHTML = (PK.sel.length > 1 ? `<div class="row" style="justify-content:space-between"><span class="hint">已選 ${PK.sel.length} 種方法，各自設定變數後可一次執行。</span><button class="btn" id="pk-all" type="button">依序執行全部（${PK.sel.length}）</button></div>` : "") +
+    PK.sel.map(m => { const M = METHODS[m], v = PK.p[m] || {}, t = TEACH[m];
+      return `<div class="adv-blk" id="pkb-${m}"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h3>${M.name}</h3>${t ? `<p class="hint" style="margin:4px 0 0">${esc(t.what)}</p>` : ""}</div><div class="row"><button class="btn ghost sm" data-pkgo="${m}" type="button"${has ? "" : " disabled"}>只執行這個</button><button class="btn quiet sm" data-pkdel="${m}" type="button">移除</button></div></div>${has ? M.fields.map(f => pkFieldHTML(m, f, f.factors ? v.factors : v[f.k], `pk-${m}-`)).join("") : `<p class="hint">先在「資料」頁載入資料。</p>`}<p class="err" id="pke-${m}" hidden></p></div>`; }).join("");
+}
+function pkRun(m) {
+  const p = pkRead(m), e = $(`#pke-${m}`);
+  try { runAnalysis(m, JSON.parse(JSON.stringify(p)), true); if (e) e.hidden = true; return true; }
+  catch (x) { if (e) { e.textContent = `${METHODS[m].name}：${x.message}`; e.hidden = false; } return false; }
+}
+document.addEventListener("change", e => { if (e.target.closest("#pk-cats")) { pkReadAll(); const k = e.target.value; if (e.target.checked) { if (!PK.sel.includes(k)) PK.sel.push(k); } else PK.sel = PK.sel.filter(x => x !== k); renderPick(); } });
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.id === "pk-clear") { pkReadAll(); PK.sel = []; renderPick(); }
+  if (b.dataset.pkdel) { pkReadAll(); PK.sel = PK.sel.filter(x => x !== b.dataset.pkdel); renderPick(); }
+  if (b.dataset.pkgo) { if (pkRun(b.dataset.pkgo)) { toast("分析完成"); location.hash = "analyze"; } }
+  if (b.id === "pk-all") { pkReadAll(); let ok = 0; const bad = []; PK.sel.forEach(m => (pkRun(m) ? ok++ : bad.push(METHODS[m].name))); toast(bad.length ? `已完成 ${ok} 個分析；${bad.join("、")}無法執行，請看各方法下方的提示` : `已完成 ${ok} 個分析`); if (ok && !bad.length) location.hash = "analyze"; }
+});
 function renderAdvisor() {
   renderPick();
   const P = advPool(), fit = Object.fromEntries(QS.map(([k]) => [k, advFit(k, P)]));
