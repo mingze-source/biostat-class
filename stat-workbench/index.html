@@ -1067,6 +1067,11 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{tr
       </div>
       <div id="ai-rec"></div>
     </div>
+    <div class="panel stack" id="adv-pick-panel">
+      <div class="row" style="justify-content:space-between"><h2>已經知道要用哪個方法？</h2><span class="hint">共 <span id="adv-pick-n"></span> 種，依類別分組</span></div>
+      <div class="row" style="align-items:flex-end"><label class="f" for="adv-pick" style="flex:1 1 320px">直接從清單選方法<select id="adv-pick"></select></label><button class="btn" id="adv-pick-go" type="button">設定變數並分析</button></div>
+      <p class="hint" id="adv-pick-what" style="margin:0"></p>
+    </div>
     <div class="panel stack">
       <h2>或一步步選擇：你想回答什麼問題？<span class="hint" style="font-weight:400;margin-left:8px">可複選；依目前資料只開放適用的問題</span></h2>
       <div class="q-cards" id="q-cards"></div>
@@ -5950,10 +5955,18 @@ function advForms(s) {
     paired: () => `<div class="power-grid"><label class="f" for="adv-x1">第一次測量<select id="adv-x1">${varOptions("num", s.x1)}</select></label><label class="f" for="adv-x2">第二次測量<select id="adv-x2">${varOptions("num", s.x2)}</select></label></div>`,
     relate: () => `<div class="power-grid"><label class="f" for="adv-a">變數 A<select id="adv-a">${varOptions("any", s.a)}</select></label><label class="f" for="adv-b">變數 B<select id="adv-b">${varOptions("any", s.b)}</select></label></div>`,
     predict: () => `<div class="stack"><label class="f" for="adv-y">要預測的結果<select id="adv-y">${varOptions("any", s.y)}</select></label><div class="f" style="display:flex;flex-direction:column;gap:5px"><span class="hint" style="font-weight:500">預測變數</span>${multiList("adv-preds", s.preds)}</div></div>`,
-    surv: () => { const E = Object.values(P.det.endpoints || {}); return `<div class="stack"><p style="margin:0">偵測到的存活終點：${E.map(e => `<b>${esc(e.label)}</b>（${esc(e.time)}／${esc(e.status)}）`).join("、")}。</p><p class="hint" style="margin:0">在「生統報告」頁選擇目標基因與分組變數後，一鍵完成 Kaplan–Meier、log-rank、Cox 迴歸、比例風險檢查與完整報告（Word／PDF）。</p></div>`; }
+    surv: () => { const E = Object.entries(P.det.endpoints || {}); const ep = s.ep && (P.det.endpoints || {})[s.ep] ? s.ep : (E[0] || [""])[0]; return `<div class="stack"><div class="power-grid"><label class="f" for="adv-ep">存活終點<select id="adv-ep">${E.map(([k, e]) => `<option value="${esc(k)}"${k === ep ? " selected" : ""}>${esc(e.label)}（${esc(e.time)}／${esc(e.status)}）</option>`).join("")}</select></label><label class="f" for="adv-sg">比較哪個分組（可不選）<select id="adv-sg">${varOptions("cat", s.sg || "", "（不分組，只看整體）", [2, 12])}</select></label></div><div class="f" style="display:flex;flex-direction:column;gap:5px"><span class="hint" style="font-weight:500">要同時控制的變數（可不選；勾選後改用 Cox 迴歸）</span>${multiList("adv-scovs", s.scovs || [])}</div><p class="hint" style="margin:0">想把連續變數（例如基因表現）分成高低組，可先到「資料」頁的「連續變數切分」。基因 copy number／突變的完整報告請用「生統報告」頁。</p></div>`; }
   };
 }
+function renderPick() {
+  const sel = $("#adv-pick"); if (!sel) return; const cur = sel.value || formState.method, ordered = [...METHOD_ORDER.filter(k => METHODS[k]), ...Object.keys(METHODS).filter(k => !METHOD_ORDER.includes(k))];
+  sel.innerHTML = METHOD_CATS.map(([c, label]) => { const ks = ordered.filter(k => (METHODS[k].cat || "desc") === c); return ks.length ? `<optgroup label="${label}">${ks.map(k => `<option value="${k}"${k === cur ? " selected" : ""}>${METHODS[k].name}</option>`).join("")}</optgroup>` : ""; }).join("");
+  $("#adv-pick-n").textContent = Object.keys(METHODS).length; const t = TEACH[sel.value]; $("#adv-pick-what").innerHTML = t ? `${esc(t.what)}<br><span class="muted">適用：${esc(t.when)}</span>` : "";
+}
+document.addEventListener("change", e => { if (e.target.id === "adv-pick") renderPick(); });
+document.addEventListener("click", e => { if (e.target.id !== "adv-pick-go") return; const m = $("#adv-pick").value; if (!METHODS[m]) return; const old = readForm(); formState = { method: m, p: old }; renderForm(); $("#m-err").hidden = true; location.hash = "analyze"; setTimeout(() => { const f = $("#m-method"); if (f) f.scrollIntoView({ behavior: RMOT() ? "auto" : "smooth", block: "center" }); }, 350); });
 function renderAdvisor() {
+  renderPick();
   const P = advPool(), fit = Object.fromEntries(QS.map(([k]) => [k, advFit(k, P)]));
   const sig = S.datasetRev + "|" + S.vars.map(v => v.name + ":" + v.type).join("|");
   const isNewData = sig !== adv.sig;
@@ -5982,6 +5995,7 @@ function readAdvQ(k) {
   if (k === "paired") { s.x1 = v(`#${k}-adv-x1`); s.x2 = v(`#${k}-adv-x2`); }
   if (k === "relate") { s.a = v(`#${k}-adv-a`); s.b = v(`#${k}-adv-b`); }
   if (k === "predict") { s.y = v(`#${k}-adv-y`); s.preds = q$$(`#${k}-adv-preds input:checked`).map(i => i.value); }
+  if (k === "surv") { s.ep = v(`#${k}-adv-ep`); s.sg = v(`#${k}-adv-sg`); s.scovs = q$$(`#${k}-adv-scovs input:checked`).map(i => i.value); }
 }
 function readAdv() { adv.qs.forEach(readAdvQ); }
 function recommend(k) {
@@ -5989,6 +6003,9 @@ function recommend(k) {
   const tt = (y, g) => { const k = L(g); return k === 2 ? { m: "ttest", p: { y, g }, why: [`「${y}」是數值變數`, `「${g}」有 2 組`, "兩組是不同的人（獨立樣本）"], as: ["各組近似常態（每組 n ≥ 30 時可放寬）", "變異數同質（預設用 Welch 校正，不需要成立）", "觀察值彼此獨立"], alt: "Mann-Whitney U 檢定（自動一併計算，常態不成立時改為主要結果）" } : { m: "anova", p: { y, g }, why: [`「${y}」是數值變數`, `「${g}」有 ${k} 組`, "多組兩兩做 t 檢定會使型一錯誤膨脹"], as: ["各組近似常態", "變異數同質（不成立時改看 Welch ANOVA）", "觀察值彼此獨立"], alt: "Kruskal-Wallis 檢定；事後比較依變異數同質性採 Tukey HSD 或 Games-Howell，並附 Holm 對照" }; };
   const cx = (a, b) => ({ m: "chisq", p: { a, b }, why: [`「${a}」與「${b}」都是類別變數`, "比較的是各類別的比例，而不是平均數"], as: ["期望次數小於 5 的格子不超過 20%", "每個人只出現在一個格子"], alt: "Fisher 精確檢定（2×2 表自動計算）" });
   switch (k) {
+    case "surv": { const E = advPool().det.endpoints || {}, e = E[s.ep] || Object.values(E)[0]; if (!e) return { err: "沒有偵測到存活終點。" }; const g = s.sg || "", covs = (s.scovs || []).filter(c => c !== e.time && c !== e.status);
+      if (covs.length) { const preds = g && !covs.includes(g) ? [g, ...covs] : covs; return { m: "cox", p: { time: e.time, event: e.status, evval: "", preds }, why: [`終點：${e.label}（時間「${e.time}」、事件「${e.status}」）`, `同時控制 ${covs.join("、")}，估計各變數的獨立風險比`], as: ["比例風險假設（自動以 Schoenfeld 殘差檢定）", "每個係數至少約 10 個事件"], alt: "違反比例風險時，可依該變數分層或加入時間交互作用；先用 Kaplan-Meier 看各組曲線" }; }
+      return { m: "km", p: { time: e.time, event: e.status, evval: "", g, t0: "", unit: "月" }, why: [`終點：${e.label}（時間「${e.time}」、事件「${e.status}」）`, g ? `比較「${g}」各組的存活曲線` : "估計整體存活曲線與中位存活時間", "有設限（追蹤結束仍未發生事件）的資料要用存活分析，不能用 t 檢定或卡方"], as: ["設限與事件無關（非資訊性設限）", "各組事件數不要太少（自動提醒）"], alt: "曲線交叉時同時看 Breslow 與 Tarone-Ware 檢定（自動計算）；要控制其他變數時，勾選上方的控制變數改用 Cox 迴歸" }; }
     case "describe": return s.vars.length ? { m: "desc", p: { vars: s.vars }, why: ["任何推論分析前都應先了解資料分布", "可及早發現輸入錯誤、極端值與缺失"], as: ["自動檢查常態性、極端值與缺失比例"], alt: "—" } : { err: "請至少勾選一個變數。" };
     case "cfa": { const it = (s.citems || []).filter(n => T(n) === "num"); return it.length >= 3 ? { m: "cfa", p: { factors: [{ name: "因素1", items: it }] }, why: ["要確認題目是否測量同一個構念，並估計每一題的代表性", "同時得到 McDonald's ω 與 AVE"], as: ["題目數值計分、近似常態", "樣本最好 200 人以上", "反向題已反向計分"], alt: "樣本小或結構不明時，先做探索性因素分析（R：psych::fa）" } : { err: "請至少勾選三個數值題項。" }; }
     case "repeated": { const ts = (s.times || []).filter(n => T(n) === "num"); if (ts.length < 2) return { err: "請至少勾選兩個時間點。" }; return { m: "rm", p: { times: ts, g: s.rg || "", id: s.rid || "" }, why: [`${ts.length} 個時間點來自同一批受試者`, s.rg ? `加上「${s.rg}」分組，可檢定各組變化是否不同（交互作用）` : "比較分數隨時間的變化", "混合模型可保留缺了部分時間點的受試者"], as: ["球形假設（三個以上時間點，自動 Greenhouse-Geisser 校正）", "殘差近似常態"], alt: "同時報告重複測量 ANOVA 與混合模型；有缺漏時以混合模型為主" }; }
@@ -6017,7 +6034,6 @@ function advGo(k, r) {
 }
 function renderRec(k) {
   const box = $(`#advr-${k}`); if (!box) return;
-  if (k === "surv") { box.innerHTML = `<div class="rec"><div class="rec-top"><div><div class="hint">建議方法</div><div class="name">Kaplan–Meier＋log-rank＋Cox 迴歸</div></div><a class="btn" href="#bio">前往一鍵生統報告</a></div></div>`; return; }
   const r = recommend(k);
   if (r.err) { box.innerHTML = `<p class="err">${esc(r.err)}</p>`; return; }
   box.innerHTML = `<div class="rec"><div class="rec-top"><div><div class="hint">建議方法</div><div class="name">${METHODS[r.m].name}</div></div><button class="btn" data-advgo="${k}" type="button">用這個方法分析</button></div>
@@ -6028,7 +6044,7 @@ $("#adv-fields").addEventListener("change", e => { const b = e.target.closest(".
 $("#adv-fields").addEventListener("click", e => {
   const g = e.target.closest("[data-advgo]");
   if (g) { const k = g.dataset.advgo, r = recommend(k); if (!r.err && advGo(k, r)) location.hash = "analyze"; return; }
-  if (e.target.id === "adv-all") { readAdv(); let n = 0; const bad = []; adv.qs.filter(k => k !== "surv").forEach(k => { const r = recommend(k), lbl = QS.find(q => q[0] === k)[1]; if (r.err) { bad.push(lbl); return; } if (advGo(k, r)) n++; else bad.push(lbl); }); toast(bad.length ? `已執行 ${n} 個分析（可切到「分析與報告」查看）；${bad.join("、")}無法執行，請見下方提示` : `已執行 ${n} 個分析`); if (n && !bad.length) location.hash = "analyze"; }
+  if (e.target.id === "adv-all") { readAdv(); let n = 0; const bad = []; adv.qs.forEach(k => { const r = recommend(k), lbl = QS.find(q => q[0] === k)[1]; if (r.err) { bad.push(lbl); return; } if (advGo(k, r)) n++; else bad.push(lbl); }); toast(bad.length ? `已執行 ${n} 個分析（可切到「分析與報告」查看）；${bad.join("、")}無法執行，請見下方提示` : `已執行 ${n} 個分析`); if (n && !bad.length) location.hash = "analyze"; }
 });
 
 /* ------------------------------------------------------------------ power */
