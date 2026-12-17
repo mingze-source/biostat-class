@@ -236,7 +236,8 @@ tr:hover .delrow,.delrow:focus-visible,.delrow[data-armed]{opacity:1}
 .banner.info{background:var(--accent-soft);color:var(--accent)}
 
 /* data page */
-.quality{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.quality{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.qcell .v small{font-size:12px;color:var(--muted);margin-left:5px;font-weight:400}
 @media (max-width:960px){.quality{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:520px){.quality{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .qcell{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--surface)}
@@ -463,6 +464,7 @@ details.fold,.ai-box,.fac,.checks-list,.preview-wrap,.cs-preview{border:1px soli
 .htitle{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.htitle b{font-size:14.5px}
 .htext{margin:3px 0 0;font-size:13.5px;line-height:1.65;color:var(--muted)}
 .hact{display:flex;flex-direction:column;gap:6px;align-items:stretch;min-width:120px}
+.hmain{min-width:0}.htitle .tag{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hok{padding:14px 16px;border-radius:var(--r-md);background:var(--ok-soft);color:var(--ok);font-size:13.5px;line-height:1.6;border:1px solid color-mix(in srgb,var(--ok) 25%,transparent)}
 .hok b{display:block;font-size:14.5px;margin-bottom:2px}
 .pill.info{background:var(--info-soft);color:var(--info)}
@@ -964,6 +966,23 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{tr
         <label class="f" for="cv-name">新變數名稱<input type="text" id="cv-name" placeholder="例如：學習動機"></label>
         <button class="btn ghost" id="cv-run">新增變數</button>
         <p class="hint">任一題項缺失時，新變數記為缺失。「差異」依清單順序，上面的是第一個。反向題請先在右側變數表按「反向計分」。</p>
+      </div>
+      <div class="panel stack" id="tidy-panel">
+        <h2>整理欄位與資料列</h2>
+        <p class="hint">每個步驟都會寫進分析紀錄並產生對應的 R／Python 程式碼。</p>
+        <details class="fold"><summary>刪除有缺失值的列</summary><div class="fold-body">
+          <p class="hint">只看勾選的欄位：勾選的欄位有缺失，該列就刪除；沒勾的欄位不刪、不插補，缺失值照樣保留。各分析本來就會排除「用到的變數」有缺失的列，只有要固定同一批分析樣本時才需要先刪。</p>
+          <div id="dn-ui" class="stack"></div></div></details>
+        <details class="fold"><summary>刪除欄位</summary><div class="fold-body"><div id="dc-ui" class="stack"></div></div></details>
+        <details class="fold"><summary>拆分欄位</summary><div class="fold-body">
+          <p class="hint">例如把「1:DECEASED」依「:」拆成代碼「1」與標籤「DECEASED」。前段留在原欄，後段放到新欄，新欄緊接在原欄右邊。</p>
+          <div id="sp-ui" class="stack"></div></div></details>
+        <details class="fold"><summary>重新編碼</summary><div class="fold-body">
+          <p class="hint">把類別改成新的寫法，例如 wt → WT。新值留白代表不改。</p>
+          <div id="rc-ui" class="stack"></div></div></details>
+        <details class="fold"><summary>排序</summary><div class="fold-body">
+          <p class="hint">先依第一個欄位排序，相同時再依第二個欄位；缺失值排在最後。</p>
+          <div id="so-ui" class="stack"></div></div></details>
       </div>
       <div class="panel stack">
         <h2>合併與轉換</h2>
@@ -4334,10 +4353,16 @@ function numLike(v) {
   if (m && (m[1] || m[3])) return { n: +m[2], how: (fw ? "全形數字、" : "") + (m[3] ? `帶單位「${m[3]}」` : "貨幣符號"), unit: (m[3] || "").toLowerCase() };
   return null;
 }
-function parseDate(v) {
+function parseDate(v, mdy) {
   const s = toHalf(v).trim();
+  // US month/day/year (11/13/13, 7/16/2014): used when the whole column is US-style, or when the value cannot be year/month/day
+  const us = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/);
+  const asUS = () => { const yy = +us[3], y = us[3].length === 2 ? (yy >= 50 ? 1900 + yy : 2000 + yy) : yy, mo = +us[1], d = +us[2];
+    const valid = mo >= 1 && mo <= 12 && d >= 1 && d <= new Date(Date.UTC(y, mo, 0)).getUTCDate();
+    return { y, mo, d, roc: false, ambig2: false, us: true, valid, fmt: "美式月/日/年", iso: valid ? `${y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}` : null }; };
+  if (us && mdy) return asUS();
   const m = s.match(/^(\d{2,4})([\/\-.])(\d{1,2})\2(\d{1,2})$/) || s.match(/^(\d{2,4})(年)(\d{1,2})月(\d{1,2})日?$/);
-  if (!m) return null;
+  if (!m) return us ? asUS() : null;
   const len = m[1].length, rawY = +m[1];
   // 3-digit year (e.g., 113/01/10) is unambiguously ROC; 2-digit year (e.g., 24/05/12) is ambiguous — treat >= 50 as 19xx/ROC warning rather than silently converting 24 -> 1935
   const ambig2 = len === 2;
@@ -4345,7 +4370,15 @@ function parseDate(v) {
   const y = roc ? rawY + 1911 : ambig2 ? (rawY >= 50 ? 1900 + rawY : 2000 + rawY) : rawY;
   const mo = +m[3], d = +m[4];
   const valid = mo >= 1 && mo <= 12 && d >= 1 && d <= new Date(Date.UTC(y, mo, 0)).getUTCDate();
+  if (!valid && us) { const u = asUS(); if (u.valid) return u; }
   return { y, mo, d, roc, ambig2, valid, fmt: (roc ? "民國" : ambig2 ? "兩位數年" : "西元") + (m[2] === "年" ? "年月日" : m[2]), iso: valid ? `${y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}` : null };
+}
+// A column is US-style (month/day/year) when some x/x/x values only make sense as month/day/year and none only as year/month/day
+function usDateCol(vals) {
+  let us = 0, ymd = 0;
+  vals.forEach(v => { const t = toHalf(v).trim(); if (!/^\d{1,2}\/\d{1,2}\/(\d{2}|\d{4})$/.test(t)) return; const a = parseDate(t, false), b = parseDate(t, true), aY = a && a.valid && !a.us;
+    if (b.valid && !aY) us++; else if (aY && !b.valid) ymd++; });
+  return us > 0 && ymd === 0;
 }
 const isMissLike = v => { const t = String(v ?? "").trim(); return MISS_WORDS.test(t) || XL_ERR.test(t); };
 function ruleFor(n, vals) {
@@ -4393,6 +4426,13 @@ function lev(a, b) { if (Math.abs(a.length - b.length) > 1) return 9; const d = 
 const SYN = [["男", /^(男|男性|男生|男士|m|male|man|boy|先生)$/], ["女", /^(女|女性|女生|女士|f|female|woman|girl|小姐)$/], ["是", /^(是|yes|y|true|對)$/], ["否", /^(否|no|false|不是)$/]];
 function canonLabel(s) { const t = toHalf(s).toLowerCase().replace(/[\s.。、,，_\-()（）「」"'`]/g, ""); for (const [k, re] of SYN) if (re.test(t)) return "§" + k; return t; }
 
+// Labels that differ by one character but are distinct codes, not typos: anything with digits (G12A/G12D, 5TH/7TH) or Roman-numeral stages (STAGE I/STAGE IV)
+function codeLike(a, b) {
+  if (/\d/.test(a) || /\d/.test(b)) return true;
+  const ta = toHalf(a).trim().split(/\s+/), tb = toHalf(b).trim().split(/\s+/); if (ta.length !== tb.length) return false;
+  const diff = ta.map((t, k) => [t, tb[k]]).filter(([x, y]) => x !== y), rom = t => /^[ivx]+[a-c]?$/i.test(t);
+  return diff.length === 1 && rom(diff[0][0]) && rom(diff[0][1]);
+}
 let HEALTH = { items: [], cells: new Map() };
 function healthCheck() {
   const out = [], N = S.rows.length, names = S.vars.map(v => v.name); if (!N) return { items: out, cells: new Map() };
@@ -4452,8 +4492,14 @@ function healthCheck() {
       return;
     }
     // categorical / text / date columns
-    const pd = rest.map(i => [i, parseDate(raw[i])]), parsed = pd.filter(([, d]) => d);
+    const mdy = usDateCol(rest.map(i => raw[i])), pd = rest.map(i => [i, parseDate(raw[i], mdy)]), parsed = pd.filter(([, d]) => d);
     if (DATE_NAME.test(n) ? parsed.length >= rest.length * 0.5 : parsed.length >= rest.length * 0.6 && parsed.length >= 3) {
+      const codeD = parsed.filter(([, d]) => d.valid && d.y > 2200 && d.d === 1);
+      if (codeD.length >= rest.length * 0.8) {
+        const map = Object.fromEntries([...new Set(codeD.map(([i]) => raw[i]))].map(v => { const d = parseDate(v, mdy); return [v, `${d.y}/${d.mo}`]; })), ex1 = Object.entries(map)[0];
+        add("warn", n, "疑似代碼被 Excel 轉成日期", `「${esc(n)}」有 ${codeD.length} 格像「${esc(ex1[0])}」這樣、年份遠在未來的日期，比較像代碼被 Excel 自動轉成日期（例如 ICD-O-3 形態碼 8500/3 會變成 8500 年 3 月 1 日）。若確實是代碼，可還原為「${esc(ex1[1])}」這種寫法。`, codeD.map(([i]) => i), [{ label: "還原成代碼", op: { t: "recode", v: n, map, why: "還原被 Excel 轉成日期的代碼" } }]);
+        return;
+      }
       const inv = parsed.filter(([, d]) => !d.valid).map(([i]) => i);
       if (inv.length) add("bad", n, "不存在的日期", `有 ${inv.length} 個日期不存在：${ex(inv, n)}（例如 2 月沒有 30 日、沒有 13 月）。`, inv, [{ label: "標為缺失", op: { t: "setna", v: n, rids: inv.map(i => ridOf(S.rows[i])) } }]);
       const unp = pd.filter(([, d]) => !d).map(([i]) => i);
@@ -4481,7 +4527,7 @@ function healthCheck() {
       });
       const lv = [...cnt.keys()];
       lv.filter(l => cnt.get(l) === 1 && rest.length >= 10).forEach(l => {
-        const near = lv.find(o => o !== l && cnt.get(o) >= 3 && canonLabel(o) !== canonLabel(l) && Math.min(o.length, l.length) >= 3 && lev(toHalf(o).toLowerCase(), toHalf(l).toLowerCase()) === 1);
+        const near = lv.find(o => o !== l && cnt.get(o) >= 3 && canonLabel(o) !== canonLabel(l) && Math.min(o.length, l.length) >= 3 && !codeLike(o, l) && lev(toHalf(o).toLowerCase(), toHalf(l).toLowerCase()) === 1);
         if (near) { const idx = rest.filter(i => raw[i] === l); add("info", n, "疑似打錯字", `「${esc(l)}」只出現 1 次，和常見的「${esc(near)}」（${cnt.get(near)} 次）只差一個字：${ex(idx, n)}。`, idx, [{ label: `改成「${near}」`, op: { t: "recode", v: n, map: { [l]: near } } }]); }
       });
     }
@@ -4557,7 +4603,7 @@ function refreshData() {
   const N = S.rows.length, names = S.vars.map(v => v.name), has = names.length > 0;
   $("#data-empty").hidden = has; $("#data-main").hidden = !has;
   const prevCv = $$("#cv-list input:checked").map(i => i.value).filter(v => varType(v) === "num");
-  renderL2W(); renderMerge();
+  renderL2W(); renderMerge(); renderTidy();
   $("#cv-items").innerHTML = `<div class="f" style="display:flex;flex-direction:column;gap:5px"><span class="hint" style="font-weight:500">要計算的數值變數</span>${multiList("cv-list", prevCv, "num")}</div>`;
   if (S.missCodes.size) $("#miss-codes").value = [...S.missCodes].join(", ");
   $("#src-label").innerHTML = has ? `<b>${esc(S.source)}</b> · ${N} 列 × ${names.length} 個變數` : "尚未載入資料";
@@ -4566,8 +4612,9 @@ function refreshData() {
   const keys = S.rows.map(r => names.map(n => r[n]).join("\u0001")), dup = keys.length - new Set(keys).size;
   const outInfo = new Map(); let outTotal = 0;
   S.vars.filter(v => v.type === "num").forEach(v => { const idx = S.rows.map((r, i) => (okVal(v.name, r[v.name]) ? i : -1)).filter(i => i >= 0); const a = idx.map(i => +S.rows[i][v.name]); const o = iqrOut(a).map(j => idx[j]); outInfo.set(v.name, o); outTotal += o.length; });
+  const complete = S.rows.filter(r => names.every(n => okVal(n, r[n]))).length, missPct = N && names.length ? 100 * missCells / (N * names.length) : 0;
   HEALTH = healthCheck(); const hN = HEALTH.items.filter(it => it.sev !== "info").length, hBad = HEALTH.items.some(it => it.sev === "bad");
-  $("#quality").innerHTML = [["資料列", N, ""], ["變數", names.length, ""], ["缺失格", missCells, missCells ? "warn" : ""], ["重複列", dup, dup ? "bad" : ""], ["極端值", outTotal, outTotal ? "warn" : ""], ["健檢問題", hN, hBad ? "bad" : hN ? "warn" : ""]].map(([k, v, c]) => `<div class="qcell ${c}"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("") + (dup ? `<div class="qcell" style="display:flex;align-items:center"><button class="btn ghost sm" id="dedupe">移除 ${dup} 列重複</button></div>` : "");
+  $("#quality").innerHTML = [["資料列", N, ""], ["變數", names.length, ""], ["缺失格", missCells ? `${missCells}<small>${fx(missPct, 1)}%</small>` : 0, missCells ? "warn" : ""], ["完整列", complete, N && !complete ? "bad" : complete < N ? "warn" : ""], ["重複列", dup, dup ? "bad" : ""], ["極端值", outTotal, outTotal ? "warn" : ""], ["健檢問題", hN, hBad ? "bad" : hN ? "warn" : ""]].map(([k, v, c]) => `<div class="qcell ${c}"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("") + (dup ? `<div class="qcell" style="display:flex;align-items:center"><button class="btn ghost sm" id="dedupe">移除 ${dup} 列重複</button></div>` : "");
   const rows = S.vars.map((v, i) => {
     const vals = S.rows.map(r => r[v.name]), valid = vals.filter(x => okVal(v.name, x)), miss = N - valid.length;
     let summ = "", act = "";
@@ -4612,12 +4659,35 @@ function applyOp(x) {
     case "scale": { const c = x.v, ids = new Set(x.rids || []), rows = []; if (vIdx(c) < 0 || !(x.f > 0)) return null; S.rows.forEach((r, i) => { if (ids.has(ridOf(r)) && isFinite(+r[c]) && !isMissAt(c, r[c])) { r[c] = String(+(+r[c] * x.f).toPrecision(12)); rows.push(i); } }); if (!rows.length) return null;
       const rl = rows.map(i => i + 1); return { text: `將「${c}」第 ${rl.slice(0, 8).join("、")}${rl.length > 8 ? " 等" : ""} 列乘以 ${x.f}（統一單位）`, R: `d[[${pq(c)}]][c(${rl.join(", ")})] <- d[[${pq(c)}]][c(${rl.join(", ")})] * ${x.f}`, Py: `d.iloc[[${rows.join(", ")}], d.columns.get_loc(${pq(c)})] *= ${x.f}` }; }
     case "recode": { const c = x.v, m = x.map || {}; if (vIdx(c) < 0) return null; let k = 0; S.rows.forEach(r => { const v = String(r[c] ?? "").trim(); if (Object.prototype.hasOwnProperty.call(m, v)) { r[c] = m[v]; k++; } }); if (!k) return null;
-      const pairs = Object.entries(m); return { text: `合併「${c}」的類別寫法：${pairs.map(([a, b]) => `${a} → ${b}`).join("、")}（${k} 格）`, R: pairs.map(([a, b]) => `d[[${pq(c)}]][d[[${pq(c)}]] == ${pq(a)}] <- ${pq(b)}`).join("\n"), Py: `d[${pq(c)}] = d[${pq(c)}].replace({${pairs.map(([a, b]) => `${pq(a)}: ${pq(b)}`).join(", ")}})` }; }
-    case "normdate": { const c = x.v; if (vIdx(c) < 0) return null; let k = 0, roc = false; S.rows.forEach(r => { const d = parseDate(r[c]); if (d && d.valid && d.iso !== r[c]) { if (d.roc) roc = true; r[c] = d.iso; k++; } }); if (!k) return null;
+      if (x.why) { const V = S.vars[vIdx(c)]; V.type = inferType(c); }
+      const pairs = Object.entries(m); return { text: `${x.why ? `${x.why}「${c}」` : x.custom ? `重新編碼「${c}」` : `合併「${c}」的類別寫法`}：${pairs.map(([a, b]) => `${a} → ${b}`).join("、")}（${k} 格）`, R: pairs.map(([a, b]) => `d[[${pq(c)}]][d[[${pq(c)}]] == ${pq(a)}] <- ${pq(b)}`).join("\n"), Py: `d[${pq(c)}] = d[${pq(c)}].replace({${pairs.map(([a, b]) => `${pq(a)}: ${pq(b)}`).join(", ")}})` }; }
+    case "normdate": { const c = x.v; if (vIdx(c) < 0) return null; let k = 0, roc = false, usd = false; const mdy = usDateCol(S.rows.map(r => r[c])); S.rows.forEach(r => { const d = parseDate(r[c], mdy); if (d && d.valid && d.iso !== r[c]) { if (d.roc) roc = true; if (d.us) usd = true; r[c] = d.iso; k++; } }); if (!k) return null;
+      if (usd && !roc) return { text: `將「${c}」的 ${k} 個日期統一為 YYYY-MM-DD（美式月/日/年已轉換）`, R: `d[[${pq(c)}]] <- format(as.Date(lubridate::parse_date_time(as.character(d[[${pq(c)}]]), orders = c("mdy", "ymd"))), "%Y-%m-%d")`, Py: `d[${pq(c)}] = pd.to_datetime(d[${pq(c)}].astype(str), format="mixed", dayfirst=False, errors="coerce").dt.strftime("%Y-%m-%d")` };
       return { text: `將「${c}」的 ${k} 個日期統一為 YYYY-MM-DD${roc ? "（民國年已轉西元）" : ""}`, R: `s <- gsub("[/.]", "-", trimws(as.character(d[[${pq(c)}]])))\ns <- ifelse(grepl("^[0-9]{3}-", s), paste0(as.integer(sub("-.*$", "", s)) + 1911L, sub("^[0-9]{3}", "", s)), s)\nd[[${pq(c)}]] <- format(as.Date(s), "%Y-%m-%d")`, Py: `s = d[${pq(c)}].astype(str).str.strip().str.replace(r"[/.]", "-", regex=True)\ns = s.str.replace(r"^(\\d{3})-", lambda m: f"{int(m.group(1))+1911}-", regex=True)\nd[${pq(c)}] = pd.to_datetime(s, errors="coerce").dt.strftime("%Y-%m-%d")` }; }
     case "delcol": { const i = vIdx(x.v); if (i < 0) return null; S.vars.splice(i, 1); S.rows.forEach(r => delete r[x.v]); return { text: `刪除空白欄「${x.v}」`, R: `d[[${pq(x.v)}]] <- NULL`, Py: `d = d.drop(columns=[${pq(x.v)}])` }; }
     case "delrows": { const ids = new Set(x.rids || []), gone = []; S.rows = S.rows.filter((r, i) => { if (ids.has(ridOf(r))) { gone.push(i + 1); return false; } return true; }); if (!gone.length) return null; return { text: `刪除 ${gone.length} 列幾乎空白的資料（第 ${gone.slice(0, 8).join("、")}${gone.length > 8 ? " 等" : ""} 列）`, R: `d <- d[-c(${gone.join(", ")}), ]`, Py: `d = d.drop(index=d.index[[${gone.map(i => i - 1).join(", ")}]])` }; }
     case "dedupid": { const c = x.v; if (vIdx(c) < 0) return null; const seen = new Set(), before = S.rows.length; S.rows = S.rows.filter(r => { const v = String(r[c] ?? "").trim(); if (isMissAt(c, v)) return true; if (seen.has(v)) return false; seen.add(v); return true; }); if (before === S.rows.length) return null; return { text: `「${c}」重複的編號只保留第一列（移除 ${before - S.rows.length} 列）`, R: `d <- d[!duplicated(d[[${pq(c)}]]) | is.na(d[[${pq(c)}]]), ]`, Py: `d = d[~d[${pq(c)}].duplicated() | d[${pq(c)}].isna()]` }; }
+    case "dropna": { const cols = (x.cols || []).filter(c => vIdx(c) >= 0); if (!cols.length) return null; const before = S.rows.length; S.rows = S.rows.filter(r => cols.every(c => okVal(c, r[c]))); const k = before - S.rows.length; if (!k) return null;
+      return { text: `刪除 ${k} 列在 ${cols.map(c => `「${c}」`).join("、")} 有缺失值的資料（${before} → ${S.rows.length} 列；其他欄位的缺失值保留）`, R: `d <- d[complete.cases(d[c(${cols.map(pq).join(", ")})]), ]`, Py: `d = d.dropna(subset=[${cols.map(pq).join(", ")}]).reset_index(drop=True)` }; }
+    case "dropcols": { const cols = (x.cols || []).filter(c => vIdx(c) >= 0); if (!cols.length) return null; S.vars = S.vars.filter(v => !cols.includes(v.name)); S.rows.forEach(r => cols.forEach(c => delete r[c])); cols.forEach(c => { S.colMiss.delete(c); delete S.ranges[c]; });
+      return { text: `刪除 ${cols.length} 個欄位：${cols.join("、")}`, R: `d <- d[, setdiff(names(d), c(${cols.map(pq).join(", ")})), drop = FALSE]`, Py: `d = d.drop(columns=[${cols.map(pq).join(", ")}])` }; }
+    case "split": { const c = x.v, sep = String(x.sep ?? ""), nn = String(x.nn ?? "").trim(), i = vIdx(c); if (i < 0 || !sep || !nn || vIdx(nn) >= 0) return null;
+      const hits = S.rows.filter(r => !isMissAt(c, r[c]) && String(r[c]).includes(sep)); if (!hits.length) return null;
+      S.rows.forEach(r => { const v = String(r[c] ?? ""), p = v.indexOf(sep); if (isMissAt(c, v) || p < 0) { r[nn] = ""; return; } r[c] = v.slice(0, p).trim(); r[nn] = v.slice(p + sep.length).trim(); });
+      S.vars.splice(i + 1, 0, { name: nn, type: "cat" }); S.vars[i].type = inferType(c); S.vars[i + 1].type = inferType(nn);
+      const isNum = n => S.rows.every(r => isMissAt(n, r[n]) || isFinite(+r[n])), n1 = isNum(c), n2 = isNum(nn);
+      return { text: `將「${c}」依「${sep}」拆成兩欄：前段留在「${c}」，後段放到新欄「${nn}」（${hits.length} 格）`,
+        R: `x <- as.character(d[[${pq(c)}]]); pos <- regexpr(${pq(sep)}, x, fixed = TRUE)\nd[[${pq(nn)}]] <- ifelse(pos > 0, trimws(substring(x, pos + nchar(${pq(sep)}))), NA)\nd[[${pq(c)}]] <- ifelse(pos > 0, trimws(substring(x, 1, pos - 1)), x)${n1 ? `\nd[[${pq(c)}]] <- as.numeric(d[[${pq(c)}]])` : ""}${n2 ? `\nd[[${pq(nn)}]] <- as.numeric(d[[${pq(nn)}]])` : ""}\nnm <- setdiff(names(d), ${pq(nn)}); d <- d[, append(nm, ${pq(nn)}, after = match(${pq(c)}, nm))]`,
+        Py: `parts = d[${pq(c)}].astype("string").str.split(${pq(sep)}, n=1, expand=True, regex=False)\nd[${pq(c)}] = parts[0].str.strip()\nd.insert(d.columns.get_loc(${pq(c)}) + 1, ${pq(nn)}, parts[1].str.strip())${n1 ? `\nd[${pq(c)}] = pd.to_numeric(d[${pq(c)}], errors="coerce")` : ""}${n2 ? `\nd[${pq(nn)}] = pd.to_numeric(d[${pq(nn)}], errors="coerce")` : ""}` }; }
+    case "sort": { const keys = (x.keys || []).filter(k => k && vIdx(k.v) >= 0); if (!keys.length) return null; const before = S.rows.map(ridOf).join("\u0001");
+      const numK = keys.map(k => S.rows.every(r => !okVal(k.v, r[k.v]) || isFinite(+r[k.v])));
+      S.rows.sort((a, b) => { for (let j = 0; j < keys.length; j++) { const k = keys[j], va = a[k.v], vb = b[k.v], ma = !okVal(k.v, va), mb = !okVal(k.v, vb);
+        if (ma || mb) { if (ma && mb) continue; return ma ? 1 : -1; }
+        const c = numK[j] ? (+va) - (+vb) : (String(va) < String(vb) ? -1 : String(va) > String(vb) ? 1 : 0); if (c) return k.desc ? -c : c; } return 0; });
+      if (S.rows.map(ridOf).join("\u0001") === before) return null;
+      return { text: `排序：依 ${keys.map(k => `「${k.v}」${k.desc ? "遞減" : "遞增"}`).join("，再依 ")}（缺失值排在最後）`,
+        R: `d <- d[order(${keys.map(k => `d[[${pq(k.v)}]]`).join(", ")}, decreasing = c(${keys.map(k => (k.desc ? "TRUE" : "FALSE")).join(", ")}), method = "radix"), ]`,
+        Py: `d = d.sort_values([${keys.map(k => pq(k.v)).join(", ")}], ascending=[${keys.map(k => (k.desc ? "False" : "True")).join(", ")}]).reset_index(drop=True)` }; }
     case "delrow": { const i = S.rows.findIndex(z => ridOf(z) === x.rid); if (i < 0) return null; S.rows.splice(i, 1); return { text: `刪除第 ${i + 1} 列`, R: "", Py: "" }; }
     case "merge": return mergeApply(x);
     case "l2w": return l2wApply(x);
@@ -5192,6 +5262,61 @@ function mergeApply(x) {
     R: `d2 <- read.csv(${pq(fn)}, fileEncoding = "UTF-8", check.names = FALSE)\n${how === "append" ? "d <- dplyr::bind_rows(d, d2)" : `d <- dplyr::${hw}(d, d2, by = c(${pq(x.lk)} = ${pq(x.rk)}), suffix = c("", "_2"))`}`,
     Py: `d2 = pd.read_csv(${pq(fn)})\n${how === "append" ? "d = pd.concat([d, d2], ignore_index=True)" : `d = d.merge(d2, how="${how === "full" ? "outer" : how}", left_on=${pq(x.lk)}, right_on=${pq(x.rk)}, suffixes=("", "_2"))`}` };
 }
+/* ---- tidy tools: drop rows with missing in chosen columns, drop columns, split, recode, sort */
+const missCount = n => S.rows.filter(r => !okVal(n, r[n])).length;
+function dnPreview() {
+  const el = $("#dn-prev"); if (!el) return; const cols = $$("#dn-list input:checked").map(i => i.value);
+  if (!cols.length) { el.textContent = "尚未勾選欄位。"; return; }
+  const keep = S.rows.filter(r => cols.every(c => okVal(c, r[c]))).length;
+  el.innerHTML = `會刪除 <b>${S.rows.length - keep}</b> 列，剩下 <b>${keep}</b> 列 × ${S.vars.length} 個變數。`;
+}
+function spPreview() {
+  const el = $("#sp-prev"); if (!el) return; const c = $("#sp-v")?.value, sep = $("#sp-sep")?.value ?? "";
+  if (!c || !sep) { el.textContent = "請選擇欄位並填入分隔符號。"; return; }
+  const hits = S.rows.filter(r => !isMissAt(c, r[c]) && String(r[c]).includes(sep));
+  if (!hits.length) { el.textContent = `「${c}」沒有任何一格含有「${sep}」。`; return; }
+  const ex = [...new Set(hits.map(r => String(r[c])))].slice(0, 2).map(v => { const p = v.indexOf(sep); return `「${esc(v)}」→「${esc(v.slice(0, p).trim())}」｜「${esc(v.slice(p + sep.length).trim())}」`; });
+  el.innerHTML = `${hits.length} 格含有「${esc(sep)}」，例如 ${ex.join("、")}。`;
+}
+function renderTidy() {
+  if (!$("#dn-ui")) return;
+  const keepDn = $$("#dn-list input:checked").map(i => i.value), keepDc = $$("#dc-list input:checked").map(i => i.value);
+  const missCols = S.vars.map(v => [v.name, missCount(v.name)]).filter(([, k]) => k > 0);
+  $("#dn-ui").innerHTML = missCols.length ? `<div class="row"><button type="button" class="btn quiet sm" id="dn-all">全選</button><button type="button" class="btn quiet sm" id="dn-none">全部取消</button></div><div class="checks-list" id="dn-list">${missCols.map(([n, k], i) => `<label><input type="checkbox" id="dn-list-${i}" value="${esc(n)}"${keepDn.includes(n) ? " checked" : ""}> ${esc(n)}<span class="tag">缺 ${k}</span></label>`).join("")}</div><p class="hint" id="dn-prev"></p><button class="btn ghost" id="dn-go">刪除這些列</button>` : `<p class="hint">目前沒有缺失值。</p>`;
+  dnPreview();
+  $("#dc-ui").innerHTML = `<div class="f" style="display:flex;flex-direction:column;gap:5px"><span class="hint" style="font-weight:500">要刪除的欄位</span>${multiList("dc-list", keepDc, "any")}</div><button class="btn ghost" id="dc-go">刪除勾選的欄位</button>`;
+  const spV = $("#sp-v")?.value || (S.vars.find(v => { const a = S.rows.map(r => r[v.name]).filter(x => !isMissAt(v.name, x)); return a.length && a.filter(x => /^[^:]+:[^:]+$/.test(String(x))).length >= a.length * 0.8; }) || {}).name, spSep = $("#sp-sep")?.value ?? ":", spN = $("#sp-nn")?.value ?? "";
+  $("#sp-ui").innerHTML = `<div class="power-grid"><label class="f" for="sp-v">要拆分的欄位<select id="sp-v">${varOptions("any", spV)}</select></label><label class="f" for="sp-sep">分隔符號<input type="text" id="sp-sep" value="${esc(spSep)}" placeholder=":"></label></div><label class="f" for="sp-nn">新欄位名稱（放後段）<input type="text" id="sp-nn" value="${esc(spN)}" placeholder="${spV ? esc(spV + "_2") : "例如：OS status"}"></label><p class="hint" id="sp-prev"></p><button class="btn ghost" id="sp-go">拆分</button>`;
+  spPreview();
+  const rcV = $("#rc-v")?.value || "", rcCand = S.vars.filter(v => { const k = levels(v.name).length; return k >= 1 && k <= 40; }).map(v => v.name);
+  const rcSel = rcCand.includes(rcV) ? rcV : "";
+  $("#rc-ui").innerHTML = `<label class="f" for="rc-v">欄位（40 個類別以內）<select id="rc-v"><option value="">— 請選擇 —</option>${rcCand.map(n => `<option value="${esc(n)}"${n === rcSel ? " selected" : ""}>${esc(n)}（${levels(n).length} 類）</option>`).join("")}</select></label>${rcSel ? tbl(["原值", "筆數", "新值"], levels(rcSel).map((l, i) => [esc(l), S.rows.filter(r => r[rcSel] === l).length, `<input type="text" data-rc="${i}" data-old="${esc(l)}" aria-label="${esc(l)} 的新值" placeholder="不改" style="min-width:7em">`]), { leftCols: [0, 2] }) + `<button class="btn ghost" id="rc-go">套用重新編碼</button>` : ""}`;
+  const k1 = $("#so-1")?.value || "", d1 = $("#so-1d")?.value || "asc", k2 = $("#so-2")?.value || "", d2 = $("#so-2d")?.value || "asc";
+  const dir = (id, v) => `<select id="${id}" aria-label="排序方向"><option value="asc"${v === "asc" ? " selected" : ""}>遞增（小到大、A→Z）</option><option value="desc"${v === "desc" ? " selected" : ""}>遞減</option></select>`;
+  $("#so-ui").innerHTML = `<div class="power-grid"><label class="f" for="so-1">第一個欄位<select id="so-1">${varOptions("any", k1)}</select></label><label class="f" for="so-1d">方向${dir("so-1d", d1)}</label><label class="f" for="so-2">第二個欄位（可不選）<select id="so-2">${varOptions("any", k2, "（不選）")}</select></label><label class="f" for="so-2d">方向${dir("so-2d", d2)}</label></div><button class="btn ghost" id="so-go">排序</button>`;
+}
+document.addEventListener("change", e => {
+  if (e.target.closest("#dn-list")) dnPreview();
+  if (e.target.id === "sp-v") spPreview();
+  if (e.target.id === "rc-v") renderTidy();
+});
+document.addEventListener("input", e => { if (e.target.id === "sp-sep") spPreview(); });
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || !b.closest("#tidy-panel")) return;
+  if (b.id === "dn-all" || b.id === "dn-none") { $$("#dn-list input").forEach(i => i.checked = b.id === "dn-all"); dnPreview(); }
+  if (b.id === "dn-go") { const cols = $$("#dn-list input:checked").map(i => i.value); if (!cols.length) { toast("請先勾選欄位"); return; }
+    const before = S.rows.length; if (doOp({ t: "dropna", cols })) toast(`已刪除 ${before - S.rows.length} 列，剩下 ${S.rows.length} 列`); }
+  if (b.id === "dc-go") { const cols = $$("#dc-list input:checked").map(i => i.value); if (!cols.length) { toast("請先勾選欄位"); return; }
+    if (!b.dataset.armed) { b.dataset.armed = "1"; b.textContent = `確定刪除 ${cols.length} 個欄位？`; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = "刪除勾選的欄位"; } }, 3000); return; }
+    if (doOp({ t: "dropcols", cols })) toast(`已刪除 ${cols.length} 個欄位，剩下 ${S.vars.length} 個變數`); }
+  if (b.id === "sp-go") { const v = $("#sp-v").value, sep = $("#sp-sep").value, nn = ($("#sp-nn").value.trim() || (v ? v + "_2" : ""));
+    if (!v || !sep) { toast("請選擇欄位並填入分隔符號"); return; } if (vIdx(nn) >= 0) { toast(`已經有叫「${nn}」的欄位，請換一個名稱`); return; }
+    if (doOp({ t: "split", v, sep, nn })) { $("#sp-nn").value = ""; toast(`已拆成「${v}」與「${nn}」`); } }
+  if (b.id === "rc-go") { const v = $("#rc-v").value, map = {}; $$("#rc-ui input[data-rc]").forEach(i => { const nv = i.value.trim(); if (nv && nv !== i.dataset.old) map[i.dataset.old] = nv; });
+    if (!Object.keys(map).length) { toast("請至少填一個新值"); return; } if (doOp({ t: "recode", v, map, custom: true })) toast("已重新編碼"); }
+  if (b.id === "so-go") { const keys = [["so-1", "so-1d"], ["so-2", "so-2d"]].map(([a, d]) => ({ v: $("#" + a).value, desc: $("#" + d).value === "desc" })).filter(k => k.v);
+    if (!keys.length) { toast("請選擇排序欄位"); return; } if (keys.length === 2 && keys[0].v === keys[1].v) keys.pop(); if (doOp({ t: "sort", keys })) toast("已排序"); }
+});
 function renderL2W() {
   const keep = { id: $("#lw-id")?.value, t: $("#lw-time")?.value, vals: $$("#lw-vals input:checked").map(i => i.value).filter(v => varType(v) === "num") };
   $("#l2w-ui").innerHTML = `<div class="power-grid"><label class="f" for="lw-id">受試者編號<select id="lw-id">${varOptions("any", keep.id)}</select></label><label class="f" for="lw-time">時間或情境欄位<select id="lw-time">${varOptions("any", keep.t)}</select></label></div><div class="f" style="display:flex;flex-direction:column;gap:5px"><span class="hint" style="font-weight:500">要展開的測量值</span>${multiList("lw-vals", keep.vals, "num")}</div><button class="btn ghost" id="lw-go">轉成寬格式</button>`;
