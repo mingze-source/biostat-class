@@ -4057,6 +4057,294 @@ Object.assign(RUN, {
   }
 });
 
+/* ================================================================== added methods, part 3 (probit, log-linear, nonlinear regression, ARIMA, multiple response, runs test, Box's M, multiple imputation) */
+const lPhi = z => (z > -37 ? Math.log(Math.max(ncdf(z), 1e-300)) : -0.5 * z * z - Math.log(-z) - 0.9189385332046728);
+const dnorm = z => Math.exp(-0.5 * z * z) / 2.5066282746310002;
+function randn(rnd) { let u = 0; while (!u) u = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rnd()); }
+function rchisq(df, rnd) { let s = 0; for (let i = 0; i < Math.floor(df); i++) s += randn(rnd) ** 2; const f = df - Math.floor(df); if (f > 0) { const g = randn(rnd); s += f * g * g; } return s; }
+// Box's M test of equal covariance matrices (chi-square and F approximations, as SPSS)
+function boxM(G) {
+  const k = G.length, p = G[0][0].length, ns = G.map(g => g.length), N = sum(ns);
+  if (ns.some(n => n <= p)) return null;
+  const Si = G.map(g => sscp(g, colMeans(g)).map(r => r.map(v => v / (g.length - 1)))), Sp = Array.from({ length: p }, (_, a) => Array.from({ length: p }, (_, b) => sum(Si.map((S, i) => (ns[i] - 1) * S[a][b])) / (N - k)));
+  const ld = A => { const e = eigSym(A).values; return e.some(v => !(v > 0)) ? NaN : sum(e.map(Math.log)); };
+  const M = (N - k) * ld(Sp) - sum(Si.map((S, i) => (ns[i] - 1) * ld(S))); if (!isFinite(M)) return null;
+  const c1 = (sum(ns.map(n => 1 / (n - 1))) - 1 / (N - k)) * (2 * p * p + 3 * p - 1) / (6 * (p + 1) * (k - 1)), df1 = p * (p + 1) * (k - 1) / 2, chi = M * (1 - c1);
+  const c2 = (sum(ns.map(n => 1 / (n - 1) ** 2)) - 1 / (N - k) ** 2) * (p - 1) * (p + 2) / (6 * (k - 1)); let F, df2;
+  if (c2 > c1 * c1) { df2 = (df1 + 2) / (c2 - c1 * c1); const b = df1 / (1 - c1 - df1 / df2); F = M / b; } else { df2 = (df1 + 2) / (c1 * c1 - c2); const b = df2 / (1 - c1 + 2 / df2); F = df2 * M / (df1 * (b - M)); }
+  return { M, chi, df: df1, p: pChi(chi, df1), F, df1, df2, pF: pF(F, df1, df2) };
+}
+// iterative proportional fitting for a hierarchical log-linear model on an r-way table (cells as flat array)
+function ipf(O, dims, margins) {
+  const nC = O.length, idx = c => { const r = []; let x = c; for (let j = dims.length - 1; j >= 0; j--) { r[j] = x % dims[j]; x = Math.floor(x / dims[j]); } return r; }, I = Array.from({ length: nC }, (_, c) => idx(c));
+  let E = Array(nC).fill(sum(O) / nC);
+  for (let it = 0; it < 1000; it++) { let ch = 0;
+    margins.forEach(mg => { const key = c => mg.map(j => I[c][j]).join(","), om = new Map(), em = new Map(); for (let c = 0; c < nC; c++) { const k = key(c); om.set(k, (om.get(k) || 0) + O[c]); em.set(k, (em.get(k) || 0) + E[c]); } for (let c = 0; c < nC; c++) { const k = key(c), e = em.get(k), v = e > 0 ? E[c] * om.get(k) / e : 0; ch = Math.max(ch, Math.abs(v - E[c])); E[c] = v; } });
+    if (ch < 1e-10) break; }
+  return E;
+}
+const g2stat = (O, E) => 2 * sum(O.map((o, i) => (o > 0 ? o * Math.log(o / E[i]) : 0)));
+// Levenberg–Marquardt least squares with numerical Jacobian
+function lmFit(f, x, y, b0) {
+  let b = b0.slice(), lam = 1e-3; const n = x.length, k = b.length, res = bb => y.map((v, i) => v - f(x[i], bb)), sse = r => sum(r.map(e => e * e));
+  const jac = bb => x.map(xi => bb.map((_, j) => { const h = 1e-7 * (1 + Math.abs(bb[j])), a = bb.slice(), c = bb.slice(); a[j] += h; c[j] -= h; return (f(xi, a) - f(xi, c)) / (2 * h); }));
+  let r = res(b), S0 = sse(r), conv = false;
+  for (let it = 0; it < 500; it++) {
+    const J = jac(b), JtJ = Array.from({ length: k }, (_, a) => Array.from({ length: k }, (_, c) => sum(J.map(row => row[a] * row[c])))), Jtr = Array.from({ length: k }, (_, a) => sum(J.map((row, i) => row[a] * r[i])));
+    let improved = false;
+    for (let t = 0; t < 30; t++) { const A = JtJ.map((row, a) => row.map((v, c) => v + (a === c ? lam * (v || 1e-12) : 0))), Ai = inv(A); if (!Ai) { lam *= 10; continue; } const st = Ai.map(row => dot(row, Jtr)), nb = b.map((v, j) => v + st[j]), nr = res(nb), S1 = sse(nr);
+      if (isFinite(S1) && S1 < S0) { const rel = (S0 - S1) / (S0 + 1e-300); b = nb; r = nr; S0 = S1; lam = Math.max(lam / 10, 1e-12); improved = true; if (rel < 1e-14 || Math.max(...st.map((s, j) => Math.abs(s) / (Math.abs(b[j]) + 1e-10))) < 1e-11) conv = true; break; } lam *= 10; }
+    if (!improved) { conv = true; break; } if (conv) break;
+  }
+  const J = jac(b), JtJ = Array.from({ length: k }, (_, a) => Array.from({ length: k }, (_, c) => sum(J.map(row => row[a] * row[c])))), Vi = inv(JtJ), s2 = S0 / (n - k);
+  return { b, sse: S0, se: Vi ? Vi.map((row, j) => Math.sqrt(row[j] * s2)) : b.map(() => NaN), conv };
+}
+const NL_MODELS = {
+  exp: { lab: "指數：y = a·e^(b·x)", pn: ["a", "b"], f: (x, b) => b[0] * Math.exp(b[1] * x), R: "a * exp(b * x)", start: (x, y) => { if (y.every(v => v > 0)) { const r = ols(x.map(v => [1, v]), y.map(Math.log)); if (r) return [Math.exp(r.b[0]), r.b[1]]; } return [mean(y), 0.01]; } },
+  power: { lab: "冪次：y = a·x^b", pn: ["a", "b"], f: (x, b) => b[0] * Math.pow(x, b[1]), R: "a * x^b", start: (x, y) => { if (x.every(v => v > 0) && y.every(v => v > 0)) { const r = ols(x.map(v => [1, Math.log(v)]), y.map(Math.log)); if (r) return [Math.exp(r.b[0]), r.b[1]]; } return [mean(y), 1]; } },
+  logistic: { lab: "邏輯斯成長：y = a / (1 + e^(−b(x − c)))", pn: ["a", "b", "c"], f: (x, b) => b[0] / (1 + Math.exp(-b[1] * (x - b[2]))), R: "a / (1 + exp(-b * (x - c)))", start: (x, y) => [Math.max(...y) * 1.05, 4 / ((Math.max(...x) - Math.min(...x)) || 1), quant(x, 0.5)] },
+  mm: { lab: "Michaelis-Menten：y = a·x / (b + x)", pn: ["a", "b"], f: (x, b) => b[0] * x / (b[1] + x), R: "a * x / (b + x)", start: (x, y) => [Math.max(...y), quant(x, 0.5)] },
+  fourpl: { lab: "四參數邏輯斯（4PL）：y = d + (a − d) / (1 + (x/c)^b)", pn: ["a", "b", "c", "d"], f: (x, b) => b[3] + (b[0] - b[3]) / (1 + Math.pow(x / b[2], b[1])), R: "d + (a - d) / (1 + (x / c)^b)", start: (x, y) => { const lo = x.indexOf(Math.min(...x)), hi = x.indexOf(Math.max(...x)); return [y[lo], 1, quant(x, 0.5), y[hi]]; } }
+};
+// ARMA exact Gaussian likelihood by Kalman filter (Harvey state space), σ² concentrated out
+function armaPrep(phi, theta) { const p = phi.length, q = theta.length, r = Math.max(p, q + 1), T = Array.from({ length: r }, (_, i) => Array.from({ length: r }, (_, j) => (j === 0 ? phi[i] || 0 : j === i + 1 ? 1 : 0))), R = Array.from({ length: r }, (_, i) => (i === 0 ? 1 : theta[i - 1] || 0));
+  const r2 = r * r, A = Array.from({ length: r2 }, (_, a) => Array.from({ length: r2 }, (_, b) => { const i = Math.floor(a / r), j = a % r, k = Math.floor(b / r), l = b % r; return (a === b ? 1 : 0) - T[i][k] * T[j][l]; })), rhs = Array.from({ length: r2 }, (_, a) => R[Math.floor(a / r)] * R[a % r]), Ai = inv(A); if (!Ai) return null;
+  const v = Ai.map(row => dot(row, rhs)), P0 = Array.from({ length: r }, (_, i) => Array.from({ length: r }, (_, j) => v[i * r + j])); return { T, R, P0, r }; }
+function armaKF(w, phi, theta, mu) {
+  const S = armaPrep(phi, theta); if (!S) return null; const { T, R, r } = S; let a = Array(r).fill(0), P = S.P0.map(x => x.slice()); const n = w.length, v = [], F = [];
+  for (let t = 0; t < n; t++) { const ft = P[0][0], vt = w[t] - mu - a[0]; v.push(vt); F.push(ft); const K = P.map(row => row[0] / ft);
+    const au = a.map((x, i) => x + K[i] * vt), Pu = P.map((row, i) => row.map((x, j) => x - K[i] * P[0][j]));
+    a = T.map(row => dot(row, au)); const TP = matMul(T, Pu); P = matMul(TP, tp(T)).map((row, i) => row.map((x, j) => x + R[i] * R[j])); }
+  const s2 = sum(v.map((x, i) => x * x / F[i])) / n, ll = -0.5 * (n * Math.log(2 * Math.PI * s2) + sum(F.map(Math.log)) + n);
+  return { ll, s2, v, F, a, P, T, R };
+}
+function pacfToCoef(u) { const a = u.map(Math.tanh), p = a.length; let phi = []; for (let k = 0; k < p; k++) { const nw = phi.map((v, j) => v - a[k] * phi[k - 1 - j]); nw.push(a[k]); phi = nw; } return phi; }
+function coefToPacf(phi) { let c = phi.slice(); const p = c.length, a = Array(p); for (let k = p - 1; k >= 0; k--) { const ak = c[k]; if (!(Math.abs(ak) < 0.999)) return null; a[k] = ak; c = c.slice(0, k).map((v, j) => (v + ak * c[k - 1 - j]) / (1 - ak * ak)); } return a.map(Math.atanh); }
+function hannanRissanen(w, P, Q) {
+  const n = w.length, m = mean(w), x = w.map(v => v - m), L = Math.min(Math.max(P, Q) + 6, Math.floor(n / 4)), r = acfOf(x, L), ar = (() => { let phi = []; for (let k = 0; k < L; k++) { const num = r[k] - sum(phi.map((p_, j) => p_ * r[k - 1 - j])), den = 1 - sum(phi.map((p_, j) => p_ * r[j])), a2 = num / den; phi = [...phi.map((p_, j) => p_ - a2 * phi[k - 1 - j]), a2]; } return phi; })();
+  const e = x.map((v, t) => (t < L ? 0 : v - sum(ar.map((c, j) => c * x[t - 1 - j])))), st = Math.max(P, Q, L), X = [], Y = [];
+  for (let t = st; t < n; t++) { X.push([...Array.from({ length: P }, (_, j) => x[t - 1 - j]), ...Array.from({ length: Q }, (_, j) => e[t - 1 - j])]); Y.push(x[t]); }
+  if (!X.length || !X[0].length) return { phi: [], theta: [] }; const f = ols(X, Y); return f ? { phi: f.b.slice(0, P), theta: f.b.slice(P) } : null;
+}
+function acfOf(x, L) { const n = x.length, m = mean(x), c0 = sum(x.map(v => (v - m) ** 2)) / n; return Array.from({ length: L }, (_, k) => sum(x.slice(k + 1).map((v, i) => (v - m) * (x[i] - m))) / n / c0); }
+function pacfOf(r) { const L = r.length, out = []; let phi = []; for (let k = 0; k < L; k++) { const num = r[k] - sum(phi.map((p, j) => p * r[k - 1 - j])), den = 1 - sum(phi.map((p, j) => p * r[j])), a = num / den; phi = [...phi.map((p, j) => p - a * phi[k - 1 - j]), a]; out.push(a); } return out; }
+function svgACF(vals, n, title) {
+  const W = 560, H = 220, m = { l: 44, r: 10, t: 22, b: 30 }, ys = lin(-1, 1, H - m.b, m.t), bw = (W - m.l - m.r) / vals.length, lim = 1.96 / Math.sqrt(n);
+  let o = svgOpen(W, H, title) + yAxis(ys, m, W) + `<text class="lbl" x="${m.l}" y="14">${esc(title)}</text>`;
+  [lim, -lim].forEach(v => o += `<line x1="${m.l}" x2="${W - m.r}" y1="${ys(v)}" y2="${ys(v)}" stroke="var(--bad)" stroke-dasharray="4 4"/>`);
+  vals.forEach((v, i) => { const x = m.l + (i + 0.5) * bw; o += `<line x1="${x}" x2="${x}" y1="${ys(0)}" y2="${ys(v)}" stroke="var(--c1)" stroke-width="${Math.max(2, bw * 0.4)}"/>` + (i % 2 === 0 ? `<text class="tk" x="${x}" y="${H - m.b + 14}" text-anchor="middle">${i + 1}</text>` : ""); });
+  return o + "</svg>";
+}
+function svgTS(y, fc, lo, hi, yname) {
+  const n = y.length, h = fc.length, W = 560, H = 280, m = { l: 52, r: 12, t: 14, b: 32 }, all = [...y, ...lo, ...hi].filter(isFinite), xs = i => m.l + i / Math.max(1, n + h - 1) * (W - m.l - m.r), ys = lin(Math.min(...all), Math.max(...all), H - m.b, m.t);
+  let o = svgOpen(W, H, `${yname} 時間序列`) + yAxis(ys, m, W);
+  if (h) o += `<path d="${[...lo.map((v, i) => `${i ? "L" : "M"}${xs(n + i).toFixed(1)} ${ys(v).toFixed(1)}`), ...hi.map((v, i) => `L${xs(n + h - 1 - i).toFixed(1)} ${ys(hi[h - 1 - i]).toFixed(1)}`)].join("")}Z" fill="var(--c2)" fill-opacity=".18"/>`;
+  o += `<path d="${y.map((v, i) => `${i ? "L" : "M"}${xs(i).toFixed(1)} ${ys(v).toFixed(1)}`).join("")}" fill="none" stroke="var(--c1)" stroke-width="1.6"/>`;
+  if (h) o += `<path d="M${xs(n - 1).toFixed(1)} ${ys(y[n - 1]).toFixed(1)}${fc.map((v, i) => `L${xs(n + i).toFixed(1)} ${ys(v).toFixed(1)}`).join("")}" fill="none" stroke="var(--c2)" stroke-width="2" stroke-dasharray="5 3"/>`;
+  return o + `<text class="ttl" x="${(m.l + W - m.r) / 2}" y="${H - 6}" text-anchor="middle">時間順序（虛線與色帶：預測值與 95% 預測區間）</text></svg>`;
+}
+
+Object.assign(METHODS, {
+  probit: { cat: "reg", name: "Probit 迴歸", fields: [{ k: "y", label: "結果變數（兩類）", type: "cat" }, { k: "pos", label: "代表「事件」的類別（留空＝第二類）", input: "text", def: "" }, { k: "preds", label: "預測變數（可複選）", multi: true, type: "any" }] },
+  nlreg: { cat: "reg", name: "非線性迴歸", fields: [{ k: "x", label: "自變數 X（數值）", type: "num" }, { k: "y", label: "依變數 Y（數值）", type: "num" }, { k: "model", label: "模型", input: "select", opts: Object.entries(NL_MODELS).map(([k, m]) => [k, m.lab]), def: "exp" }] },
+  mi: { cat: "reg", name: "多重插補（MICE）＋合併迴歸", fields: [{ k: "y", label: "結果變數（數值）", type: "num" }, { k: "preds", label: "預測變數（數值或兩類別）", multi: true, type: "any" }, { k: "aux", label: "輔助變數（只用來插補，可不選）", multi: true, type: "any", optional: true }, { k: "m", label: "插補次數", input: "number", def: "20" }] },
+  loglin: { cat: "cat", name: "對數線性模型（層級）", fields: [{ k: "vars", label: "類別變數（2 或 3 個）", multi: true, type: "cat" }] },
+  runs: { cat: "np", name: "連檢定（Runs test）", fields: [{ k: "x", label: "變數（依資料列順序）", type: "num" }, { k: "cut", label: "切點", input: "select", opts: [["median", "中位數（SPSS 預設）"], ["mean", "平均數"], ["mode", "眾數"]], def: "median" }] },
+  boxm: { cat: "par", name: "Box's M 共變異數同質性檢定", fields: [{ k: "vars", label: "數值變數（兩個以上）", multi: true, type: "num" }, { k: "g", label: "分組變數", type: "cat" }] },
+  mresp: { cat: "desc", name: "複選題分析", fields: [{ k: "items", label: "同一題的選項變數（每個選項一欄）", multi: true, type: "any" }, { k: "val", label: "代表「有勾選」的值（留空＝自動判斷 1、是、Yes）", input: "text", def: "" }, { k: "g", label: "交叉分組（可不選）", type: "cat", optional: true }] },
+  arima: { cat: "ts", name: "時間序列 ARIMA", fields: [{ k: "y", label: "時間序列（數值）", type: "num" }, { k: "t", label: "時間排序變數（可不選＝依資料列順序）", type: "any", optional: true }, { k: "p", label: "AR 階數 p", input: "number", def: "1" }, { k: "d", label: "差分次數 d", input: "number", def: "0" }, { k: "q", label: "MA 階數 q", input: "number", def: "0" }, { k: "c", label: "常數項", input: "select", opts: [["auto", "自動（d = 0 時估計平均數，d ≥ 1 時不含）"], ["yes", "估計常數（d ≥ 1 時為漂移項）"], ["no", "不含常數"]], def: "auto" }, { k: "h", label: "預測期數", input: "number", def: "12" }] }
+});
+METHOD_CATS.push(["ts", "⑩ 時間序列"]);
+METHOD_ORDER.splice(METHOD_ORDER.indexOf("desc") + 1, 0, "mresp");
+METHOD_ORDER.splice(METHOD_ORDER.indexOf("manova") + 1, 0, "boxm");
+METHOD_ORDER.splice(METHOD_ORDER.indexOf("cochranq") + 1, 0, "runs");
+METHOD_ORDER.splice(METHOD_ORDER.indexOf("cmh") + 1, 0, "loglin");
+METHOD_ORDER.splice(METHOD_ORDER.indexOf("logreg") + 1, 0, "probit");
+METHOD_ORDER.splice(METHOD_ORDER.indexOf("poisson") + 1, 0, "nlreg", "mi");
+METHOD_ORDER.push("arima");
+Object.assign(LV_RULE, { "probit.y": [2, 2], "boxm.g": [2, 20], "mresp.g": [2, 20] });
+
+Object.assign(TEACH, {
+  probit: { what: "以常態累積分布連結預測二元結果，與邏輯斯迴歸相似。", when: "劑量反應、毒理學，或理論上結果由常態潛在變數超過門檻決定時。", read: ["係數是潛在常態變數的 z 分數變化，不能直接解讀為勝算比。", "probit 係數約為 logit 係數 ÷ 1.6，兩者結論通常一致。"], traps: ["把係數當成機率的改變量。"] },
+  nlreg: { what: "用指定的非線性公式（例如指數、成長曲線、劑量反應）擬合資料。", when: "理論上已知關係的形狀，例如藥物濃度衰減、細菌生長、酵素動力學。", read: ["參數有實際意義，例如 4PL 的 c 是 EC50。", "R² 只供參考；殘差圖與參數的合理性更重要。", "非線性模型需要起始值，本站自動估計；結果不合理時可換模型。"], traps: ["模型與資料形狀不符卻硬套。", "外推到資料範圍以外。"] },
+  mi: { what: "用其他變數的資訊為缺失值產生多組合理的填補值，分別分析後用 Rubin 規則合併，保留不確定性。", when: "缺失比例不低（例如 > 5%），且缺失可能與其他觀察到的變數有關（MAR）。", read: ["本站用鏈式方程（MICE）：數值變數以預測平均配對法（PMM），兩類別變數以邏輯斯迴歸插補。", "合併結果的 FMI（缺失資訊比例）越高，代表缺失對推論影響越大。", "同時列出完整個案分析供比較。"], traps: ["缺失與未觀察到的值本身有關（MNAR）時，插補也無法完全修正。", "只插補一次就當成真實資料分析，會低估標準誤。"] },
+  loglin: { what: "分析 2 到 3 個類別變數之間的關聯結構，找出能描述列聯表的最簡模型。", when: "多個類別變數，想知道哪些變數之間有關聯、是否有三因子交互作用。", read: ["G² 的 p > .05 代表模型與資料沒有顯著差異（模型可接受）；在可接受的模型中選最簡單的。", "[AB][C] 表示 A 與 B 有關，C 與兩者獨立。", "偏關聯檢定顯示刪除某個雙因子關聯後適配是否明顯變差。"], traps: ["格子期望次數太小時，G² 近似不準。"] },
+  runs: { what: "檢定一串資料的排列順序是否隨機。", when: "檢查資料是否有趨勢或週期、殘差是否獨立、抽樣順序是否隨機。", read: ["依切點把資料分成高低兩類，計算連（連續同類的段落）的個數。", "連太少代表有聚集或趨勢；太多代表交替震盪。"], traps: ["資料順序本身沒有意義時，這個檢定也沒有意義。"] },
+  boxm: { what: "檢定各組的共變異數矩陣是否相同，是 MANOVA 與區別分析的前提。", when: "做 MANOVA、區別分析前檢查假設。", read: ["Box's M 對常態性很敏感，樣本大時容易顯著；通常以 p < .001 作為違反的標準。", "違反時，MANOVA 改看 Pillai's trace，區別分析可考慮二次判別。"], traps: ["樣本大時把輕微差異當成嚴重違反。"] },
+  mresp: { what: "整理「可複選」題目：每個選項的勾選次數、占所有回答的比例、占受訪者的比例。", when: "問卷的複選題，例如「你使用過哪些服務（可複選）」。", read: ["「占回答 %」加總為 100%；「占個案 %」加總可超過 100%，因為每人可選多項。", "可依分組交叉，比較各組勾選比例。"], traps: ["把各選項當成互斥類別做卡方。"] },
+  arima: { what: "用過去的值與過去的預測誤差描述時間序列，並預測未來。", when: "等間隔的時間序列，例如每月門診量、每日病例數。", read: ["d：要差分幾次才能去除趨勢；p：自我迴歸階數；q：移動平均階數。", "先看 ACF／PACF 圖：PACF 在 p 期後截斷、ACF 在 q 期後截斷可作為參考。", "Ljung-Box 檢定 p > .05 代表殘差像白雜訊，模型已抓到主要結構。", "比較不同模型時，AIC 越小越好。"], traps: ["序列有明顯季節性卻用非季節模型。", "時間間隔不等或有缺漏。"] }
+});
+
+Object.assign(RUN, {
+  probit(p) {
+    const { y } = p, preds = p.preds || []; if (!y || !preds.length) fail("請選擇結果變數與預測變數。"); if (preds.includes(y)) fail("結果變數不能同時是預測變數。");
+    const rows = cases([y, ...preds]), lv = levels(y, rows); if (lv.length !== 2) fail(`「${y}」有 ${lv.length} 類，Probit 需要剛好兩類。`);
+    let pos = String(p.pos ?? "").trim(); if (pos && !lv.includes(pos)) fail(`沒有「${pos}」這個類別。`); if (!pos) pos = lv[1];
+    const ds = design(rows, preds), X = ds.X, Y = rows.map(r => (r[y] === pos ? 1 : 0)), P = X[0].length, n = rows.length;
+    const ll = b => sum(X.map((x, i) => { const e = dot(x, b); return Y[i] ? lPhi(e) : lPhi(-e); }));
+    const gr = b => { const g = Array(P).fill(0); X.forEach((x, i) => { const e = dot(x, b), s = Y[i] ? 1 : -1, lam = Math.exp(Math.log(dnorm(e)) - lPhi(s * e)) * s; for (let a = 0; a < P; a++) g[a] += lam * x[a]; }); return g; };
+    const fit = newtonMax(b => ({ ll: ll(b), g: gr(b), H: numJac(gr, b) }), Array(P).fill(0)); if (!fit.conv) fail("模型沒有收斂（可能有完全分離）。");
+    const k1 = sum(Y), ll0 = k1 * Math.log(k1 / n) + (n - k1) * Math.log(1 - k1 / n), lr = 2 * (fit.ll - ll0);
+    const pred = X.map(x => (ncdf(dot(x, fit.b)) >= 0.5 ? 1 : 0)), acc = mean(pred.map((v, i) => (v === Y[i] ? 1 : 0)));
+    const rowsT = ds.cols.map((c, a) => { const z = zrow(fit.b[a], fit.se[a]); return { cells: [esc(coefLabel(c)), fx(z.b), fx(z.se), fx(z.b / z.se), fp(z.p), `[${fx(z.lo)}, ${fx(z.hi)}]`], cls: a && z.p < 0.05 ? "hl" : "", z, c, a }; });
+    const t1 = tbl(["參數", I("B"), I("SE"), I("z"), I("p"), "95% CI"], rowsT, { cap: `Probit 迴歸（事件＝「${esc(pos)}」）`, leftCols: [0] });
+    const t2 = tbl(["模型", "值"], [["概似比 " + I("χ") + "²", `${fx(lr)}（df = ${P - 1}，${pEq(pChi(lr, P - 1))}）`], ["McFadden " + I("R") + "²", fr(1 - fit.ll / ll0)], ["分類正確率（切點 .5）", pct(acc)]], { cap: "模型適配", leftCols: [1] });
+    const sig = rowsT.filter(r => r.a && r.z.p < 0.05);
+    return { title: `Probit 迴歸：${y} ~ ${preds.join(" + ")}`, vars: [y, ...preds], n, checks: [{ s: "info", name: "解讀", text: "係數代表潛在常態變數的變化（z 分數），正值代表事件機率增加。" }], tables: [t1, t2], charts: [], teach: "probit",
+      headline: sig.length ? `顯著的預測變數：${sig.map(r => `${esc(coefLabel(r.c))}（B = ${fx(r.z.b)}，${pEq(r.z.p)}）`).join("、")}。` : `沒有顯著的預測變數（模型 ${pEq(pChi(lr, P - 1))}）。`,
+      apa: `Probit 迴歸模型 ${I("χ")}²(${P - 1}) = ${fx(lr)}, ${pEq(pChi(lr, P - 1))}；${rowsT.filter(r => r.a).map(r => `${esc(coefLabel(r.c))} ${I("B")} = ${fx(r.z.b)}, ${I("SE")} = ${fx(r.z.se)}, ${pEq(r.z.p)}`).join("；")}。`, stats: { b: fit.b, se: fit.se, ll: fit.ll },
+      code: { R: `m <- glm(${RX(y)} == ${pq(pos)} ~ ${preds.map(rq).join(" + ")}, family = binomial(link = "probit"), data = d)\nsummary(m)`, Python: `import statsmodels.api as sm\nX = sm.add_constant(pd.get_dummies(d[[${preds.map(pq).join(", ")}]], drop_first=True).astype(float))\nprint(sm.Probit((${PX(y)}.astype(str) == ${pq(pos)}).astype(int), X, missing="drop").fit().summary())`, SPSS: `GENLIN ${spssId(y)} (REFERENCE=FIRST) BY ${preds.filter(v => varType(v) === "cat").map(spssId).join(" ")} WITH ${preds.filter(v => varType(v) === "num").map(spssId).join(" ")}\n  /MODEL ${preds.map(spssId).join(" ")} DISTRIBUTION=BINOMIAL LINK=PROBIT /PRINT SOLUTION.`, Stata: `probit ${y} ${preds.map(v => (varType(v) === "cat" ? `i.${v}` : v)).join(" ")}`, SAS: `proc probit data=d; ${preds.filter(v => varType(v) === "cat").length ? `class ${preds.filter(v => varType(v) === "cat").map(sn).join(" ")}; ` : ""}model ${sn(y)} = ${preds.map(sn).join(" ")}; run;` } };
+  },
+
+  nlreg(p) {
+    const { x, y } = p, M = NL_MODELS[p.model || "exp"]; if (!x || !y || x === y) fail("請選擇不同的 X 與 Y。");
+    const rows = cases([x, y]), X = rows.map(r => +r[x]), Y = rows.map(r => +r[y]), n = rows.length, k = M.pn.length; if (n < k + 2) fail("資料太少。");
+    if ((p.model === "power" || p.model === "fourpl") && X.some(v => v <= 0)) fail("這個模型的 X 必須都大於 0。");
+    const fit = lmFit(M.f, X, Y, M.start(X, Y)); if (!fit.b.every(isFinite)) fail("模型無法擬合，請換一個模型。");
+    const sst = sum(Y.map(v => (v - mean(Y)) ** 2)), r2 = 1 - fit.sse / sst, df = n - k, q = qt(0.975, df);
+    const t1 = tbl(["參數", "估計值", I("SE"), I("t"), I("p"), "95% CI"], M.pn.map((nm, j) => [nm, fx(fit.b[j], 4), fx(fit.se[j], 4), fx(fit.b[j] / fit.se[j]), fp(pT2(fit.b[j] / fit.se[j], df)), `[${fx(fit.b[j] - q * fit.se[j], 4)}, ${fx(fit.b[j] + q * fit.se[j], 4)}]`]), { cap: M.lab, leftCols: [0], note: `${I("R")}² = ${fr(r2)}；殘差平方和 = ${fx(fit.sse)}；殘差標準差 = ${fx(Math.sqrt(fit.sse / df))}。${fit.conv ? "" : "未完全收斂，結果僅供參考。"}` });
+    const xs = sorted(X), grid = Array.from({ length: 60 }, (_, i) => xs[0] + (xs[xs.length - 1] - xs[0]) * i / 59), fy = grid.map(g => M.f(g, fit.b));
+    let chart = svgScatter(X, Y, x, y); { const W = 560, H = 290, m = { l: 50, r: 14, t: 14, b: 44 }, xsc = lin(Math.min(...X), Math.max(...X), m.l, W - m.r), ysc = lin(Math.min(...Y), Math.max(...Y), H - m.b, m.t); chart = chart.replace("</svg>", `<path d="${grid.map((g, i) => `${i ? "L" : "M"}${xsc(g).toFixed(1)} ${Math.max(m.t, Math.min(H - m.b, ysc(fy[i]))).toFixed(1)}`).join("")}" fill="none" stroke="var(--c2)" stroke-width="2.2"/></svg>`); }
+    const res = Y.map((v, i) => v - M.f(X[i], fit.b));
+    return { title: `非線性迴歸：${y} ~ ${x}`, vars: [x, y], n, checks: [{ s: "info", name: "殘差", text: "請看殘差散佈圖：沒有明顯形狀代表模型形狀合適。" }], tables: [t1], charts: [fig(chart, "點為資料，線為擬合曲線。"), fig(svgScatter(X, res, x, "殘差", { zero: true }), "殘差圖。")], teach: "nlreg",
+      headline: `以「${esc(M.lab)}」擬合，${M.pn.map((nm, j) => `${nm} = ${fx(fit.b[j], 4)}`).join("、")}，${I("R")}² = ${fr(r2)}。`, apa: `以非線性最小平方法擬合${esc(M.lab)}，${M.pn.map((nm, j) => `${nm} = ${fx(fit.b[j], 4)}（${I("SE")} = ${fx(fit.se[j], 4)}）`).join("，")}，${I("R")}² = ${fr(r2)}。`, stats: { b: fit.b, se: fit.se, sse: fit.sse },
+      code: { R: `m <- nls(${rq(y)} ~ ${M.R.replace(/\bx\b/g, rq(x))}, data = d, start = list(${M.pn.map((nm, j) => `${nm} = ${fx(fit.b[j], 4)}`).join(", ")}))\nsummary(m)`, Python: `from scipy.optimize import curve_fit\nimport numpy as np\nf = lambda x, ${M.pn.join(", ")}: ${M.R.replace(/exp/g, "np.exp").replace(/\^/g, "**")}\ndd = d[[${pq(x)}, ${pq(y)}]].dropna()\nprint(curve_fit(f, dd[${pq(x)}], dd[${pq(y)}], p0=[${fit.b.map(v => fx(v, 4)).join(", ")}]))`, SPSS: `MODEL PROGRAM ${M.pn.map((nm, j) => `${nm}=${fx(fit.b[j], 4)}`).join(" ")}.\nCOMPUTE PRED_ = ${M.R.replace(/\bx\b/g, spssId(x)).replace(/\^/g, "**").replace(/exp/g, "EXP")}.\nNLR ${spssId(y)} /PRED PRED_ /CRITERIA ITER 200.`, Stata: `nl (${y} = ${M.R.replace(/\bx\b/g, x).replace(/\b([a-d])\b/g, "{$1}")})`, SAS: `proc nlin data=d; parms ${M.pn.map((nm, j) => `${nm}=${fx(fit.b[j], 4)}`).join(" ")}; model ${sn(y)} = ${M.R.replace(/\bx\b/g, sn(x)).replace(/\^/g, "**")}; run;` } };
+  },
+
+  mi(p) {
+    const { y } = p, preds = p.preds || [], aux = (p.aux || []).filter(v => v !== y && !preds.includes(v)), m = Math.round(+p.m || 20); if (!y || !preds.length) fail("請選擇結果變數與預測變數。"); if (preds.includes(y)) fail("結果變數不能同時是預測變數。"); if (!(m >= 2 && m <= 200)) fail("插補次數請介於 2 到 200。");
+    const vars = [y, ...preds, ...aux]; vars.forEach(v => { if (varType(v) === "cat" && levels(v).length !== 2) fail(`「${v}」有 ${levels(v).length} 類；本站的多重插補只支援數值與兩類別變數。`); });
+    const rows = S.rows.filter(r => vars.some(v => okVal(v, r[v]))), N = rows.length; if (N < 10) fail("資料太少。");
+    const isCat = v => varType(v) === "cat", lv = Object.fromEntries(vars.filter(isCat).map(v => [v, levels(v)]));
+    const enc = (v, r) => (!okVal(v, r[v]) ? null : isCat(v) ? (r[v] === lv[v][1] ? 1 : 0) : +r[v]);
+    const D0 = rows.map(r => vars.map(v => enc(v, r))), miss = vars.map((_, j) => D0.map(r => r[j] == null)), nmiss = miss.map(c => sum(c.map(Number)));
+    if (!sum(nmiss)) fail("這些變數沒有缺失值，不需要插補，直接用一般迴歸即可。");
+    if (nmiss.some(c => c > N - 5)) fail("有變數幾乎全部缺失，無法插補。");
+    const rnd = seededRand(20261217), order = vars.map((_, j) => j).filter(j => nmiss[j] > 0).sort((a, b) => nmiss[a] - nmiss[b]);
+    const imputeOnce = () => {
+      const D = D0.map(r => r.slice()); vars.forEach((_, j) => { const obs = D0.map(r => r[j]).filter(v => v != null); D.forEach(r => { if (r[j] == null) r[j] = obs[Math.floor(rnd() * obs.length)]; }); });
+      for (let it = 0; it < 10; it++) order.forEach(j => {
+        const Xf = D.map(r => [1, ...r.filter((_, k) => k !== j)]), ob = D.map((_, i) => !miss[j][i]), Xo = Xf.filter((_, i) => ob[i]), yo = D0.filter((_, i) => ob[i]).map(r => r[j]);
+        if (isCat(vars[j])) { const f = logitFit(Xo, yo); if (!f) return; const L = cholL(f.Xi) || f.Xi.map((r, i) => r.map((_, k) => (i === k ? Math.sqrt(Math.max(r[i], 0)) : 0))), z = f.b.map(() => randn(rnd)), bs = f.b.map((b, a) => b + dot(L[a], z));
+          D.forEach((r, i) => { if (!ob[i]) r[j] = rnd() < 1 / (1 + Math.exp(-dot(Xf[i], bs))) ? 1 : 0; }); }
+        else { const f = ols(Xo, yo); if (!f) return; const df = Xo.length - Xo[0].length, s2 = sum(f.res.map(e => e * e)) / rchisq(Math.max(df, 1), rnd), L = cholL(f.Xi.map(r => r.map(v => v * s2))); if (!L) return; const z = f.b.map(() => randn(rnd)), bs = f.b.map((b, a) => b + dot(L[a], z));
+          const yhatO = Xo.map(x => dot(x, f.b)), donors = yhatO.map((v, i) => [v, yo[i]]);
+          D.forEach((r, i) => { if (ob[i]) return; const pr = dot(Xf[i], bs), best = donors.map(d => [Math.abs(d[0] - pr), d[1]]).sort((a, b) => a[0] - b[0]).slice(0, 5); r[j] = best[Math.floor(rnd() * best.length)][1]; }); }
+      });
+      return D;
+    };
+    const pIdx = preds.map(v => vars.indexOf(v)), cols = ["(截距)", ...preds.map(v => (isCat(v) ? `${v}：${lv[v][1]}（vs ${lv[v][0]}）` : v))];
+    const fitOne = D => { const X = D.map(r => [1, ...pIdx.map(j => r[j])]), Y = D.map(r => r[0]), f = ols(X, Y); if (!f) return null; const s2 = sum(f.res.map(e => e * e)) / (X.length - X[0].length); return { q: f.b, u: f.Xi.map((r, i) => r[i] * s2) }; };
+    const fits = []; for (let k = 0; k < m; k++) { const f = fitOne(imputeOnce()); if (f) fits.push(f); } if (fits.length < 2) fail("插補後的模型無法估計（預測變數可能共線）。");
+    const kk = cols.length, mm = fits.length, nu_com = N - kk;
+    const pooled = cols.map((_, a) => { const qs = fits.map(f => f.q[a]), Q = mean(qs), U = mean(fits.map(f => f.u[a])), B = vari(qs), T = U + (1 + 1 / mm) * B, r = (1 + 1 / mm) * B / U, lam = (1 + 1 / mm) * B / T, nuOld = (mm - 1) / (lam * lam || 1e-300), nuObs = (nu_com + 1) / (nu_com + 3) * nu_com * (1 - lam), nu = 1 / (1 / nuOld + 1 / nuObs), t = Q / Math.sqrt(T), fmi = (r + 2 / (nu + 3)) / (r + 1); return { Q, U, B, T, se: Math.sqrt(T), nu, t, p: pT2(t, nu), fmi, lo: Q - qt(0.975, nu) * Math.sqrt(T), hi: Q + qt(0.975, nu) * Math.sqrt(T) }; });
+    const cc = D0.filter(r => [0, ...pIdx].every(j => r[j] != null)), ccf = cc.length > kk + 1 ? fitOne(cc) : null;
+    const t0 = tbl(["變數", "缺失數", "缺失 %", "插補方法"], vars.map((v, j) => [esc(v), nmiss[j], pct(nmiss[j] / N), nmiss[j] ? (isCat(v) ? "邏輯斯迴歸" : "預測平均配對（PMM）") : "—"]), { cap: `缺失概況（${N} 筆）`, leftCols: [0, 3] });
+    const t1 = tbl(["參數", I("B"), I("SE"), I("t"), I("df"), I("p"), "95% CI", "FMI"], pooled.map((r, a) => ({ cells: [esc(cols[a]), fx(r.Q), fx(r.se), fx(r.t), fx(r.nu, 1), fp(r.p), `[${fx(r.lo)}, ${fx(r.hi)}]`, fr(r.fmi)], cls: a && r.p < 0.05 ? "hl" : "" })), { cap: `合併結果（${mm} 組插補，Rubin 規則；自由度依 Barnard-Rubin）`, leftCols: [0] });
+    const t2 = ccf ? tbl(["參數", I("B"), I("SE"), I("p")], cols.map((c, a) => { const se = Math.sqrt(ccf.u[a]), t = ccf.q[a] / se; return [esc(c), fx(ccf.q[a]), fx(se), fp(pT2(t, cc.length - kk))]; }), { cap: `對照：完整個案分析（${cc.length} 筆）`, leftCols: [0] }) : null;
+    const sig = pooled.slice(1).map((r, a) => [r, cols[a + 1]]).filter(([r]) => r.p < 0.05);
+    return { title: `多重插補（m = ${mm}）：${y} ~ ${preds.join(" + ")}`, vars, n: N, checks: [{ s: "info", name: "假設", text: "多重插補假設缺失為隨機缺失（MAR）：缺不缺失只和觀察到的變數有關。把和缺失有關的變數放進「輔助變數」可讓這個假設更合理。" }, { s: "info", name: "可重現", text: "使用固定亂數種子，重跑結果相同；換用 R mice 時數字會因亂數不同而略有差異。" }], tables: [t0, t1, ...(t2 ? [t2] : [])], charts: [], teach: "mi",
+      headline: sig.length ? `合併 ${mm} 組插補後，顯著的預測變數：${sig.map(([r, c]) => `${esc(c)}（B = ${fx(r.Q)}，${pEq(r.p)}）`).join("、")}。` : `合併 ${mm} 組插補後，沒有顯著的預測變數。`,
+      apa: `以鏈式方程多重插補（${mm} 組，數值變數採預測平均配對）處理缺失值，並以 Rubin 規則合併迴歸結果：${pooled.slice(1).map((r, a) => `${esc(cols[a + 1])} ${I("B")} = ${fx(r.Q)}, 95% CI [${fx(r.lo)}, ${fx(r.hi)}], ${pEq(r.p)}`).join("；")}。`, stats: { pooled, fits },
+      code: { R: `library(mice)\nx <- d[c(${vars.map(pq).join(", ")})]\nimp <- mice(x, m = ${mm}, method = "pmm", seed = 1)\nfit <- with(imp, lm(${rq(y)} ~ ${preds.map(rq).join(" + ")}))\nsummary(pool(fit), conf.int = TRUE)`, Python: `from statsmodels.imputation.mice import MICEData, MICE\nimport statsmodels.api as sm\nx = d[[${vars.map(pq).join(", ")}]].copy()\nmd = MICEData(x)\nprint(MICE(${pq(`Q("${y}") ~ ${preds.map(v => `Q("${v}")`).join(" + ")}`)}, sm.OLS, md).fit(10, ${mm}).summary())`, SPSS: `MULTIPLE IMPUTATION ${vars.map(spssId).join(" ")}\n  /IMPUTE METHOD=FCS NIMPUTATIONS=${mm} /OUTFILE IMPUTATIONS=imp.\n* 開啟 imp 後執行迴歸，SPSS 會自動合併.\nREGRESSION /DEPENDENT ${spssId(y)} /METHOD=ENTER ${preds.map(spssId).join(" ")}.`, Stata: `mi set wide\nmi register imputed ${vars.join(" ")}\nmi impute chained (pmm, knn(5)) ${vars.join(" ")}, add(${mm}) rseed(1)\nmi estimate: regress ${y} ${preds.join(" ")}`, SAS: `proc mi data=d nimpute=${mm} out=imp seed=1; fcs regpmm; var ${vars.map(sn).join(" ")}; run;\nproc reg data=imp outest=est covout noprint; model ${sn(y)} = ${preds.map(sn).join(" ")}; by _imputation_; run;\nproc mianalyze data=est; modeleffects intercept ${preds.map(sn).join(" ")}; run;` } };
+  },
+
+  loglin(p) {
+    const vs = p.vars || []; if (vs.length < 2 || vs.length > 3) fail("請選擇 2 或 3 個類別變數。");
+    const rows = cases(vs), L = vs.map(v => levels(v, rows)), dims = L.map(l => l.length); if (dims.some(d => d < 2)) fail("每個變數至少要有 2 類。");
+    const nC = dims.reduce((a, b) => a * b, 1); if (nC > 400) fail("列聯表太大（超過 400 格），請減少類別。");
+    const O = Array(nC).fill(0); rows.forEach(r => { let c = 0; vs.forEach((v, j) => { c = c * dims[j] + L[j].indexOf(r[v]); }); O[c]++; });
+    const A = "ABC".slice(0, vs.length).split(""), nm = s => s.map(j => A[j]).join(""), pc = gen => { const terms = new Set(); gen.forEach(g => { for (let m = 1; m < 1 << g.length; m++) terms.add(g.filter((_, i) => m & (1 << i)).join(",")); }); return 1 + sum([...terms].map(t => t.split(",").map(Number).reduce((a, j) => a * (dims[j] - 1), 1))); };
+    const models = vs.length === 2 ? [[[0], [1]], [[0, 1]]] : [[[0], [1], [2]], [[0, 1], [2]], [[0, 2], [1]], [[1, 2], [0]], [[0, 1], [0, 2]], [[0, 1], [1, 2]], [[0, 2], [1, 2]], [[0, 1], [0, 2], [1, 2]], [[0, 1, 2]]];
+    const fits = models.map(gen => { const E = ipf(O, dims, gen), G2 = g2stat(O, E), X2 = sum(O.map((o, i) => (E[i] > 0 ? (o - E[i]) ** 2 / E[i] : 0))), df = nC - pc(gen); return { gen, name: gen.map(g => `[${nm(g)}]`).join(""), G2, X2, df, p: df > 0 ? pChi(G2, df) : 1, E }; });
+    const ok = fits.filter(f => f.df > 0 && f.p > 0.05).sort((a, b) => b.df - a.df || a.G2 - b.G2), best = ok[0] || fits[fits.length - 1];
+    const legend = vs.map((v, j) => `${A[j]} = ${esc(v)}`).join("，");
+    const t1 = tbl(["模型", I("G") + "²（概似比）", "Pearson " + I("χ") + "²", I("df"), I("p")], fits.map(f => ({ cells: [f.name + (f === best ? ' <span class="pill main">建議</span>' : ""), fx(f.G2), fx(f.X2), f.df, f.df > 0 ? fp(f.p) : "—（飽和）"], cls: f === best ? "hl" : "" })), { cap: "層級對數線性模型適配", leftCols: [0], note: `${legend}。[AB] 代表 A 與 B 有關聯（含主效果）。p > .05 表示模型可接受，建議取可接受模型中最精簡者。` });
+    let t2 = null; if (vs.length === 3) { const all2 = fits[7]; t2 = tbl(["刪除的關聯", "Δ" + I("G") + "²", "Δ" + I("df"), I("p")], [[0, 1], [0, 2], [1, 2]].map(pr => { const f = fits.find(x => x.gen.length === 2 && !x.gen.some(g => g.join() === pr.join())), dG = f.G2 - all2.G2, dd = f.df - all2.df; return { cells: [`[${nm(pr)}]：${esc(vs[pr[0]])} × ${esc(vs[pr[1]])}`, fx(dG), dd, fp(pChi(dG, dd))], cls: pChi(dG, dd) < 0.05 ? "hl" : "" }; }), { cap: "偏關聯檢定（自 [AB][AC][BC] 刪除各雙因子關聯）", leftCols: [0] }); }
+    const lowE = best.E.filter(e => e < 5).length;
+    return { title: `對數線性模型：${vs.join(" × ")}`, vars: vs, n: rows.length, checks: [lowE > nC * 0.2 ? { s: "warn", name: "期望次數", text: `建議模型有 ${lowE} 格（${pct(lowE / nC)}）期望次數 < 5，G² 近似可能不準。` } : { s: "ok", name: "期望次數", text: "期望次數大致足夠。" }], tables: [t1, ...(t2 ? [t2] : [])], charts: [], teach: "loglin",
+      headline: `最精簡的可接受模型為 ${best.name}（${legend}），${I("G")}²(${best.df}) = ${fx(best.G2)}，${best.df > 0 ? pEq(best.p) : "飽和模型"}。`, apa: `層級對數線性分析顯示，${best.name} 模型可適配資料，${I("G")}²(${best.df}) = ${fx(best.G2)}, ${best.df > 0 ? pEq(best.p) : "飽和模型"}（${legend}）。`, stats: { fits: fits.map(f => ({ name: f.name, G2: f.G2, df: f.df })) },
+      code: { R: `tab <- xtabs(~ ${vs.map(rq).join(" + ")}, data = d)\nMASS::loglm(~ ${vs.length === 3 ? "(.)^2" : vs.map(rq).join(" + ")}, data = tab)\nstep(MASS::loglm(~ .^${vs.length}, data = tab), direction = "backward")`, Python: `import statsmodels.api as sm, statsmodels.formula.api as smf\ntab = d.groupby([${vs.map(pq).join(", ")}]).size().reset_index(name="n")\n# 註：groupby 只列出非零格；有零格時請用 pd.MultiIndex.from_product 補齊\nm = smf.glm(${pq(`n ~ (${vs.map(v => `C(Q("${v}"))`).join(" + ")})${vs.length === 3 ? "**2" : ""}`)}, data=tab, family=sm.families.Poisson()).fit()\nprint(m.deviance, m.df_resid)`, SPSS: `HILOGLINEAR ${vs.map(v => `${spssId(v)}(1 ${levels(v, rows).length})`).join(" ")}\n  /METHOD=BACKWARD /PRINT=FREQ RESID ASSOCIATION /DESIGN.`, Stata: `* ssc install ipf\nipf, fit(${vs.length === 3 ? `${vs[0]}*${vs[1]} + ${vs[0]}*${vs[2]} + ${vs[1]}*${vs[2]}` : vs.join(" + ")})`, SAS: `proc catmod data=d; weight n; model ${vs.map(sn).join("*")} = _response_ / ml; loglin ${vs.length === 3 ? `${vs.map(sn).join("|")} @2` : vs.map(sn).join(" ")}; run;` } };
+  },
+
+  runs(p) {
+    const { x } = p, how = p.cut || "median"; if (!x) fail("請選擇變數。");
+    const a = S.rows.filter(r => okVal(x, r[x])).map(r => +r[x]), N = a.length; if (N < 5) fail("資料太少。");
+    let cut = how === "mean" ? mean(a) : how === "mode" ? (() => { const c = new Map(); a.forEach(v => c.set(v, (c.get(v) || 0) + 1)); return [...c.entries()].sort((u, w) => w[1] - u[1] || u[0] - w[0])[0][0]; })() : quant(a, 0.5);
+    const z01 = a.map(v => (v >= cut ? 1 : 0)), n1 = sum(z01), n0 = N - n1; if (!n1 || !n0) fail("所有值都在切點同一側，無法檢定。");
+    let R = 1; for (let i = 1; i < N; i++) if (z01[i] !== z01[i - 1]) R++;
+    const E = 2 * n0 * n1 / N + 1, V = 2 * n0 * n1 * (2 * n0 * n1 - N) / (N * N * (N - 1)), d = R - E, z = N < 50 ? (Math.abs(d) <= 0.5 ? 0 : (d - Math.sign(d) * 0.5) / Math.sqrt(V)) : d / Math.sqrt(V), pv = 2 * (1 - ncdf(Math.abs(z)));
+    const t = tbl(["項目", "值"], [["切點（" + { median: "中位數", mean: "平均數", mode: "眾數" }[how] + "）", fx(cut)], ["< 切點", n0], ["≥ 切點", n1], ["連數", R], ["期望連數", fx(E)], [I("z") + (N < 50 ? "（連續性校正）" : ""), fx(z)], ["雙尾 " + I("p"), fp(pv)]], { cap: "連檢定", leftCols: [1] });
+    return { title: `連檢定：${x}`, vars: [x], n: N, checks: [{ s: "info", name: "順序", text: "依資料表目前的列順序計算；請先確認資料已依時間或抽樣順序排列（可用「資料」頁的排序）。" }], tables: [t], charts: [], teach: "runs",
+      headline: pv < 0.05 ? `排列不是隨機的（連數 ${R}，期望 ${fx(E)}，${pEq(pv)}）：${R < E ? "同類聚集，可能有趨勢" : "高低交替過於頻繁"}。` : `沒有證據顯示排列不隨機（${pEq(pv)}）。`, apa: `連檢定（以${{ median: "中位數", mean: "平均數", mode: "眾數" }[how]} ${fx(cut)} 為切點）顯示，${esc(x)}的連數為 ${R}（期望 ${fx(E)}），${I("z")} = ${fx(z)}, ${pEq(pv)}。`, stats: { R, z, p: pv, cut },
+      code: { R: `x <- na.omit(${RX(x)})\nrandtests::runs.test(x, threshold = ${how === "mean" ? "mean(x)" : "median(x)"})`, Python: `from statsmodels.sandbox.stats.runs import runstest_1samp\nx = ${PX(x)}.dropna()\nprint(runstest_1samp(x, cutoff="${how === "mode" ? fx(cut) : how}", correction=True))`, SPSS: `NPAR TESTS /RUNS(${how === "mean" ? "MEAN" : how === "mode" ? "MODE" : "MEDIAN"})=${spssId(x)}.`, Stata: `runtest ${x}, threshold(${fx(cut)})`, SAS: `/* SAS 沒有內建連檢定，可用 %RUNSTEST 巨集 */` } };
+  },
+
+  boxm(p) {
+    const vs = p.vars || [], g = p.g; if (vs.length < 2 || !g) fail("請選擇兩個以上的數值變數與分組變數。");
+    const rows = cases([...vs, g]), lv = levels(g, rows), G = lv.map(l => rows.filter(r => r[g] === l).map(r => vs.map(v => +r[v])));
+    const bm = boxM(G); if (!bm) fail(`每組人數必須多於變數數（${vs.length}），且組內共變異數矩陣不能奇異。`);
+    const t = tbl(["統計量", "值"], [["Box's M", fx(bm.M)], [I("F") + " 近似", `${fx(bm.F)}（df1 = ${fx(bm.df1, 0)}，df2 = ${fx(bm.df2, 1)}）`], [I("p") + "（F）", fp(bm.pF)], [I("χ") + "² 近似", `${fx(bm.chi)}（df = ${bm.df}）`], [I("p") + "（" + I("χ") + "²）", fp(bm.p)]], { cap: "Box's M 共變異數矩陣同質性檢定", leftCols: [1] });
+    const t2 = tbl(["組別", I("n"), "共變異數矩陣行列式（log）"], lv.map((l, i) => [esc(l), G[i].length, fx(sum(eigSym(sscp(G[i], colMeans(G[i])).map(r => r.map(v => v / (G[i].length - 1)))).values.map(Math.log)), 3)]), { cap: "各組" });
+    return { title: `Box's M：${vs.join("、")} × ${g}`, vars: [...vs, g], n: rows.length, checks: [{ s: "info", name: "標準", text: "Box's M 對非常態很敏感，常用 p < .001 作為違反的判斷標準。" }], tables: [t, t2], charts: [], teach: "boxm",
+      headline: bm.pF < 0.001 ? `各組共變異數矩陣有明顯差異（${pEq(bm.pF)}），MANOVA 請以 Pillai's trace 為準。` : `各組共變異數矩陣沒有明顯差異（${pEq(bm.pF)}）。`, apa: `Box's ${I("M")} = ${fx(bm.M)}, ${I("F")}(${fx(bm.df1, 0)}, ${fx(bm.df2, 1)}) = ${fx(bm.F)}, ${pEq(bm.pF)}。`, stats: bm,
+      code: { R: `heplots::boxM(d[c(${vs.map(pq).join(", ")})], d[[${pq(g)}]])`, Python: `import pingouin as pg\nprint(pg.box_m(d.dropna(subset=[${[...vs, g].map(pq).join(", ")}]), dvs=[${vs.map(pq).join(", ")}], group=${pq(g)}))`, SPSS: `GLM ${vs.map(spssId).join(" ")} BY ${spssId(g)} /PRINT=HOMOGENEITY.`, Stata: `mvtest covariances ${vs.join(" ")}, by(${g})`, SAS: `proc discrim data=d pool=test; class ${sn(g)}; var ${vs.map(sn).join(" ")}; run;` } };
+  },
+
+  mresp(p) {
+    const vs = p.items || [], g = p.g; if (vs.length < 2) fail("請選擇兩個以上的選項變數。");
+    const rows = S.rows.filter(r => vs.some(v => !isMissAt(v, r[v])) && (!g || okVal(g, r[g])));
+    const allv = [...new Set(rows.flatMap(r => vs.map(v => String(r[v] ?? "").trim()).filter(Boolean)))];
+    let val = String(p.val ?? "").trim(); if (val && !allv.includes(val)) fail(`沒有「${val}」這個值；出現的值有：${allv.slice(0, 8).join("、")}。`);
+    if (!val) val = allv.find(v => svStatus(v) === 1 || /^(1|yes|是|有|勾選|v|✓|true)$/i.test(v)) || fail("無法判斷代表「有勾選」的值，請在欄位中填寫。");
+    const hit = (r, v) => String(r[v] ?? "").trim() === val, valid = rows.filter(r => vs.some(v => hit(r, v))), cnt = vs.map(v => valid.filter(r => hit(r, v)).length), tot = sum(cnt);
+    const t1 = tbl(["選項", "次數", "占回答 %", "占個案 %"], [...vs.map((v, j) => [esc(v), cnt[j], pct(cnt[j] / tot), pct(cnt[j] / valid.length)]), ["合計", tot, "100.0%", pct(tot / valid.length)]], { cap: `複選題次數（有效個案 ${valid.length}，至少勾選一項；無任何勾選 ${rows.length - valid.length} 人）`, leftCols: [0] });
+    let t2 = null; if (g) { const lv = levels(g, valid); t2 = tbl(["選項", ...lv.map(l => `${esc(l)}（n = ${valid.filter(r => r[g] === l).length}）`)], vs.map(v => [esc(v), ...lv.map(l => { const gr = valid.filter(r => r[g] === l), k = gr.filter(r => hit(r, v)).length; return `${k}（${pct(k / (gr.length || 1))}）`; })]), { cap: `依「${esc(g)}」交叉（括號為占該組個案 %）`, leftCols: [0] }); }
+    const top = vs.map((v, j) => [v, cnt[j]]).sort((a, b) => b[1] - a[1]);
+    return { title: `複選題：${vs.join("、")}`, vars: [...vs, ...(g ? [g] : [])], n: valid.length, checks: [{ s: "info", name: "勾選值", text: `「${esc(val)}」視為有勾選。` }], tables: [t1, ...(t2 ? [t2] : [])], charts: [fig(svgBars(vs, cnt, "複選題"))], teach: "mresp",
+      headline: `最常被勾選的是「${esc(top[0][0])}」（${pct(top[0][1] / valid.length)} 的受訪者），平均每人勾選 ${fx(tot / valid.length)} 項。`, apa: `${valid.length} 位有效受訪者中，${top.slice(0, 3).map(([v, c]) => `${pct(c / valid.length)} 勾選${esc(v)}`).join("、")}；平均每人勾選 ${fx(tot / valid.length)} 項。`, stats: { cnt, valid: valid.length },
+      code: { R: `x <- d[c(${vs.map(pq).join(", ")})] == ${pq(val)}\nok <- rowSums(x, na.rm = TRUE) > 0\ncolSums(x[ok, ], na.rm = TRUE); colMeans(x[ok, ], na.rm = TRUE)`, Python: `x = d[[${vs.map(pq).join(", ")}]].astype(str) == ${pq(val)}\nok = x.any(axis=1)\nprint(x[ok].sum(), x[ok].mean())`, SPSS: `MULT RESPONSE GROUPS=$mr '複選題' (${vs.map(spssId).join(" ")} (${val}))\n  /FREQUENCIES=$mr${g ? `\n  /VARIABLES=${spssId(g)}(1 ${levels(g).length}) /TABLES=$mr BY ${spssId(g)} /CELLS=COLUMN /BASE=CASES` : ""}.`, Stata: `* ssc install mrtab\nmrtab ${vs.join(" ")}, response(${val})${g ? ` by(${g})` : ""}`, SAS: `/* 以 proc means 計算各選項比例 */` } };
+  },
+
+  arima(p) {
+    const { y, t } = p, P = Math.round(+p.p || 0), Dd = Math.round(+p.d || 0), Q = Math.round(+p.q || 0), H = Math.max(0, Math.round(+p.h || 0));
+    if (!y) fail("請選擇時間序列變數。"); if (P < 0 || Q < 0 || Dd < 0 || P > 5 || Q > 5 || Dd > 2) fail("p、q 請介於 0–5，d 介於 0–2。");
+    let rows = S.rows.filter(r => okVal(y, r[y]) && (!t || !isMissAt(t, r[t])));
+    if (t) { const num = rows.every(r => isFinite(+r[t])); rows = rows.slice().sort((a, b) => (num ? +a[t] - +b[t] : String(a[t]).localeCompare(String(b[t])))); }
+    const Y = rows.map(r => +r[y]); if (Y.length < P + Q + Dd + 10) fail("序列太短。");
+    let w = Y.slice(); for (let k = 0; k < Dd; k++) w = w.slice(1).map((v, i) => v - w[i]); const n = w.length, useMu = p.c === "yes" || (p.c !== "no" && Dd === 0);
+    const unpack = u => ({ phi: P ? pacfToCoef(u.slice(0, P)) : [], theta: Q ? pacfToCoef(u.slice(P, P + Q)).map(v => -v) : [], mu: useMu ? u[P + Q] : 0 });
+    const negll = u => { const z = unpack(u), k = armaKF(w, z.phi, z.theta, z.mu); return k && isFinite(k.ll) ? -k.ll : 1e300; };
+    const starts = [Array(P + Q).fill(0), Array(P + Q).fill(0.3), Array(P + Q).fill(-0.3)], hr = hannanRissanen(w, P, Q);
+    if (hr) { const up = P ? coefToPacf(hr.phi) : [], uq = Q ? coefToPacf(hr.theta.map(v => -v)) : []; if (up && uq) starts.unshift([...up, ...uq]); }
+    let best = null; for (const st of starts) { const u0 = [...st, ...(useMu ? [mean(w)] : [])], r = minimize(negll, u0, 3000); if (!best || r.f < best.f) best = r; }
+    { const r = minimize(negll, best.x, 3000); if (r.f < best.f) best = r; }
+    const z = unpack(best.x), K = armaKF(w, z.phi, z.theta, z.mu), s2 = K.s2, ll = K.ll;
+    const th = [...z.phi, ...z.theta, ...(useMu ? [z.mu] : [])], llTh = v => { const kf = armaKF(w, v.slice(0, P), v.slice(P, P + Q), useMu ? v[P + Q] : 0); return kf ? kf.ll : -1e300; };
+    const Hm = th.length ? hessian(v => -llTh(v), th) : [], Vc = th.length ? inv(Hm) : [], se = th.map((_, i) => (Vc && Vc[i][i] > 0 ? Math.sqrt(Vc[i][i]) : NaN));
+    const names = [...z.phi.map((_, i) => `AR${i + 1}（φ${i + 1}）`), ...z.theta.map((_, i) => `MA${i + 1}（θ${i + 1}）`), ...(useMu ? [Dd ? "漂移項（差分後的平均）" : "平均數（常數）"] : [])];
+    const kpar = th.length + 1, aic = -2 * ll + 2 * kpar, bic = -2 * ll + Math.log(n) * kpar;
+    const res = K.v.map((v, i) => v / Math.sqrt(K.F[i])), L = Math.min(10, Math.floor(n / 5)), rac = acfOf(res, L), lb = n * (n + 2) * sum(rac.map((r, k) => r * r / (n - k - 1))), lbdf = Math.max(1, L - P - Q);
+    let fc = [], lo = [], hi = []; if (H) {
+      let a = K.a.slice(); const wf = []; for (let h = 0; h < H; h++) { wf.push(z.mu + a[0]); a = K.T.map(row => dot(row, a)); }
+      let lev = wf.slice(); for (let k = 0; k < Dd; k++) { let base = Y.slice(); for (let j = 0; j < Dd - 1 - k; j++) base = base.slice(1).map((v, i) => v - base[i]); let prev = base[base.length - 1]; lev = lev.map(v => (prev = prev + v)); }
+      fc = lev; let poly = [1, ...z.phi.map(v => -v)]; for (let k = 0; k < Dd; k++) poly = [...poly, 0].map((c, i) => c - (i ? poly[i - 1] : 0)); const full = poly.slice(1).map(v => -v);
+      const psi = [1]; for (let j = 1; j < H; j++) { let s = j <= Q ? z.theta[j - 1] : 0; for (let i = 1; i <= Math.min(j, full.length); i++) s += full[i - 1] * psi[j - i]; psi.push(s); }
+      let cv = 0; fc.forEach((f, h) => { cv += psi[h] ** 2; const sdv = Math.sqrt(s2 * cv); lo.push(f - 1.959963984540054 * sdv); hi.push(f + 1.959963984540054 * sdv); });
+      }
+    const t1 = tbl(["參數", "估計值", I("SE"), I("z"), I("p")], th.map((v, i) => [names[i], fx(v, 4), fx(se[i], 4), fx(v / se[i]), fp(2 * (1 - ncdf(Math.abs(v / se[i]))))]), { cap: `ARIMA(${P},${Dd},${Q})（精確最大概似，Kalman 濾波）`, leftCols: [0], note: `σ² = ${fx(s2, 4)}；對數概似 = ${fx(ll)}；AIC = ${fx(aic)}；BIC = ${fx(bic)}。${Dd ? `已差分 ${Dd} 次（不含常數）。` : ""}` });
+    const t2 = tbl(["檢定", "值"], [[`Ljung-Box ${I("Q")}（lag ${L}）`, fx(lb)], [I("df"), lbdf], [I("p"), fp(pChi(lb, lbdf))]], { cap: "殘差白雜訊檢定", leftCols: [1] });
+    const t3 = H ? tbl(["期", "預測值", "95% 預測區間"], fc.map((f, h) => [`+${h + 1}`, fx(f), `[${fx(lo[h])}, ${fx(hi[h])}]`]), { cap: "預測" }) : null;
+    const ra = acfOf(w, Math.min(20, Math.floor(n / 3))), rp = pacfOf(ra);
+    return { title: `ARIMA(${P},${Dd},${Q})：${y}`, vars: [y, ...(t ? [t] : [])], n: Y.length, checks: [pChi(lb, lbdf) < 0.05 ? { s: "warn", name: "殘差", text: `Ljung-Box ${pEq(pChi(lb, lbdf))}，殘差仍有自我相關，模型可能不足；可試著增加 p 或 q。` } : { s: "ok", name: "殘差", text: `Ljung-Box ${pEq(pChi(lb, lbdf))}，殘差接近白雜訊。` }, { s: "info", name: "順序", text: t ? `依「${esc(t)}」排序。` : "依資料列順序。" }],
+      tables: [t1, t2, ...(t3 ? [t3] : [])], charts: [fig(svgTS(Y, fc, lo, hi, y)), fig(svgACF(ra, n, `ACF${Dd ? `（差分 ${Dd} 次後）` : ""}`)), fig(svgACF(rp, n, "PACF"), "虛線為 ±1.96/√n。")], teach: "arima",
+      headline: `ARIMA(${P},${Dd},${Q})：AIC = ${fx(aic)}，殘差${pChi(lb, lbdf) < 0.05 ? "仍有自我相關" : "接近白雜訊"}${H ? `；下一期預測 ${fx(fc[0])}（95% 區間 ${fx(lo[0])} 至 ${fx(hi[0])}）` : ""}。`, apa: `以 ARIMA(${P},${Dd},${Q}) 模型（精確最大概似法）配適${esc(y)}，${th.map((v, i) => `${names[i]} = ${fx(v, 3)}（${I("SE")} = ${fx(se[i], 3)}）`).join("，")}，AIC = ${fx(aic)}；殘差 Ljung-Box ${I("Q")}(${lbdf}) = ${fx(lb)}, ${pEq(pChi(lb, lbdf))}。`, stats: { th, se, s2, ll, fc, lo, hi },
+      code: { R: `x <- ${t ? `d[order(${RX(t)}), ]` : "d"}[[${pq(y)}]]\nm <- ${useMu && Dd ? `forecast::Arima(x, order = c(${P}, ${Dd}, ${Q}), include.drift = TRUE, method = "ML")` : `arima(x, order = c(${P}, ${Dd}, ${Q}), method = "ML"${useMu ? "" : ", include.mean = FALSE"})`}\nm; Box.test(residuals(m), lag = ${L}, type = "Ljung-Box", fitdf = ${P + Q})\npredict(m, n.ahead = ${H || 1})`, Python: `from statsmodels.tsa.arima.model import ARIMA\nx = ${t ? `d.sort_values(${pq(t)})` : "d"}[${pq(y)}].dropna().reset_index(drop=True)\nm = ARIMA(x, order=(${P}, ${Dd}, ${Q}), trend="${useMu ? (Dd ? "t" : "c") : "n"}").fit()\nprint(m.summary()); print(m.get_forecast(${H || 1}).summary_frame())`, SPSS: `ARIMA ${spssId(y)} /MODEL=(${P},${Dd},${Q})${useMu ? " CONSTANT" : " NOCONSTANT"} /MXITER=100.\nPREDICT THRU END+${H || 1}.`, Stata: `gen t_ = _n\ntsset t_\narima ${y}, arima(${P},${Dd},${Q})${useMu ? "" : " noconstant"}\npredict f, dynamic(.)`, SAS: `proc arima data=d; identify var=${sn(y)}${Dd ? `(${Array(Dd).fill(1).join(",")})` : ""}; estimate p=${P} q=${Q} method=ml${useMu ? "" : " noint"}; forecast lead=${H || 1}; run;` } };
+  }
+});
+// Box's M added to the MANOVA and discriminant checks
+["manova", "lda"].forEach(k => { const f = RUN[k]; RUN[k] = p => { const r = f(p); try { const vs = k === "manova" ? p.ys : p.preds, g = p.g, rows = cases([...vs, g]), G = levels(g, rows).map(l => rows.filter(x => x[g] === l).map(x => vs.map(v => +x[v]))), bm = boxM(G); if (bm) r.checks.unshift(bm.pF < 0.001 ? { s: "warn", name: "Box's M", text: `各組共變異數矩陣不相等（Box's M = ${fx(bm.M)}，${pEq(bm.pF)}）。${k === "manova" ? "請以 Pillai's trace 為主要結果。" : "線性判別的前提不完全成立，分類結果請保守解讀。"}` } : { s: "ok", name: "Box's M", text: `Box's M = ${fx(bm.M)}，${pEq(bm.pF)}，各組共變異數矩陣沒有明顯差異。` }); } catch (e) { } return r; }; });
+
 function varOptions(type, sel, empty = "— 請選擇 —", rule = null) {
   const list = S.vars.filter(v => type === "any" || v.type === type);
   return `<option value="">${empty}</option>` + list.map(v => {
