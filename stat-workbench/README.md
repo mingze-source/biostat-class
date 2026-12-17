@@ -10,7 +10,8 @@
 | 類別 | 內容 |
 |---|---|
 | 資料 | 上傳 CSV／Excel（.xlsx/.xls）、可直接編輯儲存格、缺失值代碼、反向題、合併多個檔案、長寬資料轉換、範例資料按鈕 |
-| 資料健檢 | 載入或修改資料後自動檢查：數值欄位裡的文字、全形數字／千分位／單位、缺失值寫法與代碼（-99、999…）、超出合理範圍（依變數名稱與量表自動推測，可自訂）、單位不一致（公尺／公分）、Excel 錯誤值、不存在或格式不一的日期、重複編號、類別寫法不一（男／M／Male）、打錯字、空白欄與空白列。可定位到問題格並一鍵修正，修正會產生 R／Python 程式碼。`test-data/` 內有含 29 種錯誤的測試檔 |
+| 整理欄位與資料列 | 只依勾選欄位刪除有缺失值的列（其他欄位的缺失值保留）、刪除任意欄位、依分隔符號拆欄（例如 `1:DECEASED` → `1` 與 `DECEASED`）、自訂重新編碼、依一到兩個欄位排序。每一步都寫進分析紀錄並產生 R／Python 程式碼 |
+| 資料健檢 | 載入或修改資料後自動檢查：數值欄位裡的文字、全形數字／千分位／單位、缺失值寫法與代碼（-99、999…）、超出合理範圍（依變數名稱與量表自動推測，可自訂）、單位不一致（公尺／公分）、Excel 錯誤值、不存在或格式不一的日期（含美式月/日/年）、被 Excel 轉成日期的代碼（如 ICD-O-3 8500/3）、重複編號、類別寫法不一（男／M／Male）、打錯字、空白欄與空白列。可定位到問題格並一鍵修正，修正會產生 R／Python 程式碼。`test-data/` 內有含 29 種錯誤的測試檔 |
 | 方法顧問 | 研究問題可複選，每個問題各自選變數並列出建議方法，可一次依序執行；依載入的資料自動判斷哪些問題適用（例如沒有量表題項時停用信度／效度，偵測到存活欄位時出現「存活分析」），預設變數也依資料挑選 |
 | 一鍵生統報告 | 上傳 cBioPortal 臨床資料或只輸入研究 ID，設定目標基因、分組變數與存活終點（皆依資料自動偵測、可修改）。自動下載同一研究的 copy number、mRNA、突變資料並以 Sample ID 合併，產出完整報告：病人篩選流程、交叉表與 χ²（含期望次數檢查、Monte Carlo）、SPSS 格式 t 檢定（Levene、兩列、Cohen's d／Hedges' g、Bonferroni）、ANOVA／Welch／Kruskal–Wallis＋Dunn、盒形圖（○ 離群、＊ 極端）、copy number 與 mRNA 迴歸、各分組 Kaplan–Meier（number at risk、設限標記、中位存活與 5 年存活率 95% CI、log-rank、HR）、兩兩 log-rank、Cox 迴歸（單變項／分組／校正年齡與分期；B、SE、Wald、Exp(B)、Omnibus、−2LL、C-index）、forest plot、Schoenfeld 比例風險檢查與時間分段 Cox、結論限制與 SPSS 重現步驟。以第二套獨立程式重算關鍵數字、逐一比對報告文字與表格、檢查每張圖的文字重疊。可下載 Word、PDF、可匯入 SPSS 的 Excel、圖檔（PNG／SVG）、Python 重現程式、SPSS 語法或全部打包 |
 | 分析 | 描述統計、常態性、t 檢定（Welch／Student）、Mann–Whitney、Wilcoxon、ANOVA／Welch ANOVA、Kruskal–Wallis、ANCOVA（Type III）、重複測量 ANOVA（Greenhouse–Geisser）、線性混合模型（REML）、卡方／Yates／Fisher（2×2 表另附 RR、OR、風險差與 95% CI）、相關、複迴歸（VIF、Breusch–Pagan、Cook's D）、邏輯斯迴歸、Cronbach's α、CFA 與 McDonald's ω |
